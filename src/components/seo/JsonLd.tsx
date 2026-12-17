@@ -23,6 +23,8 @@ export default function JsonLd() {
     ...(c.geo ? { geo: { "@type": "GeoCoordinates", latitude: c.geo.lat, longitude: c.geo.lng } } : {}),
     ...(c.openingHours ? { openingHours: c.openingHours } : {}),
     sameAs: site.social.map((s) => s.href),
+    areaServed: site.order.areas.filter((a) => a !== "Somewhere else").map((a) => ({ "@type": "Place", name: a })),
+    currenciesAccepted: site.currency.code,
     makesOffer: site.products.items.map((p) => ({
       "@type": "Offer",
       price: p.price,

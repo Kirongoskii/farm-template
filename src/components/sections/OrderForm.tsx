@@ -97,7 +97,7 @@ export default function OrderForm() {
         </div>
         <div>
           <label htmlFor="f-phone" className="label mb-2 block">Phone / WhatsApp</label>
-          <input {...aria("phone")} className={field} type="tel" inputMode="tel" autoComplete="tel" placeholder="+254 712 345 678" value={v.phone} onChange={(e) => set("phone", e.target.value)} />
+          <input {...aria("phone")} className={field} type="tel" inputMode="tel" autoComplete="tel" placeholder="07XX XXX XXX" value={v.phone} onChange={(e) => set("phone", e.target.value)} />
           {err("phone")}
         </div>
       </div>

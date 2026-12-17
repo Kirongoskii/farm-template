@@ -51,7 +51,7 @@ export type Product = {
   name: string;
   description: string;
   price: number;
-  /** shown after the price, e.g. "per dozen" */
+  /** shown after the price, e.g. "30 eggs" */
   unit?: string;
   image: Img;
   badge?: string;
@@ -166,10 +166,10 @@ export type SiteConfig = {
 export const site: SiteConfig = {
   name: "Meadowlay Farm",
   shortName: "Meadowlay",
-  tagline: "Pasture-raised eggs from Colorado's Front Range",
+  tagline: "Pasture-raised eggs from Limuru, Kiambu",
   url: "https://meadowlay-farm.example.com",
-  locale: "en_US",
-  currency: { code: "USD", locale: "en-US" },
+  locale: "en_KE",
+  currency: { code: "KES", locale: "en-KE" },
 
   theme: {
     colors: {
@@ -189,10 +189,10 @@ export const site: SiteConfig = {
     whatsapp: "254113196070",
     whatsappMessage: "Hi Meadowlay Farm, I'd like to order eggs.",
     email: "orders@meadowlayfarm.example",
-    address: { locality: "Fort Collins", region: "Colorado", country: "US" },
-    hours: "Deliveries Tuesdays and Fridays, 10 a.m. to 6 p.m.",
-    openingHours: ["Tu 10:00-18:00", "Fr 10:00-18:00"],
-    geo: { lat: 40.65, lng: -105.08 },
+    address: { street: "Limuru", locality: "Kiambu County", region: "Kenya", country: "KE" },
+    hours: "Deliveries Wednesdays and Saturdays, 9 a.m. to 6 p.m. EAT.",
+    openingHours: ["We 09:00-18:00", "Sa 09:00-18:00"],
+    geo: { lat: -1.107, lng: 36.642 },
   },
 
   nav: [
@@ -209,7 +209,7 @@ export const site: SiteConfig = {
   ],
 
   hero: {
-    eyebrow: "Pasture-raised eggs · Front Range, Colorado",
+    eyebrow: "Pasture-raised eggs · Limuru, Kiambu",
     title: "Eggs from hens who’d rather be outside.",
     video: "/media/hero-loop.mp4",
     poster: "/media/hero-poster.webp",
@@ -224,7 +224,7 @@ export const site: SiteConfig = {
 
   intro: {
     label: "Since 2009",
-    text: "We keep 1,800 hens on 40 acres of grass north of Fort Collins. They go out at first light, eat bugs, clover and a little non-GMO corn, and lay wherever they like, mostly in the nest boxes. We collect twice a day, pack every carton ourselves, and drive it to you.",
+    text: "We keep 1,800 hens on 40 acres of grass in the cool hills of Limuru, about 30 km from Nairobi. They go out at first light, eat bugs, clover and a little non-GMO corn, and lay wherever they like, mostly in the nest boxes. We collect twice a day, pack every tray ourselves, and drive it to you.",
     link: { label: "How a day on the farm goes", href: "#story" },
   },
 
@@ -235,25 +235,25 @@ export const site: SiteConfig = {
     orderTitle: "Pick your",
     orderTitleEm: "dozen.",
     steps: [
-      { label: "01 / The carton", text: "Twelve large eggs in a moulded-pulp carton. Nothing else goes in the box." },
-      { label: "02 / The pulp", text: "The carton is pressed from recycled paper. It goes in the compost or the recycling bin, your pick." },
+      { label: "01 / The carton", text: "Twelve large eggs in a moulded-pulp carton, sold by the tray. Nothing else goes in the box." },
+      { label: "02 / The pulp", text: "Each tray is pressed from recycled paper. It goes in the compost or the recycling bin, your pick." },
       { label: "03 / The eggs", text: "Every egg is a little different in size and shade. We think that’s the point." },
     ],
     callouts: [
-      { title: "Pasture-raised", detail: "About 970 sq ft of grass per hen", side: "left" },
+      { title: "Pasture-raised", detail: "About 90 m² of grass per hen", side: "left" },
       { title: "Collected daily", detail: "7 a.m. and 2 p.m., by hand", side: "right" },
-      { title: "Graded large", detail: "At least 24 oz to the dozen", side: "right" },
+      { title: "Graded large", detail: "At least 680 g to the dozen", side: "right" },
       { title: "Pressed pulp", detail: "Recycled paper, no plastic", side: "right" },
     ],
-    productIds: ["dozen", "two-dozen"],
+    productIds: ["half-tray", "tray"],
     shells: [
       { id: "brown", label: "Brown", swatch: "#b07a4c" },
       { id: "white", label: "White", swatch: "#f4ece0" },
     ],
-    orderNote: "Same price, brown or white. Delivery is included on the Front Range.",
+    orderNote: "Same price, brown or white. Delivered across Nairobi on Wednesdays and Saturdays.",
     lid: {
       title: "Meadowlay Farm",
-      subtitle: "pasture-raised eggs, Front Range, Colorado",
+      subtitle: "pasture-raised eggs, Limuru, Kiambu",
       footer: "KEEP COLD  ·  PACKED BY HAND AT THE FARM",
     },
     fallbackImage: {
@@ -265,36 +265,37 @@ export const site: SiteConfig = {
   products: {
     label: "Shop",
     title: "Eggs, by the",
-    titleEm: "dozen.",
+    titleEm: "tray.",
     intro: "Brown or white, same price. Every order is packed on delivery morning.",
     items: [
       {
-        id: "dozen",
-        name: "A dozen",
-        description: "Twelve large pasture-raised eggs in a moulded-pulp carton.",
-        price: 9,
-        unit: "per dozen",
+        id: "half-tray",
+        name: "Half tray",
+        description: "Fifteen pasture-raised eggs in a moulded-pulp tray. Right for a small household.",
+        price: 300,
+        unit: "15 eggs",
         image: { src: "/media/carton-exploded.webp", alt: "A carton of twelve eggs" },
       },
       {
-        id: "two-dozen",
-        name: "Two dozen",
-        description: "Two cartons for bigger kitchens and weekend baking.",
-        price: 17,
-        unit: "for 24 eggs",
+        id: "tray",
+        name: "Full tray",
+        description: "Thirty pasture-raised eggs, the full tray. Best value for families, cafés and bakers.",
+        price: 550,
+        unit: "30 eggs",
         image: { src: "/media/flock.webp", alt: "A flock of brown hens scratching in the straw" },
         badge: "Best value",
       },
       {
         id: "weekly",
-        name: "Weekly dozen",
-        description: "A dozen on your porch every Tuesday. Skip or stop any week.",
-        price: 8.5,
+        name: "Weekly tray",
+        description: "A full tray of 30 eggs at your gate every Saturday. Skip or stop any week.",
+        price: 520,
         unit: "per week",
         image: { src: "/media/delivery-door.webp", alt: "A courier leaving a cardboard box at a front door" },
       },
     ],
   },
+
 
   about: {
     id: "story",
@@ -302,7 +303,7 @@ export const site: SiteConfig = {
     title: "Three generations",
     titleEm: "on one gravel road.",
     paragraphs: [
-      "Our grandfather cut hay on this ground until 1998. After that the fields sat for ten years, until my sister and I bought forty hens, a secondhand chicken tractor and an egg scale from a farm auction, and sold our first dozens out of a cooler at the Fort Collins farmers’ market.",
+      "Our grandfather grew tea on this land in the Limuru hills until 1998. After that the fields sat for ten years, until my sister and I bought forty kienyeji hens, a secondhand mobile coop and an egg scale, and sold our first trays from a stall at the Limuru market.",
       "Today there are 1,800 hens in three flocks, each with a portable coop that rolls to fresh grass every three days. We’ve turned down every offer to get bigger than we can look after in person.",
     ],
     image: { src: "/media/family-field.webp", alt: "Three people working in a green field with mountains behind" },
@@ -312,21 +313,21 @@ export const site: SiteConfig = {
       { value: "1,800", label: "Hens", detail: "Three flocks of 600" },
       { value: "40", label: "Acres", detail: "Twelve paddocks of grass and clover" },
       { value: "3", label: "Days per paddock", detail: "Then the coop rolls on" },
-      { value: "970", label: "Sq ft per hen", detail: "Many times the minimum" },
+      { value: "90", label: "m² per hen", detail: "Many times the minimum" },
     ],
   },
 
   process: {
     id: "delivery",
     label: "Delivery",
-    title: "Laid Monday.",
-    titleEm: "At your door Tuesday.",
-    lede: "From the nest box to your porch in under 48 hours, in an insulated box with a gel pack. We pack on delivery morning, so nothing sits in a warehouse over the weekend.",
+    title: "Laid Tuesday.",
+    titleEm: "At your door Wednesday.",
+    lede: "From the nest box to your door in under 48 hours, in an insulated box with a gel pack. We pack on delivery morning, so nothing sits in a warehouse over the weekend.",
     image: { src: "/media/delivery-door.webp", alt: "A courier leaving a cardboard box at a front door" },
     steps: [
       { title: "Collected", text: "Two rounds a day. Anything cracked or odd-looking stays with us." },
-      { title: "Packed", text: "Candled by hand and dated at 6 a.m. on delivery day, Tuesday or Friday." },
-      { title: "Delivered", text: "On your porch between 10 a.m. and 6 p.m. Leave the empty cartons out and we’ll take them back." },
+      { title: "Packed", text: "Candled by hand and dated at 6 a.m. on delivery day, Wednesday or Saturday." },
+      { title: "Delivered", text: "At your door between 9 a.m. and 6 p.m. EAT. Leave the empty trays out and we’ll take them back." },
     ],
   },
 
@@ -348,9 +349,9 @@ export const site: SiteConfig = {
     title: "From the",
     titleEm: "kitchen table.",
     items: [
-      { quote: "The yolks are the colour of the carton label. My kids noticed before I did.", name: "Dana R.", detail: "Loveland, weekly dozen since 2021" },
-      { quote: "Tuesday delivery is like clockwork, and they really do take the cartons back.", name: "Marcus T.", detail: "Fort Collins" },
-      { quote: "We bake a lot. Two dozen a week and we still run out by Sunday.", name: "The Okafor family", detail: "Boulder" },
+      { quote: "The yolks are deep orange, and my kids noticed before I did. (Demo review)", name: "Wanjiku M.", detail: "Kilimani, weekly tray since 2024" },
+      { quote: "Saturday delivery is like clockwork, and they really do take the trays back. (Demo review)", name: "Brian O.", detail: "Westlands" },
+      { quote: "We bake a lot. A tray a week and we still run out by Thursday. (Demo review)", name: "The Otieno family", detail: "Karen" },
     ],
   },
 
@@ -359,11 +360,12 @@ export const site: SiteConfig = {
     title: "Good",
     titleEm: "questions.",
     items: [
-      { q: "Where do you deliver?", a: "Fort Collins to Colorado Springs, on Tuesdays and Fridays between 10 a.m. and 6 p.m." },
-      { q: "Is there a delivery fee?", a: "No. Delivery is included on our Front Range route." },
+      { q: "Where do you deliver?", a: "Across Nairobi, including Westlands, Kilimani, Kileleshwa, Lavington, Karen, Runda, Ruaka, Gigiri, Parklands and Ngong Road, plus Kiambu town, Ruiru and Limuru. We deliver on Wednesdays and Saturdays between 9 a.m. and 6 p.m. EAT." },
+      { q: "Is there a delivery fee?", a: "Delivery is KSh 150 within Nairobi and KSh 250 to Kiambu, Ruiru and Limuru. It is free on orders of KSh 2,000 or more. We confirm the fee on WhatsApp." },
       { q: "Brown or white, is there a difference?", a: "Only the shell colour, which comes from the breed. Same hens’ diet, same price." },
       { q: "How fresh are the eggs?", a: "They are collected the day before delivery and packed that morning, so under 48 hours from nest box to doorstep." },
-      { q: "Can I return the cartons?", a: "Yes. Leave the empty cartons out on delivery day and we’ll take them back." },
+      { q: "How do I pay?", a: "Pay on delivery by M-Pesa or cash, once you have checked your eggs." },
+      { q: "Can I return the trays?", a: "Yes. Leave the empty trays out on delivery day and we’ll take them back." },
     ],
   },
 
@@ -371,16 +373,16 @@ export const site: SiteConfig = {
     label: "Order",
     title: "Order",
     titleEm: "eggs.",
-    intro: "Tell us what you’d like and where to bring it. We’ll confirm by WhatsApp, phone or email before delivery day.",
-    areas: ["Fort Collins", "Loveland", "Longmont", "Boulder", "Denver", "Colorado Springs", "Somewhere else"],
-    deliveryDays: ["Tuesday", "Friday", "Either day is fine"],
+    intro: "Tell us what you’d like and where to bring it. We’ll confirm your order and the delivery fee on WhatsApp before delivery day.",
+    areas: ["Westlands", "Kilimani", "Kileleshwa", "Lavington", "Karen", "Runda", "Ruaka", "Gigiri", "Parklands", "Ngong Road", "Kiambu town", "Ruiru", "Limuru", "Somewhere else"],
+    deliveryDays: ["Wednesday", "Saturday", "Either day is fine"],
     success: "Almost done: your order is ready in WhatsApp.",
   },
 
   seo: {
-    title: "Meadowlay Farm: Pasture-raised eggs from Colorado's Front Range",
-    description: "Pasture-raised eggs from 1,800 hens on 40 acres north of Fort Collins, Colorado. Laid Monday, at your door Tuesday.",
-    keywords: ["pasture-raised eggs", "farm eggs", "egg delivery", "Fort Collins", "Colorado"],
+    title: "Meadowlay Farm: Pasture-raised eggs from Limuru, delivered in Nairobi",
+    description: "Pasture-raised eggs from 1,800 hens on 40 acres in Limuru, Kiambu. Half trays and full trays delivered across Nairobi. Laid Tuesday, at your door Wednesday.",
+    keywords: ["pasture-raised eggs", "kienyeji eggs", "farm eggs", "egg delivery Nairobi", "tray of eggs", "Limuru", "Kiambu", "Nairobi"],
     ogImage: "/og.jpg",
     businessType: "Farm",
   },
@@ -397,5 +399,8 @@ export const waLink = (text = site.contact.whatsappMessage) =>
   "https://wa.me/" + site.contact.whatsapp + (text ? "?text=" + encodeURIComponent(text) : "");
 export const telLink = () => "tel:" + site.contact.phone.replace(/[^\d+]/g, "");
 export const formatPrice = (n: number) =>
-  new Intl.NumberFormat(site.currency.locale, { style: "currency", currency: site.currency.code }).format(n);
+  site.currency.code === "KES"
+    ? // Kenyan shillings as "KSh 1,350" (Intl prints "Ksh" and adds decimals)
+      "KSh " + new Intl.NumberFormat(site.currency.locale, { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)
+    : new Intl.NumberFormat(site.currency.locale, { style: "currency", currency: site.currency.code }).format(n);
 export const productById = (id: string) => site.products.items.find((p) => p.id === id);
