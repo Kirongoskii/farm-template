@@ -8,6 +8,8 @@ import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import LiquidFilter from "@/components/layout/LiquidFilter";
 import JsonLd from "@/components/seo/JsonLd";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 export const metadata: Metadata = buildMetadata();
@@ -35,6 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         {site.features.whatsappButton && <WhatsAppButton />}
         <JsonLd />
+        {/* Vercel Web Analytics and Speed Insights (enable both in the Vercel project settings) */}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

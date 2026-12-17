@@ -1,4 +1,4 @@
-import { site } from "@/config/site";
+import { site, siteUrl } from "@/config/site";
 
 /** JSON-LD LocalBusiness structured data, built from the site config. */
 export default function JsonLd() {
@@ -8,8 +8,9 @@ export default function JsonLd() {
     "@type": ["LocalBusiness", site.seo.businessType],
     name: site.name,
     description: site.seo.description,
-    url: site.url,
-    image: new URL(site.seo.ogImage, site.url).toString(),
+    url: siteUrl,
+    logo: new URL("/icon-512.png", siteUrl).toString(),
+    image: new URL(site.seo.ogImage, siteUrl).toString(),
     telephone: c.phone,
     email: c.email,
     address: {
@@ -29,7 +30,15 @@ export default function JsonLd() {
       "@type": "Offer",
       price: p.price,
       priceCurrency: site.currency.code,
-      itemOffered: { "@type": "Product", name: p.name, description: p.description },
+      availability: "https://schema.org/InStock",
+      url: siteUrl + "/#products",
+      itemOffered: {
+        "@type": "Product",
+        name: p.name,
+        description: p.description,
+        image: new URL(p.image.src, siteUrl).toString(),
+        brand: { "@type": "Brand", name: site.name },
+      },
     })),
   };
   return (

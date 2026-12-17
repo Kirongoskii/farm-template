@@ -27,12 +27,14 @@ npm run lint       # ESLint
 src/
   config/site.ts            ← the ONLY file you must edit per client (content, colours, fonts, flags)
   app/
-    layout.tsx              fonts, theme colours, nav, footer, WhatsApp button, JSON-LD, metadata
+    layout.tsx              fonts, theme colours, nav, footer, WhatsApp button, JSON-LD, metadata, Vercel Analytics + Speed Insights
     page.tsx                the section order of the home page
     globals.css             Tailwind theme + styles for the hero, liquid glass and the 3D carton
     api/enquiry/route.ts    POST handler for the order form (optional server-side validation and logging)
-    sitemap.ts, robots.ts   generated from site.url
-    icon.svg                favicon
+    sitemap.ts, robots.ts   generated from siteUrl (site.url in site.ts)
+    manifest.ts             web manifest (name, theme colour, icons)
+    icon.svg, favicon.ico   favicon (egg mark)
+    apple-icon.png          iPhone/iPad home-screen icon
   components/
     layout/                 Navbar (mobile menu), Footer, WhatsAppButton, SmoothScroll, LiquidFilter
     ui/                     Button / ButtonLink, Section + SectionHeading, Photo (next/image), Reveal
@@ -41,11 +43,12 @@ src/
     carton/                 the scroll-pinned 3D egg carton (CartonStage) and its static fallback
     three/                  three.js engines: carton-engine.js, hen-engine.js, shared asset loader
     seo/JsonLd.tsx          schema.org LocalBusiness
-  lib/                      seo.ts (Metadata API), enquiry.ts (shared validation), scroll.ts, order-bus.ts
+  lib/                      seo.ts (Metadata API: canonical, Open Graph, Twitter cards), enquiry.ts (shared validation), scroll.ts, order-bus.ts
   fonts/                    self-hosted .woff2 files (loaded with next/font/local)
 public/
   media/                    photos, hero video, hen model, HDRI
-  og.jpg                    social share image (1200×630)
+  og.jpg                    social share image (1200×630, under 300 KB for WhatsApp previews)
+  icon-192.png, icon-512.png  manifest icons
 ```
 
 ### Components at a glance
@@ -70,14 +73,14 @@ public/
 
 1. **Copy the template.** On GitHub click **Use this template** (or `git clone https://github.com/Kirongoskii/farm-template client-name`), then `cd client-name && npm install`.
 2. **Edit `src/config/site.ts`:**
-   - `name`, `shortName`, `tagline`, and `url` (the client's real domain, used for SEO and the sitemap).
+   - `name`, `shortName`, `tagline`, and `url` (the client's real domain, or the `*.vercel.app` address, with no trailing slash; used for canonical URLs, Open Graph, the sitemap, robots.txt and JSON-LD).
    - `currency`: for Kenya use `{ code: "KES", locale: "en-KE" }`, and set `locale: "en_KE"`.
    - `theme.colors`: five colours (`cream` background, `brown` text and dark sections, `brownSoft`, `accent`, `accentHover`). Pick an accent that dark text reads well on.
    - `contact`: phone, **`whatsapp` in wa.me format** (country code + number, digits only, e.g. `254712345678`), the default WhatsApp message, email, address, hours.
    - `nav`, `social`, `hero`, `intro`, `products.items` (id, name, description, price, unit, image), `about`, `process`, `gallery`, `testimonials`, `faq`, `order.areas` (the client's delivery areas).
-   - `seo`: title, description, keywords, `ogImage` and `businessType` (a schema.org type such as `Farm`, `Store`, `Bakery`, `Restaurant`).
+   - `seo`: title, description, keywords, `ogImage`, `ogImageAlt` and `businessType` (a schema.org type such as `Farm`, `Store`, `Bakery`, `Restaurant`).
    - `footer.note` and `footer.credits`: delete the "fictional brand" note and keep credits for any photos and models you still use.
-3. **Swap the images** in `public/media/` (keep the file names or update the paths in `site.ts`). WebP at about 1600 px wide works well. Replace `public/og.jpg` with a 1200×630 image and `src/app/icon.svg` with the client's mark.
+3. **Swap the images** in `public/media/` (keep the file names or update the paths in `site.ts`). WebP at about 1600 px wide works well. Replace `public/og.jpg` with a 1200×630 share image (keep it **under 300 KB**, or WhatsApp may skip the preview) and `src/app/icon.svg` with the client's mark. If you change `icon.svg`, also regenerate `src/app/favicon.ico`, `src/app/apple-icon.png` (180×180), `public/icon-192.png` and `public/icon-512.png`, for example at https://realfavicongenerator.net.
 4. **Hero video:** replace `public/media/hero-loop.mp4` (muted, about 10 s, 720p, under 3 MB) and `hero-poster.webp` (its first frame).
 5. **3D on or off:** in `features`:
    - `carton3d: false` replaces the scroll-pinned 3D carton with a still image and the order card. Turn it off for anyone who doesn't sell eggs, or reuse the section with a photo of their product (`carton.fallbackImage`).
@@ -92,7 +95,8 @@ public/
    - Set `order.deliveryDays` to the client's delivery days.
    - The message is built in `src/lib/whatsapp-order.ts`.
    - `/api/enquiry` still validates and logs each order on the server (optional). To also keep a copy by email or in a database, add it there (Resend, Nodemailer or Supabase), with API keys in environment variables (`.env.local` locally, Vercel → Settings → Environment Variables in production), never in the code.
-9. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
+9. **SEO and analytics check:** after deploying, open `/sitemap.xml`, `/robots.txt`, `/og.jpg` and `/manifest.webmanifest` on the live site, and paste the link into WhatsApp to see the preview. Check the structured data at https://search.google.com/test/rich-results. To see visitor numbers, turn on **Web Analytics** and **Speed Insights** in the Vercel project (Analytics and Speed Insights tabs); the site already includes both scripts.
+10. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
 
 ## 4. Deploy to Vercel
 
@@ -100,6 +104,7 @@ public/
 2. Go to https://vercel.com/new, choose **Import Git Repository**, and pick the repo. Vercel detects Next.js; keep the defaults (build `next build`, output automatic).
 3. Add any environment variables the form needs (for example `RESEND_API_KEY`), then click **Deploy**.
 4. Add the client's domain under **Project → Settings → Domains** and set `url` in `site.ts` to it.
+   Turn on **Analytics → Enable** (Web Analytics) and **Speed Insights → Enable** in the project so visits and performance are recorded.
 5. Every push to `main` deploys to production, and every other branch or PR gets a preview link.
 
 The CLI works too: `npm i -g vercel`, then `vercel` for a preview and `vercel --prod` for production.

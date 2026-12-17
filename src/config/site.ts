@@ -156,7 +156,13 @@ export type SiteConfig = {
     deliveryDays: string[];
     success: string;
   };
-  seo: { title: string; description: string; keywords: string[]; ogImage: string; businessType: string };
+  seo: {
+    title: string; description: string; keywords: string[];
+    /** 1200x630 share image in /public, shown by WhatsApp, Facebook and X link previews (keep it under 300 KB) */
+    ogImage: string;
+    ogImageAlt?: string;
+    businessType: string;
+  };
   footer: { note: string; credits: string };
 };
 
@@ -167,7 +173,9 @@ export const site: SiteConfig = {
   name: "Meadowlay Farm",
   shortName: "Meadowlay",
   tagline: "Pasture-raised eggs from Limuru, Kiambu",
-  url: "https://meadowlay-farm.example.com",
+  /** The live site address, no trailing slash. Change it per client (their domain, or the *.vercel.app address).
+   *  Used for canonical URLs, Open Graph, the sitemap, robots.txt and JSON-LD. */
+  url: "https://farm-template-origin-technologies1.vercel.app",
   locale: "en_KE",
   currency: { code: "KES", locale: "en-KE" },
 
@@ -384,6 +392,7 @@ export const site: SiteConfig = {
     description: "Pasture-raised eggs from 1,800 hens on 40 acres in Limuru, Kiambu. Half trays and full trays delivered across Nairobi. Laid Tuesday, at your door Wednesday.",
     keywords: ["pasture-raised eggs", "kienyeji eggs", "farm eggs", "egg delivery Nairobi", "tray of eggs", "Limuru", "Kiambu", "Nairobi"],
     ogImage: "/og.jpg",
+    ogImageAlt: "Meadowlay Farm: pasture-raised eggs from Limuru, Kiambu. Full tray of 30 eggs for KSh 550.",
     businessType: "Farm",
   },
 
@@ -404,3 +413,6 @@ export const formatPrice = (n: number) =>
       "KSh " + new Intl.NumberFormat(site.currency.locale, { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)
     : new Intl.NumberFormat(site.currency.locale, { style: "currency", currency: site.currency.code }).format(n);
 export const productById = (id: string) => site.products.items.find((p) => p.id === id);
+
+/** Same as site.url, without a trailing slash. */
+export const siteUrl = site.url.replace(/\/+$/, "");
