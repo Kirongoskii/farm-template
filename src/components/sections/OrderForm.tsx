@@ -1,0 +1,155 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { site, formatPrice, waLink, productById } from "@/config/site";
+import { Button } from "@/components/ui/Button";
+import { validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
+import { onSelectProduct, lastSelection } from "@/lib/order-bus";
+
+const empty: Enquiry = {
+  name: "", phone: "", email: "", productId: site.products.items[0]?.id ?? "", option: site.carton.shells[0]?.id ?? "",
+  quantity: 1, area: "", address: "", message: "", contactVia: "whatsapp", company: "",
+};
+
+const field = "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-3 text-[16px] text-brown outline-none transition-colors placeholder:text-brown/45 focus:border-brown aria-[invalid=true]:border-[#b3261e]";
+
+/** Order / contact enquiry form with client-side validation. Posts JSON to /api/enquiry. */
+export default function OrderForm() {
+  const [v, setV] = useState<Enquiry>(empty);
+  const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+
+  useEffect(() => {
+    const apply = (sel: { productId: string; option?: string }) =>
+      setV((o) => ({ ...o, productId: sel.productId, option: sel.option ?? o.option }));
+    const l = lastSelection();
+    if (l) apply(l);
+    return onSelectProduct(apply);
+  }, []);
+
+  const set = <K extends keyof Enquiry>(k: K, val: Enquiry[K]) => {
+    setV((o) => ({ ...o, [k]: val }));
+    if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    const errs = validateEnquiry(v);
+    setErrors(errs);
+    const first = Object.keys(errs)[0];
+    if (first) { document.getElementById("f-" + first)?.focus(); return; }
+    setStatus("sending");
+    try {
+      const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; errors?: EnquiryErrors };
+      if (r.ok && j.ok) { setStatus("done"); setV(empty); }
+      else { if (j.errors) setErrors(j.errors); setStatus("error"); }
+    } catch {
+      setStatus("error");
+    }
+  }
+
+  const product = productById(v.productId);
+  const total = product ? product.price * (Number(v.quantity) || 0) : 0;
+  const err = (k: keyof Enquiry) =>
+    errors[k] ? <p id={"e-" + k} className="mt-1.5 text-[13.5px] text-[#b3261e]">{errors[k]}</p> : null;
+  const aria = (k: keyof Enquiry) => ({ id: "f-" + k, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? "e-" + k : undefined });
+
+  if (status === "done") {
+    return (
+      <div className="rounded-2xl bg-white/50 p-8" role="status">
+        <p className="font-display text-3xl">{site.order.success}</p>
+        <p className="mt-4 text-brown-soft">In a hurry? <a className="underline" href={waLink()} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>.</p>
+        <Button variant="outline" className="mt-6" onClick={() => setStatus("idle")}>Send another order</Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-5 rounded-2xl bg-white/45 p-[clamp(20px,3vw,36px)] shadow-[inset_0_1px_0_rgba(255,255,255,.8)]">
+      <div className="grid gap-5 min-[561px]:grid-cols-2">
+        <div>
+          <label htmlFor="f-name" className="label mb-2 block">Your name</label>
+          <input {...aria("name")} className={field} autoComplete="name" value={v.name} onChange={(e) => set("name", e.target.value)} />
+          {err("name")}
+        </div>
+        <div>
+          <label htmlFor="f-phone" className="label mb-2 block">Phone / WhatsApp</label>
+          <input {...aria("phone")} className={field} type="tel" inputMode="tel" autoComplete="tel" placeholder="+1 970 555 0142" value={v.phone} onChange={(e) => set("phone", e.target.value)} />
+          {err("phone")}
+        </div>
+      </div>
+      <div>
+        <label htmlFor="f-email" className="label mb-2 block">Email <span className="normal-case tracking-normal text-brown-soft">(optional)</span></label>
+        <input {...aria("email")} className={field} type="email" autoComplete="email" value={v.email} onChange={(e) => set("email", e.target.value)} />
+        {err("email")}
+      </div>
+      <div className="grid gap-5 min-[561px]:grid-cols-[1.5fr_1fr_96px]">
+        <div>
+          <label htmlFor="f-productId" className="label mb-2 block">Product</label>
+          <select {...aria("productId")} className={field} value={v.productId} onChange={(e) => set("productId", e.target.value)}>
+            {site.products.items.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatPrice(p.price)}</option>)}
+          </select>
+          {err("productId")}
+        </div>
+        <div>
+          <label htmlFor="f-option" className="label mb-2 block">Shell</label>
+          <select id="f-option" className={field} value={v.option} onChange={(e) => set("option", e.target.value)}>
+            {site.carton.shells.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="f-quantity" className="label mb-2 block">Qty</label>
+          <input {...aria("quantity")} className={field} type="number" min={1} max={50} inputMode="numeric" value={v.quantity} onChange={(e) => set("quantity", e.target.value === "" ? 0 : Number(e.target.value))} />
+          {err("quantity")}
+        </div>
+      </div>
+      <div className="grid gap-5 min-[561px]:grid-cols-2">
+        <div>
+          <label htmlFor="f-area" className="label mb-2 block">Area</label>
+          <select {...aria("area")} className={field} value={v.area} onChange={(e) => set("area", e.target.value)}>
+            <option value="">Choose your area</option>
+            {site.order.areas.map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+          {err("area")}
+        </div>
+        <div>
+          <label htmlFor="f-address" className="label mb-2 block">Delivery address <span className="normal-case tracking-normal text-brown-soft">(optional)</span></label>
+          <input {...aria("address")} className={field} autoComplete="street-address" value={v.address} onChange={(e) => set("address", e.target.value)} />
+          {err("address")}
+        </div>
+      </div>
+      <div>
+        <label htmlFor="f-message" className="label mb-2 block">Anything else? <span className="normal-case tracking-normal text-brown-soft">(optional)</span></label>
+        <textarea {...aria("message")} className={field + " min-h-[96px] resize-y"} value={v.message} onChange={(e) => set("message", e.target.value)} />
+        {err("message")}
+      </div>
+      <fieldset>
+        <legend className="label mb-2">Best way to reach you</legend>
+        <div className="flex flex-wrap gap-2.5">
+          {(["whatsapp", "phone", "email"] as const).map((c) => (
+            <label key={c} className="chip relative block cursor-pointer">
+              <input type="radio" name="contactVia" value={c} checked={v.contactVia === c} onChange={() => set("contactVia", c)} />
+              <span className="!min-h-[44px] capitalize">{c === "whatsapp" ? "WhatsApp" : c}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {/* honeypot */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="f-company">Company</label>
+        <input id="f-company" tabIndex={-1} autoComplete="off" value={v.company} onChange={(e) => set("company", e.target.value)} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
+        <p className="font-mono text-[15px]">Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
+        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"}>
+          {status === "sending" ? "Sending…" : "Send order"}
+        </Button>
+      </div>
+      {status === "error" && (
+        <p role="alert" className="text-[14.5px] text-[#b3261e]">
+          Something went wrong sending your order. Please try again, or <a className="underline" href={waLink()} target="_blank" rel="noopener noreferrer">order on WhatsApp</a>.
+        </p>
+      )}
+    </form>
+  );
+}

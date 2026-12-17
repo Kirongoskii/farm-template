@@ -1,0 +1,112 @@
+# Farm website template (Next.js + TypeScript + Tailwind)
+
+A reusable one-page website for farms and food producers, built from the Meadowlay Farm site.
+Everything a client sees (name, colours, fonts, contact details, WhatsApp, products and prices, reviews, FAQ, SEO) comes from **one file: `src/config/site.ts`**. Swap that file and the photos and you have a new client site.
+
+The demo content is **Meadowlay Farm**, a fictional pasture-raised egg farm.
+
+**Stack:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, ESLint, three.js (3D), Lenis (smooth scroll). No external runtime requests: fonts, photos, video and 3D models are all self-hosted.
+
+---
+
+## 1. Run it
+
+You need Node.js 20.9 or newer.
+
+```bash
+npm install
+npm run dev        # http://localhost:3000, live reload
+npm run build      # production build (also type-checks)
+npm start          # serve the production build
+npm run lint       # ESLint
+```
+
+## 2. What's inside
+
+```
+src/
+  config/site.ts            ← the ONLY file you must edit per client (content, colours, fonts, flags)
+  app/
+    layout.tsx              fonts, theme colours, nav, footer, WhatsApp button, JSON-LD, metadata
+    page.tsx                the section order of the home page
+    globals.css             Tailwind theme + styles for the hero, liquid glass and the 3D carton
+    api/enquiry/route.ts    POST handler for the order form (logs it; TODO: email / Supabase)
+    sitemap.ts, robots.ts   generated from site.url
+    icon.svg                favicon
+  components/
+    layout/                 Navbar (mobile menu), Footer, WhatsAppButton, SmoothScroll, LiquidFilter
+    ui/                     Button / ButtonLink, Section + SectionHeading, Photo (next/image), Reveal
+    sections/               Hero (video background + 3D hen), Intro, Products + ProductCard, About (story),
+                            Gallery, Process (delivery steps), Testimonials, Faq, OrderSection + OrderForm
+    carton/                 the scroll-pinned 3D egg carton (CartonStage) and its static fallback
+    three/                  three.js engines: carton-engine.js, hen-engine.js, shared asset loader
+    seo/JsonLd.tsx          schema.org LocalBusiness
+  lib/                      seo.ts (Metadata API), enquiry.ts (shared validation), scroll.ts, order-bus.ts
+  fonts/                    self-hosted .woff2 files (loaded with next/font/local)
+public/
+  media/                    photos, hero video, hen model, HDRI
+  og.jpg                    social share image (1200×630)
+```
+
+### Components at a glance
+| Component | What it does |
+| --- | --- |
+| **Navbar** | Fixed liquid-glass bar; turns solid after the hero; below 1000 px the links move into a menu sheet (Esc closes it). |
+| **Footer** | Big wordmark, products, links, contact, social, credits. |
+| **Button / ButtonLink** | Variants `accent`, `dark`, `outline`, `outline-light`, `link`, `link-light`; sizes `sm`, `md`, `lg`. |
+| **Section / SectionHeading** | Consistent spacing; tones `light`, `dark`, `accent`; eyebrow + serif heading with italic half. |
+| **Hero** | Full-height, looping background video with a poster image, optional 3D hen, CTAs and three quick facts. |
+| **CartonSection** | The signature 3D egg carton that comes apart as you scroll, then the "pick your eggs" card. |
+| **Products / ProductCard** | Cards with image, price, unit and an "Order" button that preselects the product in the form. |
+| **About** | Story text and photo, big-number stats, a quote and a second photo. |
+| **Gallery** | Mosaic on desktop, swipeable strip on phones. |
+| **Process** | Numbered steps (delivery / how it works) on a dark background. |
+| **Testimonials, Faq** | Review cards; FAQ uses `<details>` so it works without JavaScript. |
+| **OrderForm** | Client-side validation, honeypot spam trap, estimated total, posts to `/api/enquiry`. |
+| **WhatsAppButton** | Floating wa.me button; hides at the very top and while the 3D carton fills the screen. |
+| **SEO** | Metadata API (title, description, canonical, Open Graph, Twitter), `sitemap.xml`, `robots.txt`, JSON-LD LocalBusiness. |
+
+## 3. Make a new client site (step by step)
+
+1. **Copy the template.** On GitHub click **Use this template** (or `git clone https://github.com/Kirongoskii/farm-template client-name`), then `cd client-name && npm install`.
+2. **Edit `src/config/site.ts`:**
+   - `name`, `shortName`, `tagline`, and `url` (the client's real domain, used for SEO and the sitemap).
+   - `currency`: for Kenya use `{ code: "KES", locale: "en-KE" }`, and set `locale: "en_KE"`.
+   - `theme.colors`: five colours (`cream` background, `brown` text and dark sections, `brownSoft`, `accent`, `accentHover`). Pick an accent that dark text reads well on.
+   - `contact`: phone, **`whatsapp` in wa.me format** (country code + number, digits only, e.g. `254712345678`), the default WhatsApp message, email, address, hours.
+   - `nav`, `social`, `hero`, `intro`, `products.items` (id, name, description, price, unit, image), `about`, `process`, `gallery`, `testimonials`, `faq`, `order.areas` (the client's delivery areas).
+   - `seo`: title, description, keywords, `ogImage` and `businessType` (a schema.org type such as `Farm`, `Store`, `Bakery`, `Restaurant`).
+   - `footer.note` and `footer.credits`: delete the "fictional brand" note and keep credits for any photos and models you still use.
+3. **Swap the images** in `public/media/` (keep the file names or update the paths in `site.ts`). WebP at about 1600 px wide works well. Replace `public/og.jpg` with a 1200×630 image and `src/app/icon.svg` with the client's mark.
+4. **Hero video:** replace `public/media/hero-loop.mp4` (muted, about 10 s, 720p, under 3 MB) and `hero-poster.webp` (its first frame).
+5. **3D on or off:** in `features`:
+   - `carton3d: false` replaces the scroll-pinned 3D carton with a still image and the order card. Turn it off for anyone who doesn't sell eggs, or reuse the section with a photo of their product (`carton.fallbackImage`).
+   - `hen3d: false` removes the 3D hen; the hero shows the sharp video instead.
+   - `smoothScroll` and `whatsappButton` toggle Lenis and the floating button.
+   - When the carton is on, its lid label, captions and callouts come from `carton` in `site.ts`.
+6. **Fonts (optional):** put new `.woff2` files in `src/fonts/` and change the paths in the three `localFont(...)` calls at the top of `site.ts`. Free fonts: https://github.com/fontsource/font-files or Google Fonts' GitHub repo.
+7. **Sections:** reorder or remove them in `src/app/page.tsx`. If you remove one, also remove its link from `nav`.
+8. **Order form delivery:** open `src/app/api/enquiry/route.ts` and replace the TODO with an email (Resend or Nodemailer) or a Supabase insert. Keep API keys in environment variables (`.env.local` locally, Vercel → Settings → Environment Variables in production), never in the code.
+9. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
+
+## 4. Deploy to Vercel
+
+1. Push the project to GitHub.
+2. Go to https://vercel.com/new, choose **Import Git Repository**, and pick the repo. Vercel detects Next.js; keep the defaults (build `next build`, output automatic).
+3. Add any environment variables the form needs (for example `RESEND_API_KEY`), then click **Deploy**.
+4. Add the client's domain under **Project → Settings → Domains** and set `url` in `site.ts` to it.
+5. Every push to `main` deploys to production, and every other branch or PR gets a preview link.
+
+The CLI works too: `npm i -g vercel`, then `vercel` for a preview and `vercel --prod` for production.
+
+## 5. Notes
+
+- **Reduced motion:** the hen, the carton, the hero video, smooth scrolling and the reveals all still run when the operating system reports reduced motion (as Windows does when "Animation effects" is off). This is deliberate; don't add `prefers-reduced-motion` checks that stop them.
+- **Smoothness (kept from Meadowlay v14):** the carton follows the scroll with a critically damped spring, adds springy secondary motion (eggs wobble and settle, the lid lands with a bounce), redraws shadows only when something moves, and drops to a lower resolution while moving on slow GPUs, then draws a sharp frame when it stops.
+- **Client-only 3D:** the hen and the carton load with `next/dynamic` and `ssr: false`. The page renders the static carton (image + order card) first, then swaps in the 3D. If WebGL isn't available, the static version stays.
+- **Debug hook:** `window.__farmCarton.setQ(0.5)` pins the carton at a scroll position (`setQ(null)` releases it). `window.__hen` exposes the hen.
+- Next.js 16 here runs with `cacheComponents`. Values that change on every render (like `new Date()`) can't be used in server components without `"use cache"` or a Suspense boundary.
+
+## Credits
+
+See [CREDITS.md](CREDITS.md). The 3D hen is "Hen" by vinish.dev, licensed **CC BY 4.0**. Keep the credit in the footer (`footer.credits`) whenever the hen is on.
