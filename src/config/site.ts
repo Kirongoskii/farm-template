@@ -150,7 +150,12 @@ export type SiteConfig = {
   gallery: { label: string; title: string; titleEm: string; images: (Img & { caption?: string })[] };
   testimonials: { label: string; title: string; titleEm: string; items: Testimonial[] };
   faq: { label: string; title: string; titleEm: string; items: Faq[] };
-  order: { label: string; title: string; titleEm: string; intro: string; areas: string[]; success: string };
+  order: {
+    label: string; title: string; titleEm: string; intro: string; areas: string[];
+    /** choices for "Preferred delivery day" in the order form */
+    deliveryDays: string[];
+    success: string;
+  };
   seo: { title: string; description: string; keywords: string[]; ogImage: string; businessType: string };
   footer: { note: string; credits: string };
 };
@@ -179,8 +184,9 @@ export const site: SiteConfig = {
   features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true },
 
   contact: {
-    phone: "(970) 555-0142",
-    whatsapp: "19705550142",
+    phone: "+254 113 196 070",
+    // Real WhatsApp number for orders (Ian: 0113196070). Replace it with each client's number (digits only, country code first)
+    whatsapp: "254113196070",
     whatsappMessage: "Hi Meadowlay Farm, I'd like to order eggs.",
     email: "orders@meadowlayfarm.example",
     address: { locality: "Fort Collins", region: "Colorado", country: "US" },
@@ -367,7 +373,8 @@ export const site: SiteConfig = {
     titleEm: "eggs.",
     intro: "Tell us what you’d like and where to bring it. We’ll confirm by WhatsApp, phone or email before delivery day.",
     areas: ["Fort Collins", "Loveland", "Longmont", "Boulder", "Denver", "Colorado Springs", "Somewhere else"],
-    success: "Thanks! We’ve got your order and will be in touch to confirm.",
+    deliveryDays: ["Tuesday", "Friday", "Either day is fine"],
+    success: "Almost done: your order is ready in WhatsApp.",
   },
 
   seo: {

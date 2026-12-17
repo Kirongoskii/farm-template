@@ -1,22 +1,34 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import { site, formatPrice, waLink, productById } from "@/config/site";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 import { onSelectProduct, lastSelection } from "@/lib/order-bus";
+import { buildOrderMessage } from "@/lib/whatsapp-order";
 
 const empty: Enquiry = {
   name: "", phone: "", email: "", productId: site.products.items[0]?.id ?? "", option: site.carton.shells[0]?.id ?? "",
-  quantity: 1, area: "", address: "", message: "", contactVia: "whatsapp", company: "",
+  quantity: 1, area: "", address: "", deliveryDay: "", message: "", contactVia: "whatsapp", company: "",
 };
 
 const field = "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-3 text-[16px] text-brown outline-none transition-colors placeholder:text-brown/45 focus:border-brown aria-[invalid=true]:border-[#b3261e]";
 
-/** Order / contact enquiry form with client-side validation. Posts JSON to /api/enquiry. */
+/**
+ * Opens the wa.me link in a new tab, straight from the submit click so popup blockers allow it.
+ * On phones/tablets that tab hands over to the WhatsApp app; on desktop it shows WhatsApp Web.
+ * The order page stays open behind it, showing the success state and the "Open WhatsApp" fallback.
+ */
+function openWhatsApp(url: string) {
+  const w = window.open(url, "_blank");
+  if (w) w.opener = null;
+}
+
+/** Order form with client-side validation. On submit it opens WhatsApp with the order typed out. */
 export default function OrderForm() {
   const [v, setV] = useState<Enquiry>(empty);
   const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "done">("idle");
+  const [waUrl, setWaUrl] = useState("");
 
   useEffect(() => {
     const apply = (sel: { productId: string; option?: string }) =>
@@ -31,21 +43,24 @@ export default function OrderForm() {
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  async function submit(e: FormEvent) {
+  function submit(e: FormEvent) {
     e.preventDefault();
     const errs = validateEnquiry(v);
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) { document.getElementById("f-" + first)?.focus(); return; }
-    setStatus("sending");
-    try {
-      const r = await fetch("/api/enquiry", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v) });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; errors?: EnquiryErrors };
-      if (r.ok && j.ok) { setStatus("done"); setV(empty); }
-      else { if (j.errors) setErrors(j.errors); setStatus("error"); }
-    } catch {
-      setStatus("error");
-    }
+    if (v.company) return; // honeypot filled in by a bot
+    const url = waLink(buildOrderMessage(v));
+    setWaUrl(url);
+    openWhatsApp(url);
+    setStatus("done");
+    // optional logging / server-side validation: fire and forget, never blocks WhatsApp
+    fetch("/api/enquiry", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(v),
+      keepalive: true,
+    }).catch(() => {});
   }
 
   const product = productById(v.productId);
@@ -58,8 +73,16 @@ export default function OrderForm() {
     return (
       <div className="rounded-2xl bg-white/50 p-8" role="status">
         <p className="font-display text-3xl">{site.order.success}</p>
-        <p className="mt-4 text-brown-soft">In a hurry? <a className="underline" href={waLink()} target="_blank" rel="noopener noreferrer">Message us on WhatsApp</a>.</p>
-        <Button variant="outline" className="mt-6" onClick={() => setStatus("idle")}>Send another order</Button>
+        <p className="mt-4 text-brown-soft">
+          Your order is ready in WhatsApp as a message to {site.name}. Just press <b>Send</b> there to place it.
+          If WhatsApp didn&rsquo;t open, tap the button below.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("dark", "lg")} data-wa-open>
+            Open WhatsApp
+          </a>
+          <Button variant="outline" onClick={() => { setStatus("idle"); setV(empty); }}>Send another order</Button>
+        </div>
       </div>
     );
   }
@@ -74,7 +97,7 @@ export default function OrderForm() {
         </div>
         <div>
           <label htmlFor="f-phone" className="label mb-2 block">Phone / WhatsApp</label>
-          <input {...aria("phone")} className={field} type="tel" inputMode="tel" autoComplete="tel" placeholder="+1 970 555 0142" value={v.phone} onChange={(e) => set("phone", e.target.value)} />
+          <input {...aria("phone")} className={field} type="tel" inputMode="tel" autoComplete="tel" placeholder="+254 712 345 678" value={v.phone} onChange={(e) => set("phone", e.target.value)} />
           {err("phone")}
         </div>
       </div>
@@ -119,6 +142,14 @@ export default function OrderForm() {
         </div>
       </div>
       <div>
+        <label htmlFor="f-deliveryDay" className="label mb-2 block">Preferred delivery day</label>
+        <select {...aria("deliveryDay")} className={field} value={v.deliveryDay ?? ""} onChange={(e) => set("deliveryDay", e.target.value)}>
+          <option value="">Choose a day</option>
+          {site.order.deliveryDays.map((d) => <option key={d} value={d}>{d}</option>)}
+        </select>
+        {err("deliveryDay")}
+      </div>
+      <div>
         <label htmlFor="f-message" className="label mb-2 block">Anything else? <span className="normal-case tracking-normal text-brown-soft">(optional)</span></label>
         <textarea {...aria("message")} className={field + " min-h-[96px] resize-y"} value={v.message} onChange={(e) => set("message", e.target.value)} />
         {err("message")}
@@ -141,15 +172,11 @@ export default function OrderForm() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
         <p className="font-mono text-[15px]">Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
-        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Send order"}
-        </Button>
+        <Button type="submit" variant="dark" size="lg">Order on WhatsApp</Button>
       </div>
-      {status === "error" && (
-        <p role="alert" className="text-[14.5px] text-[#b3261e]">
-          Something went wrong sending your order. Please try again, or <a className="underline" href={waLink()} target="_blank" rel="noopener noreferrer">order on WhatsApp</a>.
-        </p>
-      )}
+      <p className="text-[13.5px] text-brown-soft">
+        This opens WhatsApp with your order typed out. Press Send there and we&rsquo;ll confirm before delivery.
+      </p>
     </form>
   );
 }

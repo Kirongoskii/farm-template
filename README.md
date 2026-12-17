@@ -30,7 +30,7 @@ src/
     layout.tsx              fonts, theme colours, nav, footer, WhatsApp button, JSON-LD, metadata
     page.tsx                the section order of the home page
     globals.css             Tailwind theme + styles for the hero, liquid glass and the 3D carton
-    api/enquiry/route.ts    POST handler for the order form (logs it; TODO: email / Supabase)
+    api/enquiry/route.ts    POST handler for the order form (optional server-side validation and logging)
     sitemap.ts, robots.ts   generated from site.url
     icon.svg                favicon
   components/
@@ -62,7 +62,7 @@ public/
 | **Gallery** | Mosaic on desktop, swipeable strip on phones. |
 | **Process** | Numbered steps (delivery / how it works) on a dark background. |
 | **Testimonials, Faq** | Review cards; FAQ uses `<details>` so it works without JavaScript. |
-| **OrderForm** | Client-side validation, honeypot spam trap, estimated total, posts to `/api/enquiry`. |
+| **OrderForm** | Client-side validation, honeypot spam trap, estimated total, opens WhatsApp with the order typed out. |
 | **WhatsAppButton** | Floating wa.me button; hides at the very top and while the 3D carton fills the screen. |
 | **SEO** | Metadata API (title, description, canonical, Open Graph, Twitter), `sitemap.xml`, `robots.txt`, JSON-LD LocalBusiness. |
 
@@ -86,7 +86,12 @@ public/
    - When the carton is on, its lid label, captions and callouts come from `carton` in `site.ts`.
 6. **Fonts (optional):** put new `.woff2` files in `src/fonts/` and change the paths in the three `localFont(...)` calls at the top of `site.ts`. Free fonts: https://github.com/fontsource/font-files or Google Fonts' GitHub repo.
 7. **Sections:** reorder or remove them in `src/app/page.tsx`. If you remove one, also remove its link from `nav`.
-8. **Order form delivery:** open `src/app/api/enquiry/route.ts` and replace the TODO with an email (Resend or Nodemailer) or a Supabase insert. Keep API keys in environment variables (`.env.local` locally, Vercel → Settings → Environment Variables in production), never in the code.
+8. **Orders go to WhatsApp:** when a customer submits the order form, the site opens https://wa.me/<contact.whatsapp>?text=... with the whole order typed out (name, phone, area, address, products, total, delivery day, notes), and the customer presses Send. On phones it opens the WhatsApp app; on desktop, WhatsApp Web in a new tab. The success message has an **Open WhatsApp** button in case the app or tab didn't open.
+   - Set `contact.whatsapp` to the client's number in wa.me format (digits only, e.g. `254712345678`). Every WhatsApp button and link on the site uses it: the floating button, the footer, "Order on WhatsApp" and the form.
+   - Set `contact.phone` to the number people should call (shown as written).
+   - Set `order.deliveryDays` to the client's delivery days.
+   - The message is built in `src/lib/whatsapp-order.ts`.
+   - `/api/enquiry` still validates and logs each order on the server (optional). To also keep a copy by email or in a database, add it there (Resend, Nodemailer or Supabase), with API keys in environment variables (`.env.local` locally, Vercel → Settings → Environment Variables in production), never in the code.
 9. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
 
 ## 4. Deploy to Vercel

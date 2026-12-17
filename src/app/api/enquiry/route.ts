@@ -2,7 +2,8 @@ import { validateEnquiry, type Enquiry } from "@/lib/enquiry";
 import { productById } from "@/config/site";
 
 /**
- * POST /api/enquiry: receives the order form.
+ * POST /api/enquiry: optional logging for the order form, which sends the order to WhatsApp
+ * (wa.me link built in the browser). The form does not wait for this route and ignores failures.
  * Validates again on the server, logs the enquiry and returns { ok: true }.
  *
  * TODO (per client): deliver the enquiry somewhere real. Options:
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
     area: body.area,
     address: body.address?.trim() || null,
     message: body.message?.trim() || null,
+    deliveryDay: body.deliveryDay || null,
     contactVia: body.contactVia,
   };
   console.log("[enquiry]", JSON.stringify(enquiry));
