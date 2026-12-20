@@ -91,6 +91,10 @@ export type SiteConfig = {
     /** Lenis smooth scrolling */
     smoothScroll: boolean;
     whatsappButton: boolean;
+    /** floating product Q&A chat (bottom left) */
+    chatbot: boolean;
+    /** /admin order dashboard */
+    adminDashboard: boolean;
   };
   contact: {
     phone: string;
@@ -189,7 +193,7 @@ export const site: SiteConfig = {
     },
   },
 
-  features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true },
+  features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true, chatbot: true, adminDashboard: true },
 
   contact: {
     phone: "+254 113 196 070",

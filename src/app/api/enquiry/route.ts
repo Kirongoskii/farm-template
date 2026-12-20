@@ -1,5 +1,6 @@
 import { validateEnquiry, type Enquiry } from "@/lib/enquiry";
-import { productById } from "@/config/site";
+import { productById, site } from "@/config/site";
+import { addOrder } from "@/lib/orders";
 
 /**
  * POST /api/enquiry: optional logging for the order form, which sends the order to WhatsApp
@@ -41,5 +42,14 @@ export async function POST(req: Request) {
   };
   console.log("[enquiry]", JSON.stringify(enquiry));
   // TODO: send the email / save to Supabase here (see the note above).
+  // record it for the /admin dashboard (the order form normally posts to /api/orders, which also returns the order)
+  try {
+    if (site.features.adminDashboard) await addOrder({
+      name: enquiry.name, phone: enquiry.phone, email: enquiry.email, productId: body.productId!, option: body.option,
+      quantity: enquiry.quantity, area: enquiry.area!, address: enquiry.address, deliveryDay: enquiry.deliveryDay, notes: enquiry.message,
+    });
+  } catch (e) {
+    console.error("[orders] could not record enquiry", e);
+  }
   return Response.json({ ok: true });
 }

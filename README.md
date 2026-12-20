@@ -85,7 +85,7 @@ public/
 5. **3D on or off:** in `features`:
    - `carton3d: false` replaces the scroll-pinned 3D carton with a still image and the order card. Turn it off for anyone who doesn't sell eggs, or reuse the section with a photo of their product (`carton.fallbackImage`).
    - `hen3d: false` removes the 3D hen; the hero shows the sharp video instead.
-   - `smoothScroll` and `whatsappButton` toggle Lenis and the floating button.
+   - `smoothScroll`, `whatsappButton`, `chatbot` and `adminDashboard` toggle Lenis, the floating WhatsApp button, the chat and `/admin`.
    - When the carton is on, its lid label, captions and callouts come from `carton` in `site.ts`.
 6. **Fonts (optional):** put new `.woff2` files in `src/fonts/` and change the paths in the three `localFont(...)` calls at the top of `site.ts`. Free fonts: https://github.com/fontsource/font-files or Google Fonts' GitHub repo.
 7. **Sections:** reorder or remove them in `src/app/page.tsx`. If you remove one, also remove its link from `nav`.
@@ -98,7 +98,27 @@ public/
 9. **SEO and analytics check:** after deploying, open `/sitemap.xml`, `/robots.txt`, `/og.jpg` and `/manifest.webmanifest` on the live site, and paste the link into WhatsApp to see the preview. Check the structured data at https://search.google.com/test/rich-results. To see visitor numbers, turn on **Web Analytics** and **Speed Insights** in the Vercel project (Analytics and Speed Insights tabs); the site already includes both scripts.
 10. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
 
-## 4. Deploy to Vercel
+## 4. Chatbot and admin order dashboard
+
+Both are free out of the box (no API keys needed) and can be switched off in `src/config/site.ts` with `features.chatbot` and `features.adminDashboard`.
+
+### Product Q&A chatbot
+
+- An **Ask us** button sits at the bottom left of every page (the WhatsApp button stays bottom right, so they never overlap). It opens a chat panel with a welcome message and four starter questions: tray prices, Nairobi delivery areas & fees, how to pay, and ordering on WhatsApp.
+- Answers come from `POST /api/chat` (`src/app/api/chat/route.ts`). By default it uses a free keyword responder in `src/lib/chat.ts` that answers **only from `site.ts`**: prices, delivery areas and fees, delivery days and hours, payment, bulk/café orders, where the farm is, how to order, contact details, shell colours and tray returns. Questions that touch several topics get a combined answer. Anything outside the farm's info gets a polite fallback with a WhatsApp link.
+- **Optional AI answers:** set `OPENAI_API_KEY` in Vercel → Settings → Environment Variables (and optionally `OPENAI_MODEL`, default `gpt-4o-mini`) to let OpenAI answer instead, with the `site.ts` facts as its instructions. If OpenAI fails, the free responder answers. This is not free, so leave it unset for the demo.
+- For a new client, the chatbot picks up the new content automatically because it reads `site.ts`.
+
+### Admin order dashboard (`/admin`)
+
+- `/admin` lists orders with KPI cards (total orders, pending/new, total trays, estimated revenue in KSh), status filters (All, New, Confirmed, Out for delivery, Delivered, Cancelled), search by name, phone or area, a status dropdown on each order, a **Message on WhatsApp** button that opens a pre-filled confirmation to the customer's phone, and **Export CSV**.
+- Every order sent from the order form is recorded through `POST /api/orders`. `POST /api/enquiry` also records orders.
+- **Demo mode (default):** without Supabase, the dashboard starts with 5 sample orders marked **Demo**, kept in server memory. Orders placed on the site are also saved in the customer's browser (`localStorage`), and `/admin` merges them in, so an order placed on a phone shows up in `/admin` on that same phone even if Vercel handles the request on another server. Status changes are remembered in the browser too. Demo storage is fine for showing the dashboard; use Supabase for a real client.
+- **Locking the page:** by default `/admin` opens without a password and shows a "Demo mode" banner. Set `ADMIN_PASSWORD` in Vercel environment variables to require a password. Sign-in sets an httpOnly cookie. Never put the password in the code.
+- **Supabase (permanent storage):** create a free Supabase project, run `supabase/schema.sql` in its SQL Editor, then add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) to the Vercel environment variables and redeploy. The dashboard then reads and writes the `orders` table. Keep the service role key secret; it is only used on the server.
+- `/admin` is excluded in `robots.txt` and marked `noindex`.
+
+## 5. Deploy to Vercel
 
 1. Push the project to GitHub.
 2. Go to https://vercel.com/new, choose **Import Git Repository**, and pick the repo. Vercel detects Next.js; keep the defaults (build `next build`, output automatic).
@@ -109,7 +129,7 @@ public/
 
 The CLI works too: `npm i -g vercel`, then `vercel` for a preview and `vercel --prod` for production.
 
-## 5. Notes
+## 6. Notes
 
 - **Reduced motion:** the hen, the carton, the hero video, smooth scrolling and the reveals all still run when the operating system reports reduced motion (as Windows does when "Animation effects" is off). This is deliberate; don't add `prefers-reduced-motion` checks that stop them.
 - **Smoothness (kept from Meadowlay v14):** the carton follows the scroll with a critically damped spring, adds springy secondary motion (eggs wobble and settle, the lid lands with a bounce), redraws shadows only when something moves, and drops to a lower resolution while moving on slow GPUs, then draws a sharp frame when it stops.

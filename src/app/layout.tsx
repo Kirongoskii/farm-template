@@ -8,6 +8,8 @@ import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import LiquidFilter from "@/components/layout/LiquidFilter";
 import JsonLd from "@/components/seo/JsonLd";
+import ChatWidget from "@/components/chat/ChatWidget";
+import HideOnAdmin from "@/components/layout/HideOnAdmin";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -35,7 +37,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
-        {site.features.whatsappButton && <WhatsAppButton />}
+        <HideOnAdmin>
+          {site.features.whatsappButton && <WhatsAppButton />}
+          {site.features.chatbot && <ChatWidget />}
+        </HideOnAdmin>
         <JsonLd />
         {/* Vercel Web Analytics and Speed Insights (enable both in the Vercel project settings) */}
         <Analytics />

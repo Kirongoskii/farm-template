@@ -4,6 +4,8 @@ import { site, formatPrice, waLink, productById } from "@/config/site";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 import { onSelectProduct, lastSelection } from "@/lib/order-bus";
+import { saveLocalOrder } from "@/lib/orders-client";
+import type { Order } from "@/lib/orders";
 import { buildOrderMessage } from "@/lib/whatsapp-order";
 
 const empty: Enquiry = {
@@ -21,6 +23,17 @@ const field = "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-
 function openWhatsApp(url: string) {
   const w = window.open(url, "_blank");
   if (w) w.opener = null;
+}
+
+/** Local copy of an order, used by /admin if the server response doesn't arrive (same shape the server stores). */
+function buildLocalOrder(id: string, e: Enquiry): Order {
+  const p = productById(e.productId);
+  const qty = Number(e.quantity) || 1;
+  return {
+    id, createdAt: new Date().toISOString(), name: e.name.trim(), phone: e.phone.trim(), email: e.email.trim() || null,
+    productId: e.productId, productName: p?.name ?? e.productId, option: e.option || null, quantity: qty, unitPrice: p?.price ?? 0, total: (p?.price ?? 0) * qty,
+    area: e.area, address: e.address.trim() || null, deliveryDay: e.deliveryDay ?? null, notes: e.message.trim() || null, status: "new",
+  };
 }
 
 /** Order form with client-side validation. On submit it opens WhatsApp with the order typed out. */
@@ -55,12 +68,26 @@ export default function OrderForm() {
     openWhatsApp(url);
     setStatus("done");
     // optional logging / server-side validation: fire and forget, never blocks WhatsApp
-    fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(v),
-      keepalive: true,
-    }).catch(() => {});
+    if (site.features.adminDashboard) {
+      // record the order for /admin; keep a copy in this browser so /admin shows it on this device
+      const orderId = "WEB-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
+      saveLocalOrder(buildLocalOrder(orderId, v));
+      fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...v, orderId }),
+        keepalive: true,
+      })
+        .then(async (r) => { const j = (await r.json().catch(() => ({}))) as { order?: Order }; if (j.order) saveLocalOrder(j.order); })
+        .catch(() => {});
+    } else {
+      fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(v),
+        keepalive: true,
+      }).catch(() => {});
+    }
   }
 
   const product = productById(v.productId);

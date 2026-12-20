@@ -177,3 +177,7 @@ em { font-family: var(--ff-display); font-style: italic; font-weight: 400; }
 /* gallery: a scroll-snapping strip on phones */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* chat typing indicator (runs whatever the OS motion setting) */
+.chat-dot { animation: chat-dot 1.1s ease-in-out infinite; }
+@keyframes chat-dot { 0%, 70%, 100% { transform: translateY(0); opacity: .45; } 35% { transform: translateY(-4px); opacity: 1; } }
