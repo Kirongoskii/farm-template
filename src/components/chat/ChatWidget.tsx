@@ -149,6 +149,8 @@ export default function ChatWidget() {
                   {m.actions.map((a) =>
                     a.kind === "order" ? (
                       <button key={a.label} type="button" tabIndex={open ? 0 : -1} onClick={() => runAction(a)} className="min-h-[36px] rounded-full bg-accent px-3.5 text-[13.5px] font-semibold hover:bg-accent-hover">{a.label}</button>
+                    ) : a.kind === "link" ? (
+                      <a key={a.label} href={a.href} tabIndex={open ? 0 : -1} className="inline-flex min-h-[36px] items-center rounded-full border-[1.5px] border-brown px-3.5 text-[13.5px] font-semibold text-brown no-underline hover:bg-brown hover:text-cream">{a.label}</a>
                     ) : (
                       <a key={a.label} href={a.href} target="_blank" rel="noopener noreferrer" tabIndex={open ? 0 : -1} className="inline-flex min-h-[36px] items-center rounded-full bg-[#25D366] px-3.5 text-[13.5px] font-semibold text-white no-underline">{a.label}</a>
                     ),

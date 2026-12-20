@@ -16,10 +16,10 @@ export async function GET() {
   }
 }
 
-/** POST /api/orders: record an order (same shape as the order form) and return it, so the browser can keep a copy. */
+/** POST /api/orders: record an order (same shape as the order form) and return it. The id is always generated on the server. */
 export async function POST(req: Request) {
   if (!site.features.adminDashboard) return Response.json({ error: "Disabled" }, { status: 404 });
-  let body: Partial<Enquiry> & { orderId?: string };
+  let body: Partial<Enquiry>;
   try { body = (await req.json()) as typeof body; } catch { return Response.json({ ok: false, error: "Invalid JSON" }, { status: 400 }); }
   if (body.company) return Response.json({ ok: true });
   const errors = validateEnquiry(body);
@@ -27,7 +27,6 @@ export async function POST(req: Request) {
   if (!productById(body.productId!)) return Response.json({ ok: false }, { status: 422 });
   try {
     const order = await addOrder({
-      id: body.orderId,
       name: body.name!, phone: body.phone!, email: body.email, productId: body.productId!, option: body.option,
       quantity: Number(body.quantity), area: body.area!, address: body.address, deliveryDay: body.deliveryDay, notes: body.message,
     });

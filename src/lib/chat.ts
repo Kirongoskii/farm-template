@@ -21,6 +21,7 @@ const faq = (needle: string) => site.faq.items.find((f) => f.q.toLowerCase().inc
 const actions = {
   order: (): ChatAction => ({ label: "Order now", href: "#order", kind: "order" }),
   whatsapp: (): ChatAction => ({ label: "Chat on WhatsApp", href: waLink(), kind: "whatsapp" }),
+  track: (): ChatAction => ({ label: "My Orders", href: "/orders", kind: "link" }),
 };
 
 type Topic = { id: string; words: RegExp; answer: () => string; actions?: (keyof typeof actions)[] };
@@ -74,8 +75,14 @@ const topics: Topic[] = [
   {
     id: "order",
     words: /\b(order|ordering|how do i (order|buy)|place an order|purchase|checkout)\b/,
-    answer: () => "To order, fill in the order form on this page (tap \"Order now\"). It opens WhatsApp with your order typed out, and you just press Send. You can also message us directly on WhatsApp at " + WA_DISPLAY + ". We'll confirm your order and the delivery fee before delivery day.",
-    actions: ["order", "whatsapp"],
+    answer: () => "You can order right here on the site: fill in the order form (tap \"Order now\") and press \"Place order\". You'll get an Order ID straight away, and you can follow your pending orders under My Orders (/orders). Prefer WhatsApp? You can also message us at " + WA_DISPLAY + " instead. We'll confirm your order and the delivery fee before delivery day.",
+    actions: ["order", "track", "whatsapp"],
+  },
+  {
+    id: "track",
+    words: /\b(track|tracking|where('?s| is) my order|my orders?|order status|status of my order|ord-)/,
+    answer: () => "You can check your orders on the My Orders page (/orders). Orders you placed on this device appear there automatically with their live status (Order received, Confirmed, Out for delivery, Delivered). On another device, enter your Order ID and the phone number you ordered with. For help, message us on WhatsApp at " + WA_DISPLAY + ".",
+    actions: ["track", "whatsapp"],
   },
   {
     id: "contact",
@@ -118,6 +125,8 @@ export function answerFromSite(message: string): ChatReply {
   // "do you sell chickens?" is not answered by the farm story
   if (/\b(sell|buy|sale)\b/.test(q)) hits = hits.filter((t) => t.id !== "farm" || /\b(where|located|location|story|about)\b/.test(q));
   if (hits.some((t) => t.id === "farm") && !/\b(deliver|delivers|delivery|fees?|areas?)\b/.test(q)) hits = hits.filter((t) => t.id !== "delivery");
+  // "where is my order?" / "track my order" is about tracking, not how to order
+  if (hits.some((t) => t.id === "track")) hits = hits.filter((t) => t.id !== "order");
   // greetings/thanks only count when nothing else matched
   if (hits.some((t) => t.id !== "greeting" && t.id !== "thanks")) hits = hits.filter((t) => t.id !== "greeting" && t.id !== "thanks");
 
@@ -145,7 +154,7 @@ export function siteFacts(): string {
     "Delivery days: " + site.order.deliveryDays.join(", ") + ". Hours: " + c.hours,
     "FAQ:\n" + site.faq.items.map((f) => "Q: " + f.q + "\nA: " + f.a).join("\n"),
     "Contact: WhatsApp/phone " + c.phone + ", email " + c.email + ".",
-    "How to order: the order form on the website opens WhatsApp with the order typed out.",
+    "How to order: customers order right on the website with the order form and get an Order ID. They can track pending orders on the My Orders page (/orders), or message on WhatsApp " + c.phone + " as an alternative.",
   ].join("\n\n");
 }
 

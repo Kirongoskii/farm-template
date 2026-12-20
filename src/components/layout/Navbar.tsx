@@ -11,17 +11,18 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const onHome = pathname === "/";
+  const solidNav = !onHome; // pages without the hero (e.g. /orders, /admin) always use the solid nav
   // section links (#shop) must go back to the home page when used from /admin
   const to = (href: string) => (href.startsWith("#") && !onHome ? "/" + href : href);
 
   useEffect(() => {
     const hero = document.getElementById("top");
-    const on = () => setSolid(!hero || window.scrollY > hero.offsetHeight - 90);
+    const on = () => setSolid(solidNav || !hero || window.scrollY > hero.offsetHeight - 90);
     on();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
-  }, []);
+  }, [solidNav]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,6 +45,7 @@ export default function Navbar() {
           {site.nav.map((l) => (
             <Link key={l.href} href={to(l.href)} className="no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]">{l.label}</Link>
           ))}
+          <Link href="/orders" className={"no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/orders" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/orders" ? "page" : undefined} data-nav-orders>My Orders</Link>
         </nav>
         <Link href={to(site.cta.href)} className={buttonClass("accent", "sm", "max-[760px]:!min-h-[38px] max-[760px]:!px-4")} onClick={() => setOpen(false)}>{site.cta.label}</Link>
         <button
@@ -72,6 +74,9 @@ export default function Navbar() {
                 <Link href={to(l.href)} className="block py-3.5 font-display text-2xl no-underline" onClick={() => setOpen(false)}>{l.label}</Link>
               </li>
             ))}
+            <li>
+              <Link href="/orders" className="block py-3.5 font-display text-2xl no-underline" onClick={() => setOpen(false)} data-nav-orders-mobile>My Orders</Link>
+            </li>
           </ul>
         </nav>
       </div>

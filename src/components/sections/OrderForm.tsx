@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { site, formatPrice, waLink, productById } from "@/config/site";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 import { onSelectProduct, lastSelection } from "@/lib/order-bus";
-import { saveLocalOrder } from "@/lib/orders-client";
+import { saveLocalOrder, saveMyOrder } from "@/lib/orders-client";
 import type { Order } from "@/lib/orders";
-import { buildOrderMessage } from "@/lib/whatsapp-order";
+import { buildOrderCopyMessage } from "@/lib/whatsapp-order";
 
 const empty: Enquiry = {
   name: "", phone: "", email: "", productId: site.products.items[0]?.id ?? "", option: site.carton.shells[0]?.id ?? "",
@@ -15,33 +16,16 @@ const empty: Enquiry = {
 
 const field = "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-3 text-[16px] text-brown outline-none transition-colors placeholder:text-brown/45 focus:border-brown aria-[invalid=true]:border-[#b3261e]";
 
-/**
- * Opens the wa.me link in a new tab, straight from the submit click so popup blockers allow it.
- * On phones/tablets that tab hands over to the WhatsApp app; on desktop it shows WhatsApp Web.
- * The order page stays open behind it, showing the success state and the "Open WhatsApp" fallback.
- */
-function openWhatsApp(url: string) {
-  const w = window.open(url, "_blank");
-  if (w) w.opener = null;
-}
-
-/** Local copy of an order, used by /admin if the server response doesn't arrive (same shape the server stores). */
-function buildLocalOrder(id: string, e: Enquiry): Order {
-  const p = productById(e.productId);
-  const qty = Number(e.quantity) || 1;
-  return {
-    id, createdAt: new Date().toISOString(), name: e.name.trim(), phone: e.phone.trim(), email: e.email.trim() || null,
-    productId: e.productId, productName: p?.name ?? e.productId, option: e.option || null, quantity: qty, unitPrice: p?.price ?? 0, total: (p?.price ?? 0) * qty,
-    area: e.area, address: e.address.trim() || null, deliveryDay: e.deliveryDay ?? null, notes: e.message.trim() || null, status: "new",
-  };
-}
-
-/** Order form with client-side validation. On submit it opens WhatsApp with the order typed out. */
+/** Order form with client-side validation. On submit it saves the order on the site and shows a confirmation card.
+ *  WhatsApp stays available as an optional "Send copy on WhatsApp" or as an alternative way to order. */
 export default function OrderForm() {
   const [v, setV] = useState<Enquiry>(empty);
   const [errors, setErrors] = useState<EnquiryErrors>({});
-  const [status, setStatus] = useState<"idle" | "done">("idle");
-  const [waUrl, setWaUrl] = useState("");
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [placed, setPlaced] = useState<{ order: Order; form: Enquiry } | null>(null);
+  const [submitError, setSubmitError] = useState("");
+  const [copied, setCopied] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const apply = (sel: { productId: string; option?: string }) =>
@@ -51,42 +35,47 @@ export default function OrderForm() {
     return onSelectProduct(apply);
   }, []);
 
+  useEffect(() => {
+    if (status === "done") cardRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [status]);
+
   const set = <K extends keyof Enquiry>(k: K, val: Enquiry[K]) => {
     setV((o) => ({ ...o, [k]: val }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (status === "sending") return;
     const errs = validateEnquiry(v);
     setErrors(errs);
     const first = Object.keys(errs)[0];
     if (first) { document.getElementById("f-" + first)?.focus(); return; }
     if (v.company) return; // honeypot filled in by a bot
-    const url = waLink(buildOrderMessage(v));
-    setWaUrl(url);
-    openWhatsApp(url);
-    setStatus("done");
-    // optional logging / server-side validation: fire and forget, never blocks WhatsApp
-    if (site.features.adminDashboard) {
-      // record the order for /admin; keep a copy in this browser so /admin shows it on this device
-      const orderId = "WEB-" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
-      saveLocalOrder(buildLocalOrder(orderId, v));
-      fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...v, orderId }),
-        keepalive: true,
-      })
-        .then(async (r) => { const j = (await r.json().catch(() => ({}))) as { order?: Order }; if (j.order) saveLocalOrder(j.order); })
-        .catch(() => {});
-    } else {
-      fetch("/api/enquiry", {
+    setSubmitError("");
+    setStatus("sending");
+    try {
+      const r = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(v),
-        keepalive: true,
-      }).catch(() => {});
+      });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; order?: Order; error?: string; errors?: EnquiryErrors };
+      if (r.status === 422 && j.errors) {
+        setErrors(j.errors);
+        setStatus("idle");
+        return;
+      }
+      if (!r.ok || !j.ok || !j.order) throw new Error(j.error || "We couldn't save your order just now.");
+      const order = j.order;
+      setPlaced({ order, form: { ...v } });
+      saveMyOrder(order.id, order.phone);
+      if (site.features.adminDashboard) saveLocalOrder(order);
+      setCopied(false);
+      setStatus("done");
+    } catch (err) {
+      setSubmitError((err instanceof Error && err.message ? err.message : "We couldn't save your order just now.") + " Please try again, or order on WhatsApp instead.");
+      setStatus("idle");
     }
   }
 
@@ -96,20 +85,51 @@ export default function OrderForm() {
     errors[k] ? <p id={"e-" + k} className="mt-1.5 text-[13.5px] text-[#b3261e]">{errors[k]}</p> : null;
   const aria = (k: keyof Enquiry) => ({ id: "f-" + k, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? "e-" + k : undefined });
 
-  if (status === "done") {
+  if (status === "done" && placed) {
+    const o = placed.order;
+    const shell = site.carton.shells.find((x) => x.id === o.option)?.label;
+    const waCopy = waLink(buildOrderCopyMessage(placed.form, o.id));
+    const row = (label: string, value: string) => (
+      <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-0">
+        <dt className="label text-brown-soft">{label}</dt>
+        <dd className="text-right text-[15.5px]">{value}</dd>
+      </div>
+    );
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
+    };
     return (
-      <div className="rounded-2xl bg-white/50 p-8" role="status">
-        <p className="font-display text-3xl">{site.order.success}</p>
-        <p className="mt-4 text-brown-soft">
-          Your order is ready in WhatsApp as a message to {site.name}. Just press <b>Send</b> there to place it.
-          If WhatsApp didn&rsquo;t open, tap the button below.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <a href={waUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("dark", "lg")} data-wa-open>
-            Open WhatsApp
-          </a>
-          <Button variant="outline" onClick={() => { setStatus("idle"); setV(empty); }}>Send another order</Button>
+      <div ref={cardRef} className="rounded-2xl bg-white/55 p-[clamp(20px,3vw,36px)] shadow-[inset_0_1px_0_rgba(255,255,255,.8)]" role="status" data-order-confirmation>
+        <p className="label text-brown-soft">Order received</p>
+        <h3 className="mt-2 font-display text-[clamp(26px,3vw,36px)] leading-tight">Order received, we&rsquo;ll confirm your delivery shortly.</h3>
+        <p className="mt-3 text-brown-soft">Thank you{o.name ? ", " + o.name.split(" ")[0] : ""}. Your order is saved with {site.name}. Keep your Order ID to track it.</p>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[1.5px] border-accent bg-accent/15 px-4 py-3">
+          <div>
+            <p className="label text-brown-soft">Order ID</p>
+            <p className="font-mono text-[clamp(20px,2.4vw,26px)] font-medium tracking-[.02em]" data-order-id>{o.id}</p>
+          </div>
+          <button type="button" onClick={copy} className={buttonClass("outline", "sm")} data-copy-id aria-live="polite">{copied ? "Copied!" : "Copy ID"}</button>
         </div>
+
+        <dl className="mt-5" data-order-summary>
+          {row("Product", o.productName + " × " + o.quantity)}
+          {shell ? row("Shell", shell) : null}
+          {row("Total", formatPrice(o.total))}
+          {row("Delivery area", o.area)}
+          {o.deliveryDay ? row("Preferred delivery day", o.deliveryDay) : null}
+          {row("Payment", "M-Pesa or cash on delivery")}
+        </dl>
+        <p className="mt-2 text-[13.5px] text-brown-soft">The delivery fee is confirmed with you before delivery day. Nothing to pay now.</p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Link href="/orders" className={buttonClass("dark", "lg")} data-track-orders>Track my orders</Link>
+          <a href={waCopy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-[16px] font-semibold text-white no-underline hover:opacity-90" data-wa-copy>
+            Send copy on WhatsApp
+          </a>
+          <Button variant="outline" size="lg" onClick={() => { setStatus("idle"); setPlaced(null); setV(empty); }} data-order-again>Place another order</Button>
+        </div>
+        <p className="mt-4 text-[13.5px] text-brown-soft">Sending a copy on WhatsApp is optional. You can follow your order any time under <Link href="/orders" className="underline">My Orders</Link>.</p>
       </div>
     );
   }
@@ -199,11 +219,15 @@ export default function OrderForm() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
         <p className="font-mono text-[15px]">Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
-        <Button type="submit" variant="dark" size="lg">Order on WhatsApp</Button>
+        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"} data-place-order>{status === "sending" ? "Placing your order…" : "Place order"}</Button>
       </div>
-      <p className="text-[13.5px] text-brown-soft">
-        This opens WhatsApp with your order typed out. Press Send there and we&rsquo;ll confirm before delivery.
-      </p>
+      {submitError && <p role="alert" className="text-[14px] text-[#b3261e]" data-order-error>{submitError}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-brown-soft">
+        <p>Your order is saved on the site and you get an Order ID to track it. We&rsquo;ll confirm before delivery.</p>
+        <a href={waLink()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brown underline underline-offset-4" data-wa-instead>
+          Or order on WhatsApp instead
+        </a>
+      </div>
     </form>
   );
 }

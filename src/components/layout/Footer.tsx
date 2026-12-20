@@ -1,4 +1,4 @@
-import Link from "next/link";
+import FooterLink from "./FooterLink";
 import { site, formatPrice, telLink, waLink } from "@/config/site";
 
 export default function Footer() {
@@ -13,14 +13,15 @@ export default function Footer() {
           <div className="flex flex-col gap-2">
             <p className="label mb-2 opacity-70">Order</p>
             {site.products.items.map((p) => (
-              <Link key={p.id} href="#order" className="w-max no-underline hover:underline hover:underline-offset-4">{p.name}, {formatPrice(p.price)}</Link>
+              <FooterLink key={p.id} href="#order" className="w-max no-underline hover:underline hover:underline-offset-4">{p.name}, {formatPrice(p.price)}</FooterLink>
             ))}
           </div>
           <div className="flex flex-col gap-2">
             <p className="label mb-2 opacity-70">Explore</p>
             {site.nav.map((l) => (
-              <Link key={l.href} href={l.href} className="w-max no-underline hover:underline hover:underline-offset-4">{l.label}</Link>
+              <FooterLink key={l.href} href={l.href} className="w-max no-underline hover:underline hover:underline-offset-4">{l.label}</FooterLink>
             ))}
+            <FooterLink href="/orders" className="w-max no-underline hover:underline hover:underline-offset-4">My Orders</FooterLink>
           </div>
           <div className="flex flex-col gap-2">
             <p className="label mb-2 opacity-70">Say hello</p>

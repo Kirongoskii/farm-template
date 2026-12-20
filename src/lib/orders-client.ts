@@ -39,3 +39,33 @@ export function waDigits(phone: string): string {
   else if (d.length === 9 && /^[17]/.test(d)) d = "254" + d;
   return d;
 }
+
+/* ---------------- buyer's own orders (for /orders) ---------------- */
+export const MY_ORDERS_KEY = "meadowlay_my_orders";
+export type MyOrderRef = { id: string; phone: string; savedAt: string };
+
+export function readMyOrders(): MyOrderRef[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(MY_ORDERS_KEY) || "[]");
+    return Array.isArray(v)
+      ? (v as MyOrderRef[]).filter((x) => x && typeof x.id === "string" && typeof x.phone === "string")
+      : [];
+  } catch { return []; }
+}
+
+/** Remember an order this buyer placed (or looked up) so /orders can find it again on this device. */
+export function saveMyOrder(id: string, phone: string) {
+  try {
+    const list = readMyOrders().filter((x) => x.id.toLowerCase() !== id.toLowerCase());
+    list.unshift({ id, phone, savedAt: new Date().toISOString() });
+    localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 50)));
+    window.dispatchEvent(new Event("meadowlay-my-orders"));
+  } catch {}
+}
+
+export function removeMyOrder(id: string) {
+  try {
+    localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(readMyOrders().filter((x) => x.id !== id)));
+    window.dispatchEvent(new Event("meadowlay-my-orders"));
+  } catch {}
+}

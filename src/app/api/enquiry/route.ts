@@ -1,17 +1,21 @@
 import { validateEnquiry, type Enquiry } from "@/lib/enquiry";
-import { productById, site } from "@/config/site";
-import { addOrder } from "@/lib/orders";
+import { productById } from "@/config/site";
+import { addOrder, type Order } from "@/lib/orders";
 
 /**
- * POST /api/enquiry: optional logging for the order form, which sends the order to WhatsApp
- * (wa.me link built in the browser). The form does not wait for this route and ignores failures.
- * Validates again on the server, logs the enquiry and returns { ok: true }.
- *
- * TODO (per client): deliver the enquiry somewhere real. Options:
- *  - Email: send with Resend / Nodemailer (put the API key in a Vercel env var, never in the code).
- *  - Database: insert into a Supabase "enquiries" table (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY env vars).
- *  - WhatsApp Business API / a Slack or Telegram webhook for instant alerts.
+ * POST /api/enquiry: on-site ordering. The order form waits for this response.
+ * Validates on the server, saves the order (Supabase in production, server memory in local demo mode)
+ * and returns { ok: true, order } with the saved order, including its generated ORD-... id and status "new".
+ * WhatsApp is only an optional follow-up the buyer can choose on the confirmation card.
  */
+
+/** Buyer-facing view of an order (no internal fields beyond what the buyer entered). */
+const buyerView = (o: Order) => ({
+  id: o.id, createdAt: o.createdAt, status: o.status, name: o.name, phone: o.phone,
+  productId: o.productId, productName: o.productName, option: o.option ?? null, quantity: o.quantity,
+  unitPrice: o.unitPrice, total: o.total, area: o.area, address: o.address ?? null, deliveryDay: o.deliveryDay ?? null, notes: o.notes ?? null,
+});
+
 export async function POST(req: Request) {
   let body: Partial<Enquiry>;
   try {
@@ -24,14 +28,14 @@ export async function POST(req: Request) {
 
   const errors = validateEnquiry(body);
   if (Object.keys(errors).length) return Response.json({ ok: false, errors }, { status: 422 });
+  if (!productById(body.productId!)) return Response.json({ ok: false, errors: { productId: "Pick a product." } }, { status: 422 });
 
-  const product = productById(body.productId!);
   const enquiry = {
     receivedAt: new Date().toISOString(),
     name: body.name!.trim(),
     phone: body.phone!.trim(),
     email: body.email?.trim() || null,
-    product: product?.name,
+    product: productById(body.productId!)?.name,
     option: body.option || null,
     quantity: Number(body.quantity),
     area: body.area,
@@ -41,15 +45,16 @@ export async function POST(req: Request) {
     contactVia: body.contactVia,
   };
   console.log("[enquiry]", JSON.stringify(enquiry));
-  // TODO: send the email / save to Supabase here (see the note above).
-  // record it for the /admin dashboard (the order form normally posts to /api/orders, which also returns the order)
+
   try {
-    if (site.features.adminDashboard) await addOrder({
+    // the id is always generated on the server, so a buyer can't overwrite an existing order
+    const order = await addOrder({
       name: enquiry.name, phone: enquiry.phone, email: enquiry.email, productId: body.productId!, option: body.option,
       quantity: enquiry.quantity, area: enquiry.area!, address: enquiry.address, deliveryDay: enquiry.deliveryDay, notes: enquiry.message,
     });
+    return Response.json({ ok: true, order: buyerView(order) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
-    console.error("[orders] could not record enquiry", e);
+    console.error("[orders] could not save order", e);
+    return Response.json({ ok: false, error: "We couldn't save your order just now. Please try again, or order on WhatsApp." }, { status: 500 });
   }
-  return Response.json({ ok: true });
 }

@@ -65,7 +65,7 @@ public/
 | **Gallery** | Mosaic on desktop, swipeable strip on phones. |
 | **Process** | Numbered steps (delivery / how it works) on a dark background. |
 | **Testimonials, Faq** | Review cards; FAQ uses `<details>` so it works without JavaScript. |
-| **OrderForm** | Client-side validation, honeypot spam trap, estimated total, opens WhatsApp with the order typed out. |
+| **OrderForm** | Client-side validation, honeypot spam trap, estimated total, saves the order on the site and shows a confirmation with the Order ID. WhatsApp copy is optional. |
 | **WhatsAppButton** | Floating wa.me button; hides at the very top and while the 3D carton fills the screen. |
 | **SEO** | Metadata API (title, description, canonical, Open Graph, Twitter), `sitemap.xml`, `robots.txt`, JSON-LD LocalBusiness. |
 
@@ -89,12 +89,13 @@ public/
    - When the carton is on, its lid label, captions and callouts come from `carton` in `site.ts`.
 6. **Fonts (optional):** put new `.woff2` files in `src/fonts/` and change the paths in the three `localFont(...)` calls at the top of `site.ts`. Free fonts: https://github.com/fontsource/font-files or Google Fonts' GitHub repo.
 7. **Sections:** reorder or remove them in `src/app/page.tsx`. If you remove one, also remove its link from `nav`.
-8. **Orders go to WhatsApp:** when a customer submits the order form, the site opens https://wa.me/<contact.whatsapp>?text=... with the whole order typed out (name, phone, area, address, products, total, delivery day, notes), and the customer presses Send. On phones it opens the WhatsApp app; on desktop, WhatsApp Web in a new tab. The success message has an **Open WhatsApp** button in case the app or tab didn't open.
-   - Set `contact.whatsapp` to the client's number in wa.me format (digits only, e.g. `254712345678`). Every WhatsApp button and link on the site uses it: the floating button, the footer, "Order on WhatsApp" and the form.
+8. **Orders are placed on the site (WhatsApp is optional):** when a customer submits the order form, it sends `POST /api/enquiry`, which saves the order (Supabase in production, server memory in local demo mode) and returns it with a generated Order ID (`ORD-...`). The page stays put and shows a confirmation card with the Order ID (tap to copy), the order summary, **Track my orders** (goes to `/orders`), an optional **Send copy on WhatsApp** and **Place another order**. WhatsApp never opens by itself. It stays available through the floating button, the footer and the **Or order on WhatsApp instead** links near the form.
+   - Set `contact.whatsapp` to the client's number in wa.me format (digits only, e.g. `254712345678`). Every WhatsApp button and link on the site uses it.
    - Set `contact.phone` to the number people should call (shown as written).
    - Set `order.deliveryDays` to the client's delivery days.
-   - The message is built in `src/lib/whatsapp-order.ts`.
-   - `/api/enquiry` still validates and logs each order on the server (optional). To also keep a copy by email or in a database, add it there (Resend, Nodemailer or Supabase), with API keys in environment variables (`.env.local` locally, Vercel → Settings → Environment Variables in production), never in the code.
+   - The WhatsApp copy message is built in `src/lib/whatsapp-order.ts`.
+   - **/orders (My Orders):** buyers see the orders placed on their device (saved in `localStorage` as `meadowlay_my_orders`) with live status: Order received, Confirmed, Out for delivery, Delivered (or Cancelled). They can also look up an order from another device with its Order ID and phone number. The lookup (`POST /api/orders/lookup`) only returns an order when **both** the ID and the phone match (07../01.. and 2547../2541.. count as the same number), never lists orders, and is not locked by `ADMIN_PASSWORD`. `/orders` is `noindex` and disallowed in `robots.txt`.
+   - When the farm updates an order's status in `/admin`, the buyer sees the new status on `/orders`.
 9. **SEO and analytics check:** after deploying, open `/sitemap.xml`, `/robots.txt`, `/og.jpg` and `/manifest.webmanifest` on the live site, and paste the link into WhatsApp to see the preview. Check the structured data at https://search.google.com/test/rich-results. To see visitor numbers, turn on **Web Analytics** and **Speed Insights** in the Vercel project (Analytics and Speed Insights tabs); the site already includes both scripts.
 10. Run `npm run build && npm run lint`, check it at phone and laptop sizes with `npm start`, then commit and push to a new GitHub repo.
 

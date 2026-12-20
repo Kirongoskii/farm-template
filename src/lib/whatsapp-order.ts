@@ -28,3 +28,9 @@ export function buildOrderMessage(e: Enquiry): string {
   ];
   return lines.filter((l): l is string => l !== null).join("\n");
 }
+
+/** "Send copy on WhatsApp" message for an order already placed on the site, including its Order ID. */
+export function buildOrderCopyMessage(e: Enquiry, orderId: string): string {
+  const base = buildOrderMessage(e).replace("*New order for " + site.name + "*", "*Copy of my order on the " + site.name + " website*");
+  return base.replace("*Name:*", "*Order ID:* " + orderId + "\n*Name:*");
+}

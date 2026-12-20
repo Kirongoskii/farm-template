@@ -385,10 +385,10 @@ export const site: SiteConfig = {
     label: "Order",
     title: "Order",
     titleEm: "eggs.",
-    intro: "Tell us what you’d like and where to bring it. We’ll confirm your order and the delivery fee on WhatsApp before delivery day.",
+    intro: "Tell us what you’d like and where to bring it, right here on the site. You’ll get an Order ID to track your order under My Orders. We’ll confirm your order and the delivery fee before delivery day. Prefer WhatsApp? You can order there instead.",
     areas: ["Westlands", "Kilimani", "Kileleshwa", "Lavington", "Karen", "Runda", "Ruaka", "Gigiri", "Parklands", "Ngong Road", "Kiambu town", "Ruiru", "Limuru", "Somewhere else"],
     deliveryDays: ["Wednesday", "Saturday", "Either day is fine"],
-    success: "Almost done: your order is ready in WhatsApp.",
+    success: "Order received, we’ll confirm your delivery shortly.",
   },
 
   seo: {

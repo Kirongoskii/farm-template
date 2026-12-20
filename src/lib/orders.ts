@@ -153,3 +153,27 @@ export async function updateOrderStatus(id: string, status: OrderStatus): Promis
   o.status = status;
   return true;
 }
+
+/** Look up one order by id (case-insensitive). Used by the public buyer lookup, which also checks the phone. */
+export async function getOrderById(id: string): Promise<Order | null> {
+  const clean = id.trim();
+  if (!/^[A-Za-z0-9_-]{3,40}$/.test(clean)) return null;
+  if (supabaseEnabled()) {
+    // ilike without wildcards = case-insensitive equality; ids only contain letters, digits and hyphens
+    const r = await sb("orders?select=*&id=ilike." + encodeURIComponent(clean) + "&limit=1");
+    if (!r.ok) throw new Error("Supabase lookup failed: " + r.status);
+    const rows = ((await r.json()) as Row[]).map(fromRow);
+    return rows[0] ?? null;
+  }
+  return mem().orders.find((o) => o.id.toLowerCase() === clean.toLowerCase()) ?? null;
+}
+
+/** Compare Kenyan phone numbers: ignore spaces, dashes and +, and treat 07../01.. and 2547../2541.. as the same (last 9 digits). */
+export function phoneKey(phone: string): string {
+  const d = String(phone ?? "").replace(/\D/g, "");
+  return d.length >= 9 ? d.slice(-9) : d;
+}
+export const phonesMatch = (a: string, b: string) => {
+  const ka = phoneKey(a), kb = phoneKey(b);
+  return ka.length >= 7 && ka === kb;
+};
