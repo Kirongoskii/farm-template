@@ -119,7 +119,16 @@ Both are free out of the box (no API keys needed) and can be switched off in `sr
 - **Supabase (permanent storage):** create a free Supabase project, run `supabase/schema.sql` in its SQL Editor, then add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API) to the Vercel environment variables and redeploy. The dashboard then reads and writes the `orders` table. Keep the service role key secret; it is only used on the server.
 - `/admin` is excluded in `robots.txt` and marked `noindex`.
 
-## 5. Deploy to Vercel
+## 5. Automations (signed webhooks + n8n)
+
+The site can send signed events to n8n or another automation tool. Set `AUTOMATION_WEBHOOK_URL` (the n8n Production webhook URL) and, recommended, `AUTOMATION_WEBHOOK_SECRET` in Vercel environment variables, then redeploy. Without the URL nothing is sent.
+
+- Events: `order.created` (new order), `order.status_changed` (status changed in `/admin`) and `webhook.test` (the **Send test event** button). Each request has `X-Origin-Event`, and `X-Origin-Signature: sha256=<HMAC>` when the secret is set.
+- A slow or offline webhook never breaks an order or status update (errors are caught, about 4 second timeout).
+- `/admin` shows an **Automations** badge: **Webhook connected** or **Not configured — set AUTOMATION_WEBHOOK_URL**.
+- Three ready-to-import n8n workflows for Kenyan farms are in `automations/n8n/`: new order to Google Sheets + owner alert, delivery updates + rider run sheet, and daily digest + weekly reorder reminders. See `automations/README.md` for setup.
+
+## 6. Deploy to Vercel
 
 1. Push the project to GitHub.
 2. Go to https://vercel.com/new, choose **Import Git Repository**, and pick the repo. Vercel detects Next.js; keep the defaults (build `next build`, output automatic).
@@ -130,7 +139,7 @@ Both are free out of the box (no API keys needed) and can be switched off in `sr
 
 The CLI works too: `npm i -g vercel`, then `vercel` for a preview and `vercel --prod` for production.
 
-## 6. Notes
+## 7. Notes
 
 - **Reduced motion:** the hen, the carton, the hero video, smooth scrolling and the reveals all still run when the operating system reports reduced motion (as Windows does when "Animation effects" is off). This is deliberate; don't add `prefers-reduced-motion` checks that stop them.
 - **Smoothness (kept from Meadowlay v14):** the carton follows the scroll with a critically damped spring, adds springy secondary motion (eggs wobble and settle, the lid lands with a bounce), redraws shadows only when something moves, and drops to a lower resolution while moving on slow GPUs, then draws a sharp frame when it stops.

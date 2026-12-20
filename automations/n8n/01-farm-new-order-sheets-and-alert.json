@@ -1,0 +1,194 @@
+{
+  "name": "01 Farm - New order to Google Sheets + owner alert",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 01 - New order: Google Sheets + owner alert\n1. Copy this workflow's **Production URL** from the Webhook node and set it as AUTOMATION_WEBHOOK_URL in Vercel.\n2. Connect Google Sheets credentials and replace YOUR_GOOGLE_SHEET_ID. Create a tab named **Orders** with the column headers from the Code node.\n3. Replace the **Send Owner Alert** placeholder with Email (Send Email node) or WhatsApp (e.g. WhatsApp Cloud API / Twilio HTTP request).\n4. Activate the workflow.",
+        "width": 520,
+        "height": 300
+      },
+      "id": "eb6ffbde-f795-4f0d-a6fc-29c15c14e8c0",
+      "name": "Note b653",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farm-order-created",
+        "options": {}
+      },
+      "id": "6d364d24-f89f-4c53-bdc9-cf4f4faed6ae",
+      "name": "Webhook: order.created",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        0
+      ],
+      "webhookId": "17f91b3f-554f-4b12-80b7-fbad56dc2621"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "9e56ab2d-09fa-4e00-a67c-4fcc545e3c0d",
+              "leftValue": "={{ ($json.body ?? $json).event }}",
+              "rightValue": "order.created",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a2a47b18-667d-4cbd-b965-ada6a1808778",
+      "name": "Only order.created",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format the new order for Google Sheets and the owner alert (Kenyan KSh, Nairobi estate).\nconst src = $input.first().json;\nconst b = src.body ?? src;            // n8n Webhook node puts the JSON body under \"body\"\nconst o = b.order ?? {};\nconst ksh = (n) => 'KSh ' + Number(n || 0).toLocaleString('en-KE');\nconst eat = (iso) => iso ? new Date(iso).toLocaleString('en-KE', { timeZone: 'Africa/Nairobi', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' EAT' : '';\nconst half = o.productId === 'half-tray';\nconst trays = (half ? 0.5 : 1) * Number(o.quantity || 0);\n\n// Kenyan phone to international digits for WhatsApp: 07.. -> 2547..\nlet phone = String(o.phone || '').replace(/\\D/g, '');\nif (phone.startsWith('0')) phone = '254' + phone.slice(1);\nelse if (phone.length === 9) phone = '254' + phone;\n\nconst row = {\n  'Order ID': o.id,\n  'Received (EAT)': eat(o.createdAt),\n  'Customer': o.name,\n  'Phone': o.phone,\n  'Area / estate': o.area,\n  'Address': o.address || '',\n  'Preferred day': o.deliveryDay || '',\n  'Product': o.productName,\n  'Shell': o.option || '',\n  'Quantity': o.quantity,\n  'Trays': trays,\n  'Total (KSh)': o.total,\n  'Notes': o.notes || '',\n  'Status': o.status,\n};\n\nconst alertMessage = [\n  'New order on ' + (b.siteName || 'the farm website') + '!',\n  'Order ' + o.id + ' - ' + o.name + ' (' + o.phone + ')',\n  o.quantity + ' x ' + o.productName + (o.option ? ' (' + o.option + ')' : '') + ' = ' + ksh(o.total),\n  'Deliver to: ' + o.area + (o.address ? ', ' + o.address : ''),\n  'Preferred day: ' + (o.deliveryDay || 'any'),\n  o.notes ? 'Notes: ' + o.notes : null,\n  'Open the dashboard to confirm it.',\n].filter(Boolean).join('\\n');\n\nreturn [{ json: { ...row, alertMessage, customerPhone: phone, orderId: o.id, trackingUrl: b.trackingUrl } }];\n"
+      },
+      "id": "0e0c057d-c473-4987-b191-f34cd611ec82",
+      "name": "Format KSh & estate fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "ec8ec08f-3e17-4c6a-8087-7886613eb75e",
+      "name": "Append row to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        200,
+        0
+      ],
+      "notes": "Placeholder: set your Google Sheet ID and connect Google Sheets credentials.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-ME.example.com/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.alertTo || $json.customerPhone || 'REPLACE_WITH_RECIPIENT', message: $json.alertMessage || $json.customerMessage || $json.riderSheet || $json.digestMessage || $json.reminderMessage }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a4108362-1416-43e9-8e06-68ecea30aee6",
+      "name": "Send Owner Alert (Email / WhatsApp placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        420,
+        0
+      ],
+      "notes": "Placeholder: replace with a Send Email node to the owner, or a WhatsApp HTTP request (WhatsApp Cloud API / Twilio). The alert text is in {{ $json.alertMessage }}.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Webhook: order.created": {
+      "main": [
+        [
+          {
+            "node": "Only order.created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only order.created": {
+      "main": [
+        [
+          {
+            "node": "Format KSh & estate fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format KSh & estate fields": {
+      "main": [
+        [
+          {
+            "node": "Append row to Google Sheets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Owner Alert (Email / WhatsApp placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Nairobi"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}

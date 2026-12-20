@@ -1,6 +1,7 @@
 import { validateEnquiry, type Enquiry } from "@/lib/enquiry";
 import { productById } from "@/config/site";
 import { addOrder, type Order } from "@/lib/orders";
+import { sendOrderCreated } from "@/lib/webhook";
 
 /**
  * POST /api/enquiry: on-site ordering. The order form waits for this response.
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
       name: enquiry.name, phone: enquiry.phone, email: enquiry.email, productId: body.productId!, option: body.option,
       quantity: enquiry.quantity, area: enquiry.area!, address: enquiry.address, deliveryDay: enquiry.deliveryDay, notes: enquiry.message,
     });
+    await sendOrderCreated(order); // signed automation webhook (n8n); never throws, max ~4 s
     return Response.json({ ok: true, order: buyerView(order) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     console.error("[orders] could not save order", e);

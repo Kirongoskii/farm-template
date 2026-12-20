@@ -1,0 +1,290 @@
+{
+  "name": "03 Farm - Daily digest + weekly reorder reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 03 - Daily digest + weekly reorder reminders\n**Branch A:** every day 20:00 EAT, summarises today's orders (orders, trays, KSh revenue, pending) for the owner.\n**Branch B:** Fridays 10:00 EAT, prepares a polite Saturday reorder reminder for buyers from the last 14 days.\nReplace the Supabase placeholders and the send placeholders (Email / WhatsApp). Update the website link in the Code nodes for each client.\nOnly message customers who agreed to receive reminders.",
+        "width": 560,
+        "height": 320
+      },
+      "id": "b71d6340-ac98-4bbb-88d6-43b0a9e4d4aa",
+      "name": "Note ad39",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            }
+          ]
+        }
+      },
+      "id": "4b9b940d-009e-4cf0-a794-411f6a7337b8",
+      "name": "Daily 8:00 PM EAT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://YOUR-PROJECT-REF.supabase.co/rest/v1/orders?select=*&order=created_at.desc&limit=500",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "13268eb5-ac71-4a66-9b87-5ca127b69a35",
+      "name": "Get recent orders (Supabase)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -260,
+        0
+      ],
+      "notes": "Replace YOUR-PROJECT-REF and the service role key. Better: create an n8n credential (Header Auth: apikey) so the key is not stored in the node.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Nightly owner digest for today's orders (Nairobi time). Half trays count as 0.5 tray.\nconst rows = $input.all().flatMap((i) => (Array.isArray(i.json) ? i.json : [i.json])).filter((o) => o && o.id);\nconst dayKey = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Africa/Nairobi' });\nconst today = dayKey(new Date());\nconst todays = rows.filter((o) => dayKey(o.created_at) === today);\nconst live = todays.filter((o) => o.status !== 'cancelled');\nconst trays = live.reduce((s, o) => s + (o.product_id === 'half-tray' ? 0.5 : 1) * Number(o.quantity || 0), 0);\nconst revenue = live.reduce((s, o) => s + Number(o.total || 0), 0);\nconst pending = todays.filter((o) => ['new', 'confirmed', 'out_for_delivery'].includes(o.status)).length;\nconst delivered = todays.filter((o) => o.status === 'delivered').length;\nconst ksh = (n) => 'KSh ' + Number(n || 0).toLocaleString('en-KE');\nconst label = new Date().toLocaleDateString('en-KE', { timeZone: 'Africa/Nairobi', weekday: 'long', day: 'numeric', month: 'short' });\nconst byArea = {};\nfor (const o of live) byArea[o.area || 'Other'] = (byArea[o.area || 'Other'] || 0) + 1;\nconst digestMessage = [\n  'Daily summary - ' + label,\n  'Orders today: ' + todays.length,\n  'Trays: ' + trays,\n  'Revenue: ' + ksh(revenue),\n  'Pending: ' + pending + ' | Delivered: ' + delivered,\n  Object.keys(byArea).length ? 'Areas: ' + Object.entries(byArea).sort((a, b) => b[1] - a[1]).map(([a, n]) => a + ' ' + n).join(', ') : null,\n].filter(Boolean).join('\\n');\nreturn [{ json: { digestMessage, ordersToday: todays.length, trays, revenueKsh: revenue, pending, delivered } }];\n"
+      },
+      "id": "ebf58adf-ed66-43e9-8372-0943f9ba6821",
+      "name": "Compute daily KSh summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-ME.example.com/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.alertTo || $json.customerPhone || 'REPLACE_WITH_RECIPIENT', message: $json.alertMessage || $json.customerMessage || $json.riderSheet || $json.digestMessage || $json.reminderMessage }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "c17e0dd4-8e29-448e-ad2c-005e31760517",
+      "name": "Send nightly owner summary (Email / WhatsApp placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        0
+      ],
+      "notes": "Placeholder: send {{ $json.digestMessage }} to the owner.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * 5"
+            }
+          ]
+        }
+      },
+      "id": "921d1649-579e-49d7-ad8c-0f92bb69b727",
+      "name": "Fridays 10:00 AM EAT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://YOUR-PROJECT-REF.supabase.co/rest/v1/orders?select=*&created_at=gte.{{ $now.minus({ days: 14 }).toUTC().toISO() }}&order=created_at.desc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "4bc91fc8-538a-4a0b-ba9c-8f63b5b4b384",
+      "name": "Get buyers from last 14 days (Supabase)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -260,
+        260
+      ],
+      "notes": "Replace YOUR-PROJECT-REF and the service role key. Better: create an n8n credential (Header Auth: apikey) so the key is not stored in the node.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Weekly Saturday reorder reminder: one message per recent buyer (last 14 days), deduplicated by phone.\nconst rows = $input.all().flatMap((i) => (Array.isArray(i.json) ? i.json : [i.json])).filter((o) => o && o.id && o.status !== 'cancelled');\nconst site = 'https://farm-template-origin-technologies1.vercel.app';\nconst seen = new Set();\nconst out = [];\nfor (const o of rows) {\n  let phone = String(o.phone || '').replace(/\\D/g, '');\n  if (phone.startsWith('0')) phone = '254' + phone.slice(1);\n  else if (phone.length === 9) phone = '254' + phone;\n  if (!phone || seen.has(phone)) continue;\n  seen.add(phone);\n  const first = String(o.name || 'there').split(' ')[0];\n  out.push({ json: { customerName: o.name, customerPhone: phone, customerEmail: o.email || '', lastOrderId: o.id,\n    reminderMessage: 'Hi ' + first + ', Meadowlay Farm here. Would you like fresh pasture-raised eggs delivered this Saturday? Order on our website: ' + site + '/#order or reply here on WhatsApp. Asante!' } });\n}\nreturn out;\n"
+      },
+      "id": "67ffcbc8-977e-4388-a9a3-de92b45507da",
+      "name": "Format Saturday reorder reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-ME.example.com/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.alertTo || $json.customerPhone || 'REPLACE_WITH_RECIPIENT', message: $json.alertMessage || $json.customerMessage || $json.riderSheet || $json.digestMessage || $json.reminderMessage }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "1e9442b5-4f2c-4cb0-a3e9-cce4829ca0ff",
+      "name": "Send reorder reminder (Email / WhatsApp placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        260
+      ],
+      "notes": "Placeholder: send {{ $json.reminderMessage }} to each {{ $json.customerPhone }} / {{ $json.customerEmail }}.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Daily 8:00 PM EAT": {
+      "main": [
+        [
+          {
+            "node": "Get recent orders (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get recent orders (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Compute daily KSh summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute daily KSh summary": {
+      "main": [
+        [
+          {
+            "node": "Send nightly owner summary (Email / WhatsApp placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fridays 10:00 AM EAT": {
+      "main": [
+        [
+          {
+            "node": "Get buyers from last 14 days (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get buyers from last 14 days (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Format Saturday reorder reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Saturday reorder reminders": {
+      "main": [
+        [
+          {
+            "node": "Send reorder reminder (Email / WhatsApp placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Nairobi"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}

@@ -34,6 +34,9 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
   const [filter, setFilter] = useState<OrderStatus | "all">("all");
   const [q, setQ] = useState("");
   const [error, setError] = useState("");
+  const [webhookOn, setWebhookOn] = useState<boolean | null>(null);
+  const [testState, setTestState] = useState<"idle" | "sending" | "ok" | "fail">("idle");
+  const [testMsg, setTestMsg] = useState("");
 
   const load = useCallback(async () => {
     setLocal(readLocalOrders());
@@ -41,7 +44,8 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
     try {
       const r = await fetch("/api/orders", { cache: "no-store" });
       if (r.status === 401) { location.reload(); return; }
-      const j = (await r.json()) as { orders?: Order[]; error?: string };
+      const j = (await r.json()) as { orders?: Order[]; error?: string; webhookConfigured?: boolean };
+      setWebhookOn(!!j.webhookConfigured);
       if (!r.ok) throw new Error(j.error || "Could not load orders");
       const orders = j.orders ?? [];
       setServer(orders);
@@ -118,6 +122,16 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  async function sendTestEvent() {
+    setTestState("sending"); setTestMsg("");
+    try {
+      const r = await fetch("/api/admin/webhook-test", { method: "POST" });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; status?: number | null; signed?: boolean; error?: string };
+      if (r.ok && j.ok) { setTestState("ok"); setTestMsg("Test event delivered" + (j.signed ? " (signed)" : "") + "."); }
+      else { setTestState("fail"); setTestMsg(j.error || "The webhook did not respond."); }
+    } catch { setTestState("fail"); setTestMsg("Could not send the test event."); }
+  }
+
   async function signOut() { await fetch("/api/admin/login", { method: "DELETE" }); location.reload(); }
 
   const shellLabel = (id?: string | null) => site.carton.shells.find((s) => s.id === id)?.label;
@@ -142,6 +156,22 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
             {locked && <button type="button" onClick={signOut} className="min-h-[42px] rounded-full px-3 text-[14px] underline">Sign out</button>}
           </div>
         </div>
+
+        {webhookOn !== null && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-[13.5px]" data-admin-automations>
+            <span className="label text-brown-soft">Automations</span>
+            <span data-webhook-badge={webhookOn ? "connected" : "off"} className={"inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold " + (webhookOn ? "bg-[#d9e8c8] text-[#2d4a1c]" : "border border-brown/25 text-brown-soft")}>
+              <span className={"h-2 w-2 rounded-full " + (webhookOn ? "bg-[#3f7d20]" : "bg-brown/30")} aria-hidden="true" />
+              {webhookOn ? "Webhook connected" : "Not configured — set AUTOMATION_WEBHOOK_URL"}
+            </span>
+            {webhookOn && (
+              <button type="button" data-webhook-test onClick={sendTestEvent} disabled={testState === "sending"} className="min-h-[34px] rounded-full border-[1.5px] border-brown px-3.5 text-[13px] font-semibold hover:bg-brown hover:text-cream disabled:opacity-60">
+                {testState === "sending" ? "Sending…" : "Send test event"}
+              </button>
+            )}
+            {testMsg && <span role="status" data-webhook-test-result={testState} className={testState === "fail" ? "text-[#b3261e]" : "text-brown-soft"}>{testMsg}</span>}
+          </div>
+        )}
 
         <div className="mt-6 grid grid-cols-2 gap-3 min-[901px]:grid-cols-4" data-admin-kpis>
           {[

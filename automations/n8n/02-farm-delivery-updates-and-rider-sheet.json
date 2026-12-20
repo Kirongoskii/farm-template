@@ -1,0 +1,354 @@
+{
+  "name": "02 Farm - Delivery updates + rider run sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## 02 - Delivery updates + rider run sheet\n**Branch A:** Webhook /farm-status-changed -> Switch on newStatus (confirmed, out_for_delivery, delivered) -> buyer message with Order ID + /orders link -> send to customer.\n**One webhook URL:** the site sends every event to ONE AUTOMATION_WEBHOOK_URL. To use 01 and 02 together, either (a) give workflow 02 its own webhook and relay events to it from workflow 01 with an HTTP Request node, or (b) copy this branch into workflow 01 after its Webhook node, with a Switch/IF on the event. Status events that are 'new' or 'cancelled' stop at the Switch.\n**Branch B:** Wed & Sat 07:00 EAT. Replace the Supabase placeholders.\nReplace the send placeholders with Email or WhatsApp.",
+        "width": 560,
+        "height": 340
+      },
+      "id": "f018881c-03e2-4e70-a343-cea3510790cd",
+      "name": "Note f33a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "farm-status-changed",
+        "options": {}
+      },
+      "id": "e3b9b0d9-dbcc-4b89-9348-8568864fefd0",
+      "name": "Webhook: order.status_changed",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -480,
+        0
+      ],
+      "webhookId": "94ca0e26-8628-4ea3-9a77-eec74a725244"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "19d3e7cd-d807-413d-87a7-b430e041875b",
+                    "leftValue": "={{ ($json.body ?? $json).newStatus }}",
+                    "rightValue": "confirmed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "confirmed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "4277b543-58bc-4621-952b-3282cd237029",
+                    "leftValue": "={{ ($json.body ?? $json).newStatus }}",
+                    "rightValue": "out_for_delivery",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "out_for_delivery"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "761bd537-3eef-4b37-b371-533495acda86",
+                    "leftValue": "={{ ($json.body ?? $json).newStatus }}",
+                    "rightValue": "delivered",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "delivered"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "97afc3c8-e177-468b-82bb-de35545d41e6",
+      "name": "Switch on newStatus",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Buyer message for each status change, with the Order ID and the /orders tracking link.\nconst out = [];\nfor (const item of $input.all()) {\n  const b = item.json.body ?? item.json;\n  const o = b.order ?? {};\n  const status = b.newStatus ?? o.status;\n  const link = b.trackingUrl || 'https://farm-template-origin-technologies1.vercel.app/orders';\n  const ksh = (n) => 'KSh ' + Number(n || 0).toLocaleString('en-KE');\n  const first = String(o.name || 'there').split(' ')[0];\n  const farm = b.siteName || 'Meadowlay Farm';\n  const intro = 'Hi ' + first + ', this is ' + farm + '. ';\n  const msgs = {\n    confirmed: intro + 'Your order ' + o.id + ' (' + o.quantity + ' x ' + o.productName + ', ' + ksh(o.total) + ') is confirmed for delivery to ' + o.area + (o.deliveryDay ? ' on ' + o.deliveryDay : '') + '. Track it here: ' + link,\n    out_for_delivery: intro + 'Your order ' + o.id + ' is out for delivery to ' + o.area + ' today. Please keep your phone nearby. Track it here: ' + link,\n    delivered: intro + 'Your order ' + o.id + ' has been delivered. Thank you for supporting ' + farm + '! You can reorder any time on our website.',\n  };\n  let phone = String(o.phone || '').replace(/\\D/g, '');\n  if (phone.startsWith('0')) phone = '254' + phone.slice(1);\n  else if (phone.length === 9) phone = '254' + phone;\n  out.push({ json: { orderId: o.id, status, customerName: o.name, customerPhone: phone, customerEmail: o.email || '', customerMessage: msgs[status] || (intro + 'Your order ' + o.id + ' is now ' + status + '. Track it here: ' + link), trackingUrl: link } });\n}\nreturn out;\n"
+      },
+      "id": "6bf4e152-2767-4dc0-b9bf-b581c0927802",
+      "name": "Format buyer message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-ME.example.com/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.alertTo || $json.customerPhone || 'REPLACE_WITH_RECIPIENT', message: $json.alertMessage || $json.customerMessage || $json.riderSheet || $json.digestMessage || $json.reminderMessage }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a8617795-0d0d-4598-a806-693cc8ce165d",
+      "name": "Send customer notification (Email / WhatsApp placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        0
+      ],
+      "notes": "Placeholder: replace with WhatsApp (Cloud API / Twilio) to {{ $json.customerPhone }} or Send Email to {{ $json.customerEmail }}. Message: {{ $json.customerMessage }}.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 3,6"
+            }
+          ]
+        }
+      },
+      "id": "5eea197c-351f-4b4b-81b0-51bea0aae330",
+      "name": "Wed & Sat 7:00 AM EAT",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://YOUR-PROJECT-REF.supabase.co/rest/v1/orders?select=*&status=in.(new,confirmed)&order=area.asc,created_at.asc",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer SUPABASE_SERVICE_ROLE_KEY_PLACEHOLDER"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "f062e41d-2c67-4222-840b-91c4b6e9b2b4",
+      "name": "Get pending orders (Supabase)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -260,
+        260
+      ],
+      "notes": "Replace YOUR-PROJECT-REF and the service role key. Better: create an n8n credential (Header Auth: apikey) so the key is not stored in the node.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build a rider run sheet: pending orders (new, confirmed) grouped by Nairobi delivery area.\nconst rows = $input.all().flatMap((i) => (Array.isArray(i.json) ? i.json : [i.json])).filter((o) => o && o.id);\nconst byArea = {};\nfor (const o of rows) (byArea[o.area || 'Other'] ||= []).push(o);\nconst ksh = (n) => 'KSh ' + Number(n || 0).toLocaleString('en-KE');\nconst today = new Date().toLocaleDateString('en-KE', { timeZone: 'Africa/Nairobi', weekday: 'long', day: 'numeric', month: 'short' });\nconst lines = ['Rider run sheet - ' + today, rows.length + ' pending order(s)', ''];\nlet trays = 0, total = 0;\nfor (const area of Object.keys(byArea).sort()) {\n  lines.push('* ' + area + ' (' + byArea[area].length + ')');\n  for (const o of byArea[area]) {\n    const t = (o.product_id === 'half-tray' ? 0.5 : 1) * Number(o.quantity || 0);\n    trays += t; total += Number(o.total || 0);\n    lines.push('  - ' + o.id + ' | ' + o.name + ' | ' + o.phone + ' | ' + o.quantity + ' x ' + o.product_name + ' | ' + ksh(o.total) + (o.address ? ' | ' + o.address : '') + (o.notes ? ' | Note: ' + o.notes : ''));\n  }\n  lines.push('');\n}\nlines.push('Total: ' + trays + ' tray(s), ' + ksh(total));\nif (!rows.length) lines.push('No pending orders today.');\nreturn [{ json: { riderSheet: lines.join('\\n'), pendingOrders: rows.length, trays, totalKsh: total, areas: Object.keys(byArea).length } }];\n"
+      },
+      "id": "15621a99-8ff4-4215-bd07-95db5344bd1e",
+      "name": "Group by delivery area (rider sheet)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://REPLACE-ME.example.com/send-message",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_API_TOKEN"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $json.alertTo || $json.customerPhone || 'REPLACE_WITH_RECIPIENT', message: $json.alertMessage || $json.customerMessage || $json.riderSheet || $json.digestMessage || $json.reminderMessage }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "9e5b6971-ea17-4556-85e6-cd8230e8ab7c",
+      "name": "Send rider run sheet (Email / WhatsApp placeholder)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        260
+      ],
+      "notes": "Placeholder: send {{ $json.riderSheet }} to the rider/owner by WhatsApp or email.",
+      "notesInFlow": true
+    }
+  ],
+  "connections": {
+    "Webhook: order.status_changed": {
+      "main": [
+        [
+          {
+            "node": "Switch on newStatus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch on newStatus": {
+      "main": [
+        [
+          {
+            "node": "Format buyer message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format buyer message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format buyer message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format buyer message": {
+      "main": [
+        [
+          {
+            "node": "Send customer notification (Email / WhatsApp placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wed & Sat 7:00 AM EAT": {
+      "main": [
+        [
+          {
+            "node": "Get pending orders (Supabase)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get pending orders (Supabase)": {
+      "main": [
+        [
+          {
+            "node": "Group by delivery area (rider sheet)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Group by delivery area (rider sheet)": {
+      "main": [
+        [
+          {
+            "node": "Send rider run sheet (Email / WhatsApp placeholder)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Nairobi"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "pinData": {},
+  "tags": []
+}
