@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { site, formatPrice } from "@/config/site";
+import { site, formatPrice, optionLabel } from "@/config/site";
 import { ORDER_STATUSES, STATUS_LABEL, type Order, type OrderStatus } from "@/lib/orders";
 import { readLocalOrders, readLocalStatuses, saveLocalOrder, saveLocalStatus, waDigits } from "@/lib/orders-client";
 
@@ -134,7 +134,7 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
 
   async function signOut() { await fetch("/api/admin/login", { method: "DELETE" }); location.reload(); }
 
-  const shellLabel = (id?: string | null) => site.carton.shells.find((s) => s.id === id)?.label;
+  const itemOptionLabel = (productId: string, id?: string | null) => optionLabel(productId, id);
 
   return (
     <div className="min-h-dvh pb-28 pt-[calc(var(--nav-h)+28px)]" data-admin>
@@ -221,7 +221,7 @@ export default function AdminDashboard({ locked, storage }: { locked: boolean; s
                 <p className="font-mono text-[17px] font-medium">{formatPrice(o.total)}</p>
               </div>
               <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-[14.5px] min-[761px]:grid-cols-2">
-                <div><dt className="inline text-brown-soft">Items: </dt><dd className="inline">{o.quantity} × {o.productName}{shellLabel(o.option) ? " (" + shellLabel(o.option) + ")" : ""} · {formatPrice(o.unitPrice)} each</dd></div>
+                <div><dt className="inline text-brown-soft">Items: </dt><dd className="inline">{o.quantity} × {o.productName}{itemOptionLabel(o.productId, o.option) ? " (" + itemOptionLabel(o.productId, o.option) + ")" : ""} · {formatPrice(o.unitPrice)} each</dd></div>
                 <div><dt className="inline text-brown-soft">Delivery: </dt><dd className="inline">{o.area}{o.address ? ", " + o.address : ""}</dd></div>
                 <div><dt className="inline text-brown-soft">Preferred day: </dt><dd className="inline">{o.deliveryDay || "—"}</dd></div>
                 {o.notes && <div><dt className="inline text-brown-soft">Notes: </dt><dd className="inline">{o.notes}</dd></div>}

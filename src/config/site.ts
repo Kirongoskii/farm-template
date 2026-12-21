@@ -46,13 +46,19 @@ export const monoFont = localFont({
 /* ------------------------------------------------------------------ */
 export type Link = { label: string; href: string };
 export type Img = { src: string; alt: string };
+export type ProductOption = { id: string; label: string };
 export type Product = {
   id: string;
+  category: "eggs" | "water";
   name: string;
   description: string;
   price: number;
   /** shown after the price, e.g. "30 eggs" */
   unit?: string;
+  /** label for the option selector in the order form (defaults to "Shell" for eggs) */
+  optionLabel?: string;
+  /** selectable options for this product (defaults to egg shell colours if omitted) */
+  options?: ProductOption[];
   image: Img;
   badge?: string;
 };
@@ -95,6 +101,8 @@ export type SiteConfig = {
     chatbot: boolean;
     /** /admin order dashboard */
     adminDashboard: boolean;
+    /** interactive 3D Kabudho Springs water section */
+    waterSection: boolean;
   };
   contact: {
     phone: string;
@@ -139,6 +147,19 @@ export type SiteConfig = {
     fallbackImage: Img;
   };
   products: { label: string; title: string; titleEm: string; intro: string; items: Product[] };
+  water: {
+    id: string;
+    label: string;
+    brand: string;
+    tagline: string;
+    title: string;
+    titleEm: string;
+    intro: string;
+    story: string;
+    highlights: { label: string; value: string }[];
+    productIds: string[];
+    note: string;
+  };
   about: {
     id: string;
     label: string;
@@ -193,7 +214,7 @@ export const site: SiteConfig = {
     },
   },
 
-  features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true, chatbot: true, adminDashboard: true },
+  features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true, chatbot: true, adminDashboard: true, waterSection: true },
 
   contact: {
     phone: "+254 113 196 070",
@@ -210,6 +231,7 @@ export const site: SiteConfig = {
   nav: [
     { label: "The eggs", href: "#eggs" },
     { label: "Shop", href: "#products" },
+    { label: "Water", href: "#water" },
     { label: "Our story", href: "#story" },
     { label: "Delivery", href: "#delivery" },
     { label: "FAQ", href: "#faq" },
@@ -282,30 +304,98 @@ export const site: SiteConfig = {
     items: [
       {
         id: "half-tray",
+        category: "eggs",
         name: "Half tray",
         description: "Fifteen pasture-raised eggs in a moulded-pulp tray. Right for a small household.",
         price: 300,
         unit: "15 eggs",
+        optionLabel: "Shell",
         image: { src: "/media/carton-exploded.webp", alt: "A carton of twelve eggs" },
       },
       {
         id: "tray",
+        category: "eggs",
         name: "Full tray",
         description: "Thirty pasture-raised eggs, the full tray. Best value for families, cafés and bakers.",
         price: 550,
         unit: "30 eggs",
+        optionLabel: "Shell",
         image: { src: "/media/flock.webp", alt: "A flock of brown hens scratching in the straw" },
         badge: "Best value",
       },
       {
         id: "weekly",
+        category: "eggs",
         name: "Weekly tray",
         description: "A full tray of 30 eggs at your gate every Saturday. Skip or stop any week.",
         price: 520,
         unit: "per week",
+        optionLabel: "Shell",
         image: { src: "/media/delivery-door.webp", alt: "A courier leaving a cardboard box at a front door" },
       },
+      {
+        id: "water-500ml",
+        category: "water",
+        name: "Kabudho Springs 500 ml (Case of 12)",
+        description: "Twelve contoured 500 ml bottles of crisp highland spring water. Ideal for school runs, commutes, and active days.",
+        price: 480,
+        unit: "case of 12",
+        optionLabel: "Cap style",
+        options: [
+          { id: "classic", label: "Classic cap" },
+          { id: "sports", label: "Sports cap" },
+        ],
+        image: { src: "/og.jpg", alt: "Kabudho Springs 500 ml natural spring water bottles" },
+        badge: "Everyday pack",
+      },
+      {
+        id: "water-5l",
+        category: "water",
+        name: "Kabudho Springs 5 L Bottle",
+        description: "Sturdy 5-litre family bottle with spiral-ribbed shoulders and a moulded cobalt carry handle for easy pouring.",
+        price: 180,
+        unit: "5 litres",
+        optionLabel: "Temperature",
+        options: [
+          { id: "room-temp", label: "Room temperature" },
+          { id: "chilled", label: "Chilled" },
+        ],
+        image: { src: "/og.jpg", alt: "Kabudho Springs 5 litre spring water bottle with carry handle" },
+      },
+      {
+        id: "water-18l",
+        category: "water",
+        name: "Kabudho Springs 18 L Dispenser",
+        description: "High-capacity 18-litre dispenser bottle with wave-ribbed strength — built for Nairobi homes, kitchens, and offices.",
+        price: 450,
+        unit: "18 litres",
+        optionLabel: "Delivery option",
+        options: [
+          { id: "refill", label: "Refill exchange" },
+          { id: "dispenser-ready", label: "Dispenser ready" },
+        ],
+        image: { src: "/og.jpg", alt: "Kabudho Springs 18 litre dispenser spring water bottle" },
+        badge: "Best value",
+      },
     ],
+  },
+
+  water: {
+    id: "water",
+    label: "Kabudho Springs · Pure Spring Water",
+    brand: "Kabudho Springs",
+    tagline: "DRINK THE CALM",
+    title: "Kabudho Springs —",
+    titleEm: "Drink the Calm.",
+    intro: "Crisp, naturally filtered highland spring water bottled at source and delivered straight to your doorstep across Nairobi alongside our farm rounds.",
+    story: "From pocket-ready 500 ml cases to 5 L family handle jugs and 18 L office dispensers, every bottle is tamper-sealed for clean, balanced hydration.",
+    highlights: [
+      { label: "Bottled at source", value: "Tamper-sealed PET" },
+      { label: "Nairobi delivery", value: "Wed & Sat, 9–6" },
+      { label: "Pay on delivery", value: "M-Pesa or cash" },
+    ],
+    productIds: ["water-500ml", "water-5l", "water-18l"],
+    note: "Delivered on our Wednesday and Saturday Nairobi routes. Free delivery on combined orders of KSh 2,000 or more.",
   },
 
 
@@ -383,8 +473,8 @@ export const site: SiteConfig = {
 
   order: {
     label: "Order",
-    title: "Order",
-    titleEm: "eggs.",
+    title: "Order eggs",
+    titleEm: "& water.",
     intro: "Tell us what you’d like and where to bring it, right here on the site. You’ll get an Order ID to track your order under My Orders. We’ll confirm your order and the delivery fee before delivery day. Prefer WhatsApp? You can order there instead.",
     areas: ["Westlands", "Kilimani", "Kileleshwa", "Lavington", "Karen", "Runda", "Ruaka", "Gigiri", "Parklands", "Ngong Road", "Kiambu town", "Ruiru", "Limuru", "Somewhere else"],
     deliveryDays: ["Wednesday", "Saturday", "Either day is fine"],
@@ -417,6 +507,23 @@ export const formatPrice = (n: number) =>
       "KSh " + new Intl.NumberFormat(site.currency.locale, { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)
     : new Intl.NumberFormat(site.currency.locale, { style: "currency", currency: site.currency.code }).format(n);
 export const productById = (id: string) => site.products.items.find((p) => p.id === id);
+export const productOptions = (p?: Product): ProductOption[] =>
+  p?.options ?? site.carton.shells.map((s) => ({ id: s.id, label: s.label }));
+export const productOptionLabel = (p?: Product): string =>
+  p?.optionLabel ?? (p?.category === "water" ? "Option" : "Shell");
+export const optionLabel = (productId?: string | null, optionId?: string | null): string | undefined => {
+  if (!optionId) return undefined;
+  if (productId) {
+    const p = productById(productId);
+    const hit = productOptions(p).find((o) => o.id === optionId)?.label;
+    if (hit) return hit;
+  }
+  for (const p of site.products.items) {
+    const hit = productOptions(p).find((o) => o.id === optionId)?.label;
+    if (hit) return hit;
+  }
+  return site.carton.shells.find((s) => s.id === optionId)?.label;
+};
 
 /** Same as site.url, without a trailing slash. */
 export const siteUrl = site.url.replace(/\/+$/, "");

@@ -2,6 +2,7 @@ import Hero from "@/components/sections/Hero";
 import Intro from "@/components/sections/Intro";
 import CartonSection from "@/components/carton/CartonSection";
 import Products from "@/components/sections/Products";
+import WaterSection from "@/components/sections/WaterSection";
 import About from "@/components/sections/About";
 import Process from "@/components/sections/Process";
 import Gallery from "@/components/sections/Gallery";
@@ -17,6 +18,7 @@ export default function Home() {
       <Intro />
       <CartonSection />
       <Products />
+      <WaterSection />
       <About />
       <Gallery />
       <Process />

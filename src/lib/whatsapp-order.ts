@@ -1,5 +1,5 @@
 /* Builds the WhatsApp order message from the order form values. */
-import { site, formatPrice, productById } from "@/config/site";
+import { site, formatPrice, productById, optionLabel } from "@/config/site";
 import type { Enquiry } from "@/lib/enquiry";
 
 /** WhatsApp formatting: *bold*. Each product gets a line with quantity and line price. */
@@ -7,7 +7,7 @@ export function buildOrderMessage(e: Enquiry): string {
   const p = productById(e.productId);
   const qty = Number(e.quantity) || 0;
   const line = p ? p.price * qty : 0;
-  const shell = site.carton.shells.find((s) => s.id === e.option)?.label;
+  const shell = optionLabel(e.productId, e.option);
   const via = e.contactVia === "whatsapp" ? "WhatsApp" : e.contactVia === "phone" ? "Phone call" : "Email";
   const lines = [
     `*New order for ${site.name}*`,

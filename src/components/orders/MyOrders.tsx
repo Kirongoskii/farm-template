@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { site, formatPrice, waLink } from "@/config/site";
+import { site, formatPrice, waLink, optionLabel } from "@/config/site";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { readMyOrders, saveMyOrder, removeMyOrder, readLocalOrders } from "@/lib/orders-client";
 import type { OrderStatus } from "@/lib/orders";
@@ -82,7 +82,7 @@ function Progress({ status }: { status: OrderStatus }) {
 }
 
 function OrderCard({ o, onRemove }: { o: BuyerOrder; onRemove?: (id: string) => void }) {
-  const shell = site.carton.shells.find((x) => x.id === o.option)?.label;
+  const shell = optionLabel(undefined, o.option);
   const help = waLink("Hi " + site.name + ", I have a question about my order " + o.id + ".");
   const detail = (label: string, value: string) => (
     <div>

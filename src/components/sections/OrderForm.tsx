@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { site, formatPrice, waLink, productById } from "@/config/site";
+import { site, formatPrice, waLink, productById, productOptions, productOptionLabel, optionLabel } from "@/config/site";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { validateEnquiry, type Enquiry, type EnquiryErrors } from "@/lib/enquiry";
 import { onSelectProduct, lastSelection } from "@/lib/order-bus";
@@ -29,7 +29,17 @@ export default function OrderForm() {
 
   useEffect(() => {
     const apply = (sel: { productId: string; option?: string }) =>
-      setV((o) => ({ ...o, productId: sel.productId, option: sel.option ?? o.option }));
+      setV((o) => {
+        const nextProd = productById(sel.productId);
+        const opts = productOptions(nextProd);
+        const validOpt =
+          sel.option && opts.some((x) => x.id === sel.option)
+            ? sel.option
+            : opts.some((x) => x.id === o.option)
+              ? o.option
+              : (opts[0]?.id ?? "");
+        return { ...o, productId: sel.productId, option: validOpt };
+      });
     const l = lastSelection();
     if (l) apply(l);
     return onSelectProduct(apply);
@@ -87,7 +97,8 @@ export default function OrderForm() {
 
   if (status === "done" && placed) {
     const o = placed.order;
-    const shell = site.carton.shells.find((x) => x.id === o.option)?.label;
+    const optText = optionLabel(o.productId, o.option);
+    const optHeading = productOptionLabel(productById(o.productId));
     const waCopy = waLink(buildOrderCopyMessage(placed.form, o.id));
     const row = (label: string, value: string) => (
       <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-0">
@@ -114,7 +125,7 @@ export default function OrderForm() {
 
         <dl className="mt-5" data-order-summary>
           {row("Product", o.productName + " × " + o.quantity)}
-          {shell ? row("Shell", shell) : null}
+          {optText ? row(optHeading, optText) : null}
           {row("Total", formatPrice(o.total))}
           {row("Delivery area", o.area)}
           {o.deliveryDay ? row("Preferred delivery day", o.deliveryDay) : null}
@@ -153,18 +164,67 @@ export default function OrderForm() {
         <input {...aria("email")} className={field} type="email" autoComplete="email" value={v.email} onChange={(e) => set("email", e.target.value)} />
         {err("email")}
       </div>
+      {site.features.waterSection && (
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Product category">
+          {([
+            { id: "eggs", label: "Farm Eggs" },
+            { id: "water", label: "Kabudho Springs Water" },
+          ] as const).map((cat) => {
+            const active = (product?.category ?? "eggs") === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                data-order-category={cat.id}
+                onClick={() => {
+                  const first = site.products.items.find((p) => p.category === cat.id);
+                  if (!first) return;
+                  const firstOpt = productOptions(first)[0]?.id ?? "";
+                  setV((o) => ({ ...o, productId: first.id, option: firstOpt }));
+                }}
+                className={
+                  "rounded-full border px-4 py-2 font-mono text-[12px] font-medium uppercase tracking-[.07em] transition-colors " +
+                  (active
+                    ? "border-brown bg-brown text-cream"
+                    : "border-line bg-white/55 text-brown hover:border-brown/60")
+                }
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div className="grid gap-5 min-[561px]:grid-cols-[1.5fr_1fr_96px]">
         <div>
           <label htmlFor="f-productId" className="label mb-2 block">Product</label>
-          <select {...aria("productId")} className={field} value={v.productId} onChange={(e) => set("productId", e.target.value)}>
-            {site.products.items.map((p) => <option key={p.id} value={p.id}>{p.name} · {formatPrice(p.price)}</option>)}
+          <select
+            {...aria("productId")}
+            className={field}
+            value={v.productId}
+            onChange={(e) => {
+              const nextId = e.target.value;
+              const nextProd = productById(nextId);
+              const nextOpts = productOptions(nextProd);
+              const nextOpt = nextOpts.some((x) => x.id === v.option) ? v.option : (nextOpts[0]?.id ?? "");
+              setV((o) => ({ ...o, productId: nextId, option: nextOpt }));
+              if (errors.productId) setErrors((er) => ({ ...er, productId: undefined }));
+            }}
+          >
+            {site.products.items
+              .filter((p) => !site.features.waterSection || p.category === (product?.category ?? "eggs"))
+              .map((p) => (
+                <option key={p.id} value={p.id}>{p.name} · {formatPrice(p.price)}</option>
+              ))}
           </select>
           {err("productId")}
         </div>
         <div>
-          <label htmlFor="f-option" className="label mb-2 block">Shell</label>
+          <label htmlFor="f-option" className="label mb-2 block">{productOptionLabel(product)}</label>
           <select id="f-option" className={field} value={v.option} onChange={(e) => set("option", e.target.value)}>
-            {site.carton.shells.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            {productOptions(product).map((opt) => (
+              <option key={opt.id} value={opt.id}>{opt.label}</option>
+            ))}
           </select>
         </div>
         <div>

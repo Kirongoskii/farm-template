@@ -28,6 +28,18 @@ type Topic = { id: string; words: RegExp; answer: () => string; actions?: (keyof
 
 const topics: Topic[] = [
   {
+    id: "water",
+    words: /\b(water|kabudho|springs?|maji|500\s?ml|5\s?l|5\s?litres?|18\s?l|18\s?litres?|dispenser|bottles?|refill|sports cap)\b/,
+    answer: () => {
+      const waterItems = site.products.items
+        .filter((p) => p.category === "water")
+        .map((p) => "• " + p.name + (p.unit ? " (" + p.unit + ")" : "") + ": " + formatPrice(p.price) + ". " + p.description)
+        .join("\n");
+      return "We deliver Kabudho Springs natural spring water across Nairobi on Wednesdays and Saturdays:\n" + waterItems + "\n" + site.water.note;
+    },
+    actions: ["order"],
+  },
+  {
     id: "prices",
     words: /\b(prices?|pricing|costs?|how much|bei|ngapi|rates?|ksh|trays?|half tray|full tray|products?|buy|dozen)\b/,
     answer: () => "Here are our prices:\n" + productLines() + "\nBrown or white shells cost the same.",
@@ -103,7 +115,7 @@ const topics: Topic[] = [
   {
     id: "greeting",
     words: /^(hi|hello|hey|sasa|habari|niaje|jambo|good (morning|afternoon|evening))\b/,
-    answer: () => "Hello! I can help with tray prices, delivery areas and fees, delivery days, payment and how to order. What would you like to know?",
+    answer: () => "Hello! I can help with farm egg trays, Kabudho Springs water (500 ml, 5 L, 18 L), delivery areas and fees, payment and how to order. What would you like to know?",
   },
   {
     id: "thanks",
@@ -125,6 +137,8 @@ export function answerFromSite(message: string): ChatReply {
   // "do you sell chickens?" is not answered by the farm story
   if (/\b(sell|buy|sale)\b/.test(q)) hits = hits.filter((t) => t.id !== "farm" || /\b(where|located|location|story|about)\b/.test(q));
   if (hits.some((t) => t.id === "farm") && !/\b(deliver|delivers|delivery|fees?|areas?)\b/.test(q)) hits = hits.filter((t) => t.id !== "delivery");
+  // water price questions already list all Kabudho Springs prices; don't repeat them via the general prices topic unless eggs/trays were also asked
+  if (hits.some((t) => t.id === "water") && !/\b(eggs?|trays?|dozen|half tray|full tray)\b/.test(q)) hits = hits.filter((t) => t.id !== "prices");
   // "where is my order?" / "track my order" is about tracking, not how to order
   if (hits.some((t) => t.id === "track")) hits = hits.filter((t) => t.id !== "order");
   // greetings/thanks only count when nothing else matched
@@ -132,7 +146,7 @@ export function answerFromSite(message: string): ChatReply {
 
   if (!hits.length) {
     return {
-      reply: "I'm not sure about that one, sorry. I can help with tray prices, delivery areas and fees, delivery days, payment and ordering. For anything else, message " + site.name + " on WhatsApp at " + WA_DISPLAY + " and we'll reply.",
+      reply: "I'm not sure about that one, sorry. I can help with egg trays, Kabudho Springs water prices, delivery areas and fees, delivery days, payment and ordering. For anything else, message " + site.name + " on WhatsApp at " + WA_DISPLAY + " and we'll reply.",
       actions: [actions.whatsapp(), actions.order()],
       topics: [],
       source: "rules",
