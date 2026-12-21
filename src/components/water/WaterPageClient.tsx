@@ -1,314 +1,960 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { site, formatPrice, productOptions, telLink, waLink, type Product } from "@/config/site";
+import { site, formatPrice, waLink, productOptions } from "@/config/site";
 import { selectProduct } from "@/lib/order-bus";
-import { scrollToId } from "@/lib/scroll";
-import BottleStage, { type BottleKey } from "@/components/water/BottleStage";
 import OrderForm from "@/components/sections/OrderForm";
+import BottleStage, { type BottleKey } from "./BottleStage";
 
-const SIZE_TAB: Record<string, string> = {
-  "water-500ml": "500 ml",
-  "water-5l": "5 L",
-  "water-18l": "18 L",
+type FormatTab = "500ml" | "5l" | "18l";
+type FilterTab = "all" | FormatTab;
+
+const FORMAT_META: Record<
+  FormatTab,
+  {
+    id: string;
+    label: string;
+    short: string;
+    pack: string;
+    litres: number;
+    useCase: string;
+    defaultOption: string;
+  }
+> = {
+  "500ml": {
+    id: "water-500ml",
+    label: "500 ml",
+    short: "On-the-Go",
+    pack: "Case of 12 × 500 ml",
+    litres: 6,
+    useCase: "Retail shelves, commutes, meetings & events",
+    defaultOption: "classic",
+  },
+  "5l": {
+    id: "water-5l",
+    label: "5 L",
+    short: "Family Handle",
+    pack: "Single 5 L carry bottle",
+    litres: 5,
+    useCase: "Home kitchens, road trips & family tables",
+    defaultOption: "room-temp",
+  },
+  "18l": {
+    id: "water-18l",
+    label: "18 L",
+    short: "Dispenser",
+    pack: "Returnable 18 L dispenser bottle",
+    litres: 18,
+    useCase: "Offices, clinics, schools & home dispensers",
+    defaultOption: "refill",
+  },
 };
 
-const LINEUP_IMAGE: Record<string, string> = {
-  "water-500ml": "/water/kabudho-500ml-classic.webp",
-  "water-5l": "/water/kabudho-5l.webp",
-  "water-18l": "/water/kabudho-18l.webp",
-};
+const QUALITY_STEPS = [
+  {
+    num: "01",
+    title: "Highland Aquifer Source",
+    text: "Drawn from protected Kenyan highland spring reserves naturally filtered through volcanic rock strata.",
+  },
+  {
+    num: "02",
+    title: "Multi-Stage Micro-Filtration",
+    text: "Precision sediment and activated-carbon stages remove particulates while preserving natural mineral balance.",
+  },
+  {
+    num: "03",
+    title: "UV & Ozone Sterilisation",
+    text: "Dual ultraviolet and food-grade ozone polishing ensures microbiological purity without altering crisp taste.",
+  },
+  {
+    num: "04",
+    title: "Sealed-at-Source Hygiene",
+    text: "Automated rinsing, tamper-evident capping, and KEBS-aligned batch lab verification on every bottling run.",
+  },
+];
+
+const MINERAL_PROFILE = [
+  { parameter: "pH Level", value: "7.2 – 7.6", note: "Naturally balanced alkaline-neutral" },
+  { parameter: "Calcium (Ca²⁺)", value: "28 mg/L", note: "Crisp body & mineral structure" },
+  { parameter: "Magnesium (Mg²⁺)", value: "11 mg/L", note: "Clean, smooth highland finish" },
+  { parameter: "Bicarbonate (HCO₃⁻)", value: "112 mg/L", note: "Softens palate, zero metallic bite" },
+  { parameter: "Sodium (Na⁺)", value: "6 mg/L", note: "Naturally low-sodium hydration" },
+  { parameter: "Total Dissolved Solids", value: "~145 mg/L", note: "Light, refreshing daily drinking water" },
+];
+
+const WHOLESALE_TIERS = [
+  {
+    code: "01 / RETAIL",
+    title: "Supermarkets & Kiosks",
+    detail: "Fast-moving 500 ml shrink-wrapped cases and 5 L handle bottles with reliable shelf replenishment.",
+    meta: "Min. 10 cases · Wholesale margins",
+  },
+  {
+    code: "02 / WORKPLACE",
+    title: "Offices & Institutions",
+    detail: "Scheduled 18 L dispenser bottle exchange plans for offices, clinics, gyms, and schools across Nairobi.",
+    meta: "Weekly or bi-weekly routes",
+  },
+  {
+    code: "03 / HOSPITALITY",
+    title: "Hotels, Cafés & Events",
+    detail: "Clean-label 500 ml table and conference hydration for restaurants, corporate forums, and private functions.",
+    meta: "Custom event quantities",
+  },
+  {
+    code: "04 / REGIONAL",
+    title: "Area Stockists & Distributors",
+    detail: "Dedicated bulk pallet and van dispatches for sub-distributors serving Nairobi and Kiambu estates.",
+    meta: "Direct depot pricing",
+  },
+];
 
 export default function WaterPageClient() {
-  const w = site.water;
-  const c = site.contact;
-
-  const products = useMemo(
-    () =>
-      w.productIds
-        .map((id) => site.products.items.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p)),
-    [w.productIds]
+  const waterItems = useMemo(
+    () => site.products.items.filter((p) => p.category === "water"),
+    []
   );
 
-  const [activeId, setActiveId] = useState<string>(products[0]?.id ?? "water-500ml");
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() => {
-    const init: Record<string, string> = {};
-    for (const p of products) init[p.id] = productOptions(p)[0]?.id ?? "";
-    return init;
+  // Hero state
+  const [heroTab, setHeroTab] = useState<FormatTab>("500ml");
+  const [heroCap, setHeroCap] = useState<"classic" | "sports">("classic");
+
+  // Products catalog filter & per-product selected option
+  const [filter, setFilter] = useState<FilterTab>("all");
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({
+    "water-500ml": "classic",
+    "water-5l": "room-temp",
+    "water-18l": "refill",
   });
 
-  const activeProduct = products.find((p) => p.id === activeId) ?? products[0];
-  const activeOpts = productOptions(activeProduct);
-  const activeOptionId = selectedOptions[activeProduct.id] ?? activeOpts[0]?.id ?? "";
+  // Distributor form state
+  const [dist, setDist] = useState({
+    business: "",
+    contact: "",
+    phone: "",
+    type: "Supermarket / Retail Shop",
+    area: "",
+    volume: "20–50 cases / month",
+    formats: "500 ml Cases + 5 L Bottles",
+    notes: "",
+  });
+  const [distErr, setDistErr] = useState("");
+  const [distCopied, setDistCopied] = useState(false);
+
+  // Scroll-triggered smooth reveals (DISANTINO-inspired; plays regardless of OS reduced-motion)
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>(".water-reveal"));
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   const activeBottleKey: BottleKey =
-    activeProduct.id === "water-5l"
-      ? "5l"
-      : activeProduct.id === "water-18l"
-        ? "18l"
-        : selectedOptions["water-500ml"] === "sports"
-          ? "500ml-sports"
-          : "500ml-classic";
+    heroTab === "500ml"
+      ? heroCap === "sports"
+        ? "500ml-sports"
+        : "500ml-classic"
+      : heroTab;
 
-  const chooseOption = (productId: string, optionId: string) => {
-    setSelectedOptions((prev) => ({ ...prev, [productId]: optionId }));
-    setActiveId(productId);
+  const activeHeroProduct =
+    waterItems.find((p) => p.id === FORMAT_META[heroTab].id) ?? waterItems[0];
+
+  const visibleProducts = useMemo(() => {
+    if (filter === "all") return waterItems;
+    return waterItems.filter((p) => p.id === FORMAT_META[filter].id);
+  }, [filter, waterItems]);
+
+  const jumpToOrder = (productId: string, option?: string) => {
+    selectProduct({ productId, option });
+    const el = document.getElementById("water-order");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const orderProduct = (p: Product) => {
-    const option = selectedOptions[p.id] ?? productOptions(p)[0]?.id;
-    selectProduct({ productId: p.id, option });
-    scrollToId("water-order");
+  const buildDistributorText = () => {
+    const lines = [
+      "Hello Kabudho Springs Wholesale Team,",
+      "I would like to apply to become a distributor / wholesale stockist:",
+      `• Business: ${dist.business.trim() || "Not specified"}`,
+      `• Contact Person: ${dist.contact.trim() || "Not specified"}`,
+      `• Phone / WhatsApp: ${dist.phone.trim() || "Not specified"}`,
+      `• Business Type: ${dist.type}`,
+      `• Location / Area: ${dist.area.trim() || "Not specified"}`,
+      `• Est. Monthly Volume: ${dist.volume}`,
+      `• Formats Needed: ${dist.formats}`,
+    ];
+    if (dist.notes.trim()) lines.push(`• Notes: ${dist.notes.trim()}`);
+    return lines.join("\n");
+  };
+
+  const handleDistributorSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!dist.business.trim() || !dist.contact.trim() || !dist.phone.trim()) {
+      setDistErr("Please enter your business name, contact person, and phone number.");
+      return;
+    }
+    setDistErr("");
+    window.open(waLink(buildDistributorText()), "_blank", "noopener,noreferrer");
+  };
+
+  const distributorMailto = useMemo(() => {
+    const subject = encodeURIComponent(
+      `Kabudho Springs Distributor Application — ${dist.business.trim() || "New Enquiry"}`
+    );
+    const body = encodeURIComponent(buildDistributorText());
+    return `mailto:kirongobusiness@gmail.com?subject=${subject}&body=${body}`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dist]);
+
+  const copyDistributorText = async () => {
+    try {
+      await navigator.clipboard.writeText(buildDistributorText());
+      setDistCopied(true);
+      setTimeout(() => setDistCopied(false), 2200);
+    } catch {
+      // clipboard unavailable
+    }
   };
 
   return (
-    <div className="min-h-dvh bg-[#F8F7F4] text-[#14181D]">
-      {/* 1. Asymmetric Editorial Magazine Hero + Real Studio Bottle Stage */}
-      <section aria-labelledby="water-hero-title" className="border-b border-[#14181D]/10 pt-16">
-        <div className="wrap py-8 min-[901px]:py-10">
-          <div className="grid items-center gap-8 min-[901px]:grid-cols-12 min-[901px]:gap-12">
-            {/* Left: Real Kabudho Springs Studio Photography on #EFF2F4 Limestone */}
-            <div className="relative h-[340px] border border-[#14181D]/8 bg-[#EFF2F4] min-[561px]:h-[400px] min-[901px]:col-span-6 min-[901px]:h-[min(430px,calc(100dvh-120px))] min-[901px]:min-h-[360px]">
-              <BottleStage active={activeBottleKey} />
-            </div>
-
-            {/* Right: Crisp Editorial Typography & Underlined Selectors */}
-            <div className="flex flex-col justify-center min-[901px]:col-span-6">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">
-                Highland Natural Spring Water · Kenya
+    <div className="bg-white text-[#0F172A]">
+      {/* ==================== 1. HERO SECTION ==================== */}
+      <section
+        id="water-hero"
+        aria-labelledby="water-hero-title"
+        className="border-b border-[#DCE6F0] bg-gradient-to-b from-[#F4F8FC] via-[#F9FBFE] to-white pt-[74px] min-[901px]:pt-[78px]"
+      >
+        <div className="wrap pb-8 min-[901px]:pb-12">
+          <div className="grid items-center gap-7 min-[901px]:grid-cols-12 min-[901px]:gap-10">
+            {/* Left column: Commercial brand storytelling & controls */}
+            <div className="min-[901px]:col-span-6">
+              <p className="water-enter flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[.15em] text-[#1B6BB5]">
+                <span className="inline-block h-[1px] w-6 bg-[#1B6BB5]" />
+                <span>Kabudho Springs · Pure Highland Water</span>
               </p>
+
               <h1
                 id="water-hero-title"
-                className="mt-3 font-display text-[clamp(34px,4.1vw,54px)] font-light leading-[1.04] tracking-[-.025em] text-[#14181D]"
+                className="water-enter-d1 mt-1.5 font-display text-[clamp(32px,3.5vw,52px)] font-light leading-[1.03] tracking-[-.025em] text-[#0C355E]"
               >
-                Kabudho Springs — <em className="text-[#163A63]">Drink the Calm.</em>
+                Pure Highland{" "}
+                <em className="font-normal text-[#1B6BB5]">Spring Water.</em>
               </h1>
-              <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-[#5A626B]">
-                Naturally filtered highland spring water, sealed at source in clear PET and delivered across Nairobi on Wednesdays and Saturdays.
+
+              <p className="water-enter-d2 mt-2.5 max-w-[46ch] text-[15px] leading-[1.55] text-[#475569]">
+                Naturally filtered through Kenyan highland rock, UV &amp; ozone purified, and tamper-sealed at source for homes, offices, and stockists.
               </p>
 
-              {/* Underlined Size Selector (no pill clutter) */}
-              <div className="mt-7 border-b border-[#14181D]/12" role="tablist" aria-label="Select bottle size">
-                <div className="flex items-center gap-8">
-                  {products.map((p) => {
-                    const isActive = p.id === activeProduct.id;
-                    const key = p.id === "water-500ml" ? "500ml" : p.id === "water-5l" ? "5l" : "18l";
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        data-water-tab={key}
-                        onClick={() => setActiveId(p.id)}
-                        className={
-                          "relative pb-3 text-[15px] transition-colors " +
-                          (isActive
-                            ? "font-medium text-[#14181D] after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:bg-[#163A63]"
-                            : "text-[#5A626B] hover:text-[#14181D]")
-                        }
-                      >
-                        {SIZE_TAB[p.id]}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Active Format Details & Option Toggle */}
-              <div className="mt-5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <h2 className="font-display text-[22px] font-normal text-[#14181D]">
-                    {activeProduct.name.replace("Kabudho Springs ", "")}
-                  </h2>
-                  <p className="whitespace-nowrap font-display text-[22px] font-normal text-[#14181D]">
-                    {formatPrice(activeProduct.price)}
-                    {activeProduct.unit && (
-                      <span className="ml-1.5 font-sans text-[13px] text-[#5A626B]">
-                        / {activeProduct.unit}
-                      </span>
-                    )}
-                  </p>
-                </div>
-
-                <p className="mt-2 max-w-[46ch] text-[14.5px] leading-relaxed text-[#5A626B]">
-                  {activeProduct.description}
-                </p>
-
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-5" aria-label={activeProduct.optionLabel ?? "Option"}>
-                    {activeOpts.map((opt) => {
-                      const picked = activeOptionId === opt.id;
+              {/* Interactive format switcher */}
+              <div className="water-enter-d2 mt-3 border-y border-[#DCE6F0] py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-1" role="tablist" aria-label="Select bottle size">
+                    {(["500ml", "5l", "18l"] as FormatTab[]).map((tab) => {
+                      const active = heroTab === tab;
                       return (
                         <button
-                          key={opt.id}
+                          key={tab}
                           type="button"
-                          data-option-toggle={opt.id}
-                          onClick={() => chooseOption(activeProduct.id, opt.id)}
+                          role="tab"
+                          aria-selected={active}
+                          data-hero-format={tab}
+                          onClick={() => setHeroTab(tab)}
                           className={
-                            "border-b pb-0.5 text-[14px] transition-colors " +
-                            (picked
-                              ? "border-[#163A63] font-medium text-[#14181D]"
-                              : "border-transparent text-[#5A626B] hover:text-[#14181D]")
+                            "px-3.5 py-1.5 text-[13.5px] font-medium transition-colors " +
+                            (active
+                              ? "bg-[#0C355E] text-white"
+                              : "bg-[#EBF2F8] text-[#0C355E] hover:bg-[#DCE6F0]")
                           }
                         >
-                          {opt.label}
+                          {FORMAT_META[tab].label}
                         </button>
                       );
                     })}
                   </div>
 
-                  <button
-                    type="button"
-                    data-order-water={activeProduct.id}
-                    onClick={() => orderProduct(activeProduct)}
-                    className="inline-flex h-11 items-center justify-center bg-[#14181D] px-7 text-[14px] font-medium text-[#F8F7F4] transition-colors hover:bg-[#163A63]"
-                  >
-                    Order this pack
-                  </button>
+                  {heroTab === "500ml" ? (
+                    <div className="flex items-center gap-1.5 text-[12.5px]">
+                      <span className="font-mono uppercase tracking-[.08em] text-[#64748B]">Cap:</span>
+                      {(["classic", "sports"] as const).map((cap) => (
+                        <button
+                          key={cap}
+                          type="button"
+                          onClick={() => setHeroCap(cap)}
+                          className={
+                            "border px-2.5 py-1 text-[12px] font-medium capitalize transition-colors " +
+                            (heroCap === cap
+                              ? "border-[#1B6BB5] bg-[#F4F8FC] text-[#0C355E]"
+                              : "border-[#DCE6F0] text-[#475569] hover:border-[#1B6BB5]")
+                          }
+                        >
+                          {cap}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="font-mono text-[11px] uppercase tracking-[.1em] text-[#475569]">
+                      {FORMAT_META[heroTab].pack}
+                    </span>
+                  )}
                 </div>
+
+                {activeHeroProduct && (
+                  <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
+                    <span className="text-[#475569]">{FORMAT_META[heroTab].useCase}</span>
+                    <span className="font-display text-[20px] font-normal text-[#0C355E]">
+                      {formatPrice(activeHeroProduct.price)}{" "}
+                      <span className="font-sans text-[12.5px] text-[#64748B]">
+                        / {activeHeroProduct.unit}
+                      </span>
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Primary & secondary CTAs */}
+              <div className="water-enter-d2 mt-3.5 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  data-hero-order
+                  onClick={() =>
+                    jumpToOrder(
+                      FORMAT_META[heroTab].id,
+                      heroTab === "500ml" ? heroCap : FORMAT_META[heroTab].defaultOption
+                    )
+                  }
+                  className="inline-flex h-11 items-center justify-center bg-[#0C355E] px-6 text-[14px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
+                >
+                  Order Now
+                </button>
+                <a
+                  href="#distribution"
+                  className="inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-5 text-[14px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
+                >
+                  Become a Distributor
+                </a>
+              </div>
+            </div>
+
+            {/* Right column: Studio bottle stage */}
+            <div className="min-[901px]:col-span-6">
+              <div className="aspect-[4/4.2] w-full max-h-[410px] min-[901px]:aspect-auto min-[901px]:h-[358px]">
+                <BottleStage active={activeBottleKey} />
               </div>
             </div>
           </div>
         </div>
+
+        {/* Commercial trust strip */}
+        <div className="border-t border-[#DCE6F0] bg-white">
+          <div className="wrap grid grid-cols-2 divide-y divide-[#DCE6F0] text-[13px] min-[761px]:grid-cols-4 min-[761px]:divide-x min-[761px]:divide-y-0">
+            {[
+              { k: "Source", v: "Kenyan Highland Spring" },
+              { k: "Purification", v: "Multi-Stage UV & Ozone" },
+              { k: "Bottling", v: "Tamper-Sealed at Source" },
+              { k: "Distribution", v: "Retail, Office & Wholesale" },
+            ].map((item) => (
+              <div key={item.k} className="px-3 py-3.5 first:pl-0 min-[761px]:px-5">
+                <p className="font-mono text-[10px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                  {item.k}
+                </p>
+                <p className="mt-0.5 font-medium text-[#0C355E]">{item.v}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* 2. Open 3-Column Editorial Lineup Strip */}
-      <section aria-labelledby="water-lineup-title" className="border-b border-[#14181D]/10 bg-[#FFFFFF] py-16 min-[901px]:py-20">
+      {/* ==================== 2. PRODUCTS & BOTTLE SIZES ==================== */}
+      <section
+        id="products"
+        aria-labelledby="water-products-title"
+        className="border-b border-[#DCE6F0] bg-white py-[clamp(52px,6.5vw,92px)]"
+      >
         <div className="wrap">
-          <div className="mb-10 flex flex-col gap-2 min-[761px]:flex-row min-[761px]:items-end min-[761px]:justify-between">
+          <div className="water-reveal flex flex-wrap items-end justify-between gap-6 border-b border-[#DCE6F0] pb-6">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">The Lineup</p>
-              <h2 id="water-lineup-title" className="mt-2 font-display text-[clamp(28px,3.2vw,42px)] font-light tracking-[-.02em] text-[#14181D]">
-                Three formats, one spring.
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Bottle Lineup
+              </p>
+              <h2
+                id="water-products-title"
+                className="mt-2 font-display text-[clamp(30px,3.6vw,46px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
+              >
+                Every format, <em className="text-[#1B6BB5]">sealed fresh.</em>
               </h2>
             </div>
-            <p className="max-w-[40ch] text-[14.5px] text-[#5A626B]">
-              Select any bottle to inspect it above or place an order directly for Wednesday or Saturday delivery.
-            </p>
+
+            {/* Interactive category filter */}
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter bottle sizes">
+              {(
+                [
+                  { id: "all", label: "All Formats" },
+                  { id: "500ml", label: "500 ml" },
+                  { id: "5l", label: "5 L" },
+                  { id: "18l", label: "18 L" },
+                ] as const
+              ).map((tab) => {
+                const active = filter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    data-product-filter={tab.id}
+                    aria-pressed={active}
+                    onClick={() => setFilter(tab.id)}
+                    className={
+                      "border px-3.5 py-2 text-[13px] font-medium transition-colors " +
+                      (active
+                        ? "border-[#0C355E] bg-[#0C355E] text-white"
+                        : "border-[#DCE6F0] bg-[#F4F8FC] text-[#0C355E] hover:border-[#1B6BB5]")
+                    }
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid divide-y divide-[#14181D]/10 border-y border-[#14181D]/10 min-[761px]:grid-cols-3 min-[761px]:divide-x min-[761px]:divide-y-0">
-            {products.map((item) => {
-              const imgSrc = LINEUP_IMAGE[item.id] ?? "/water/kabudho-500ml-classic.webp";
+          {/* Product cards */}
+          <div
+            className={
+              "mt-8 grid gap-6 " +
+              (visibleProducts.length === 1
+                ? "max-w-[480px] grid-cols-1"
+                : "grid-cols-1 min-[761px]:grid-cols-3")
+            }
+          >
+            {visibleProducts.map((item) => {
+              const opts = productOptions(item);
+              const chosenOpt = selectedOptions[item.id] ?? opts[0]?.id ?? "";
+              const formatKey: FormatTab =
+                item.id === "water-500ml" ? "500ml" : item.id === "water-5l" ? "5l" : "18l";
+              const meta = FORMAT_META[formatKey];
+              const perLitre = Math.round(item.price / meta.litres);
+              const imgSrc =
+                item.id === "water-500ml" && chosenOpt === "sports"
+                  ? "/water/kabudho-500ml-sports.webp"
+                  : item.image.src;
+              const chosenLabel = opts.find((o) => o.id === chosenOpt)?.label ?? "";
+
               return (
                 <article
                   key={item.id}
-                  className="flex flex-col py-8 min-[761px]:px-7 first:min-[761px]:pl-0 last:min-[761px]:pr-0"
+                  data-product-card={item.id}
+                  className="water-card flex flex-col border border-[#DCE6F0] bg-white"
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveId(item.id);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="group relative aspect-[4/5] w-full overflow-hidden bg-[#EFF2F4] text-left"
-                  >
+                  {/* Studio photo frame */}
+                  <div className="relative aspect-[4/4.3] w-full overflow-hidden border-b border-[#DCE6F0] bg-[#F2F3F5]">
+                    {item.badge && (
+                      <span className="absolute left-3.5 top-3.5 z-10 bg-[#0C355E] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[.1em] text-white">
+                        {item.badge}
+                      </span>
+                    )}
                     <Image
                       src={imgSrc}
                       alt={item.image.alt}
                       fill
                       sizes="(max-width: 760px) 92vw, 30vw"
-                      className="object-contain p-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.03]"
+                      className="object-contain p-4 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.03]"
                     />
-                  </button>
-                  <div className="mt-5 flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-[22px] font-normal text-[#14181D]">
+                  </div>
+
+                  {/* Card body */}
+                  <div className="flex flex-1 flex-col p-5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                        {meta.short} · {meta.pack}
+                      </p>
+                      <span className="font-mono text-[11px] text-[#64748B]">
+                        ~KSh {perLitre}/L
+                      </span>
+                    </div>
+
+                    <h3 className="mt-1.5 font-display text-[22px] font-normal leading-snug text-[#0C355E]">
                       {item.name.replace("Kabudho Springs ", "")}
                     </h3>
-                    <p className="whitespace-nowrap font-mono text-[14px] text-[#14181D]">
-                      {formatPrice(item.price)}
+
+                    <p className="mt-2 text-[14.5px] leading-relaxed text-[#475569]">
+                      {item.description}
                     </p>
+
+                    {/* Variant selector */}
+                    {opts.length > 0 && (
+                      <div className="mt-4">
+                        <p className="font-mono text-[10.5px] uppercase tracking-[.1em] text-[#64748B]">
+                          {item.optionLabel ?? "Option"}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {opts.map((opt) => {
+                            const selected = chosenOpt === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() =>
+                                  setSelectedOptions((prev) => ({ ...prev, [item.id]: opt.id }))
+                                }
+                                className={
+                                  "border px-3 py-1.5 text-[12.5px] font-medium transition-colors " +
+                                  (selected
+                                    ? "border-[#0C355E] bg-[#F4F8FC] text-[#0C355E]"
+                                    : "border-[#DCE6F0] bg-white text-[#475569] hover:border-[#1B6BB5]")
+                                }
+                              >
+                                {opt.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Price & Order actions */}
+                    <div className="mt-auto border-t border-[#DCE6F0] pt-4">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="font-display text-[26px] font-normal text-[#0C355E]">
+                          {formatPrice(item.price)}
+                        </p>
+                        <span className="text-[12.5px] text-[#64748B]">per {item.unit}</span>
+                      </div>
+
+                      <div className="mt-3.5 flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          data-order-product={item.id}
+                          onClick={() => jumpToOrder(item.id, chosenOpt)}
+                          className="inline-flex h-10 flex-1 items-center justify-center bg-[#0C355E] px-4 text-[13.5px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
+                        >
+                          Order Now
+                        </button>
+                        <a
+                          href={waLink(
+                            `Hi Kabudho Springs, I'd like to order ${item.name} (${chosenLabel}).`
+                          )}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex h-10 items-center justify-center border border-[#DCE6F0] px-3.5 text-[13px] font-medium text-[#0C355E] no-underline transition-colors hover:border-[#1B6BB5] hover:bg-[#F4F8FC]"
+                        >
+                          WhatsApp
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[.1em] text-[#5A626B]">
-                    {item.unit}
-                  </p>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-[#5A626B]">
-                    {item.description}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => orderProduct(item)}
-                    className="mt-5 w-max border-b border-[#14181D] pb-0.5 text-[14px] font-medium text-[#14181D] transition-colors hover:border-[#163A63] hover:text-[#163A63]"
-                  >
-                    Order {SIZE_TAB[item.id]} →
-                  </button>
                 </article>
               );
             })}
           </div>
+
+          {/* Compact Format Comparison Strip */}
+          <div className="water-reveal mt-10 overflow-x-auto border border-[#DCE6F0] bg-[#F4F8FC]">
+            <table className="w-full min-w-[540px] border-collapse text-left text-[14px]">
+              <thead>
+                <tr className="border-b border-[#DCE6F0] font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                  <th className="px-4 py-3 font-medium">Format</th>
+                  <th className="px-4 py-3 font-medium">Pack / Volume</th>
+                  <th className="px-4 py-3 font-medium">Options</th>
+                  <th className="px-4 py-3 font-medium">Price</th>
+                  <th className="px-4 py-3 font-medium">Best For</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#DCE6F0] bg-white text-[#0F172A]">
+                {waterItems.map((item) => {
+                  const k: FormatTab =
+                    item.id === "water-500ml" ? "500ml" : item.id === "water-5l" ? "5l" : "18l";
+                  const opts = productOptions(item)
+                    .map((o) => o.label)
+                    .join(" / ");
+                  return (
+                    <tr key={item.id}>
+                      <td className="px-4 py-3 font-medium text-[#0C355E]">
+                        {FORMAT_META[k].label}
+                      </td>
+                      <td className="px-4 py-3 text-[#475569]">{FORMAT_META[k].pack}</td>
+                      <td className="px-4 py-3 text-[#475569]">{opts}</td>
+                      <td className="px-4 py-3 font-medium text-[#0C355E]">
+                        {formatPrice(item.price)}
+                      </td>
+                      <td className="px-4 py-3 text-[#475569]">{FORMAT_META[k].useCase}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      {/* 3. Quiet Provenance & Purity Band (3 metrics separated by thin 1px rules) */}
-      <section className="border-b border-[#14181D]/10 bg-[#F8F7F4] py-16">
+      {/* ==================== 3. QUALITY ASSURANCE & MINERAL PROFILE ==================== */}
+      <section
+        id="quality"
+        aria-labelledby="water-quality-title"
+        className="border-b border-[#DCE6F0] bg-[#F4F8FC] py-[clamp(52px,6.5vw,92px)]"
+      >
         <div className="wrap">
-          <div className="grid gap-8 min-[761px]:grid-cols-3 min-[761px]:divide-x min-[761px]:divide-[#14181D]/12">
-            <div className="min-[761px]:pr-8">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">Source</p>
-              <p className="mt-2 font-display text-[26px] font-light text-[#14181D]">pH 7.4 Balanced</p>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[#5A626B]">
-                Naturally filtered through highland rock for a clean, low-mineral palate with no synthetic aftertaste.
+          <div className="water-reveal grid gap-10 min-[961px]:grid-cols-12 min-[961px]:gap-12">
+            {/* Left: Purification & Bottling Hygiene */}
+            <div className="min-[961px]:col-span-7">
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Quality Assurance · Drink the Calm
               </p>
+              <h2
+                id="water-quality-title"
+                className="mt-2 font-display text-[clamp(30px,3.6vw,46px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
+              >
+                Purity verified <em className="text-[#1B6BB5]">at every stage.</em>
+              </h2>
+              <p className="mt-3.5 max-w-[56ch] text-[15.5px] leading-relaxed text-[#475569]">
+                Every Kabudho Springs bottle follows a closed, hygienic bottling line aligned with
+                Kenya Bureau of Standards (KEBS) drinking-water guidelines — preserving natural
+                highland minerals without chemical aftertaste.
+              </p>
+
+              <ol className="mt-7 grid gap-4 min-[641px]:grid-cols-2">
+                {QUALITY_STEPS.map((step) => (
+                  <li
+                    key={step.num}
+                    className="border border-[#DCE6F0] bg-white p-5"
+                  >
+                    <p className="font-mono text-[11px] font-medium tracking-[.12em] text-[#1B6BB5]">
+                      {step.num}
+                    </p>
+                    <h3 className="mt-2 font-display text-[19px] font-normal text-[#0C355E]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[#475569]">
+                      {step.text}
+                    </p>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className="min-[761px]:px-8">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">Bottling</p>
-              <p className="mt-2 font-display text-[26px] font-light text-[#14181D]">Sealed at Source</p>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[#5A626B]">
-                Tamper-evident clear PET bottles and 18 L dispenser carboys packed fresh for home and office use.
-              </p>
-            </div>
-            <div className="min-[761px]:pl-8">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">Delivery</p>
-              <p className="mt-2 font-display text-[26px] font-light text-[#14181D]">Wednesdays &amp; Saturdays</p>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[#5A626B]">
-                Delivered across Nairobi between 9 a.m. and 6 p.m. EAT. Pay on delivery by M-Pesa or cash.
-              </p>
+
+            {/* Right: Typical Mineral Profile Ledger + Sustainability */}
+            <div className="flex flex-col gap-5 min-[961px]:col-span-5">
+              <div className="border border-[#DCE6F0] bg-white p-6">
+                <div className="flex items-baseline justify-between gap-3 border-b border-[#DCE6F0] pb-3.5">
+                  <div>
+                    <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                      Spring Analysis
+                    </p>
+                    <h3 className="mt-1 font-display text-[22px] font-normal text-[#0C355E]">
+                      Typical Mineral Profile
+                    </h3>
+                  </div>
+                  <span className="font-mono text-[11px] text-[#64748B]">mg / L</span>
+                </div>
+
+                <dl className="divide-y divide-[#DCE6F0]">
+                  {MINERAL_PROFILE.map((m) => (
+                    <div key={m.parameter} className="flex items-baseline justify-between gap-4 py-3">
+                      <div>
+                        <dt className="text-[14px] font-medium text-[#0F172A]">{m.parameter}</dt>
+                        <dd className="text-[12.5px] text-[#64748B]">{m.note}</dd>
+                      </div>
+                      <dd className="shrink-0 font-mono text-[13.5px] font-medium text-[#0C355E]">
+                        {m.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <p className="mt-3 border-t border-[#DCE6F0] pt-3 text-[12px] leading-relaxed text-[#64748B]">
+                  Typical highland spring analysis; routine batch lab checks confirm clarity,
+                  balanced pH, and microbiological safety prior to dispatch.
+                </p>
+              </div>
+
+              <div className="border border-[#0C355E]/15 bg-[#0C355E] p-5 text-white">
+                <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#93C5FD]">
+                  Returnable 18 L Program
+                </p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-white/85">
+                  Our 18 L dispenser bottles are multi-trip returnables — hot-washed, ozone-rinsed,
+                  and resealed with fresh tamper-evident caps to cut single-use plastic waste across
+                  Nairobi offices.
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 4. Clean Architectural On-Page Order Section (#water-order) */}
-      <section id="water-order" aria-labelledby="water-order-title" className="bg-[#FFFFFF] py-16 min-[901px]:py-24">
+      {/* ==================== 4. DISTRIBUTION & WHOLESALE ==================== */}
+      <section
+        id="distribution"
+        aria-labelledby="water-dist-title"
+        className="border-b border-[#DCE6F0] bg-white py-[clamp(52px,6.5vw,92px)]"
+      >
+        <div className="wrap">
+          <div className="water-reveal grid gap-10 min-[961px]:grid-cols-12 min-[961px]:gap-12">
+            {/* Left: Wholesale & Stockist Tiers */}
+            <div className="min-[961px]:col-span-6">
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Distribution &amp; Wholesale
+              </p>
+              <h2
+                id="water-dist-title"
+                className="mt-2 font-display text-[clamp(30px,3.6vw,46px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
+              >
+                Stock Kabudho <em className="text-[#1B6BB5]">in your outlet.</em>
+              </h2>
+              <p className="mt-3.5 max-w-[50ch] text-[15.5px] leading-relaxed text-[#475569]">
+                We supply supermarkets, neighborhood kiosks, corporate offices, hotels, and regional
+                stockists with consistent Nairobi &amp; Kiambu route delivery plus dedicated bulk
+                dispatches.
+              </p>
+
+              <div className="mt-7 grid gap-4">
+                {WHOLESALE_TIERS.map((tier) => (
+                  <div
+                    key={tier.code}
+                    className="border border-[#DCE6F0] bg-[#F4F8FC] p-4.5"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                        {tier.code}
+                      </p>
+                      <span className="font-mono text-[11px] text-[#0C355E]">{tier.meta}</span>
+                    </div>
+                    <h3 className="mt-1 font-display text-[19px] font-normal text-[#0C355E]">
+                      {tier.title}
+                    </h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-[#475569]">
+                      {tier.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right: Become a Distributor Interactive Form */}
+            <div className="min-[961px]:col-span-6">
+              <form
+                onSubmit={handleDistributorSubmit}
+                noValidate
+                data-distributor-form
+                className="border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(22px,3vw,34px)]"
+              >
+                <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                  Trade Application
+                </p>
+                <h3 className="mt-1.5 font-display text-[26px] font-normal text-[#0C355E]">
+                  Become a Distributor
+                </h3>
+                <p className="mt-1.5 text-[14px] text-[#475569]">
+                  Share your outlet details below to open a pre-filled WhatsApp wholesale enquiry
+                  directly with our dispatch team.
+                </p>
+
+                <div className="mt-5 grid gap-4 min-[561px]:grid-cols-2">
+                  <div>
+                    <label htmlFor="d-business" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Business / Outlet Name *
+                    </label>
+                    <input
+                      id="d-business"
+                      type="text"
+                      value={dist.business}
+                      onChange={(e) => setDist((d) => ({ ...d, business: e.target.value }))}
+                      placeholder="e.g. Westlands Mart"
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="d-contact" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Contact Person *
+                    </label>
+                    <input
+                      id="d-contact"
+                      type="text"
+                      value={dist.contact}
+                      onChange={(e) => setDist((d) => ({ ...d, contact: e.target.value }))}
+                      placeholder="Your full name"
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-4 min-[561px]:grid-cols-2">
+                  <div>
+                    <label htmlFor="d-phone" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      id="d-phone"
+                      type="tel"
+                      value={dist.phone}
+                      onChange={(e) => setDist((d) => ({ ...d, phone: e.target.value }))}
+                      placeholder="+254 7XX XXX XXX"
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="d-area" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Location / Area
+                    </label>
+                    <input
+                      id="d-area"
+                      type="text"
+                      value={dist.area}
+                      onChange={(e) => setDist((d) => ({ ...d, area: e.target.value }))}
+                      placeholder="e.g. Kilimani, Ruaka, CBD"
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-4 min-[561px]:grid-cols-2">
+                  <div>
+                    <label htmlFor="d-type" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Business Type
+                    </label>
+                    <select
+                      id="d-type"
+                      value={dist.type}
+                      onChange={(e) => setDist((d) => ({ ...d, type: e.target.value }))}
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    >
+                      <option>Supermarket / Retail Shop</option>
+                      <option>Office / Institution</option>
+                      <option>Hotel / Restaurant / Café</option>
+                      <option>Event Planner / Catering</option>
+                      <option>Regional Distributor / Stockist</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="d-volume" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                      Est. Monthly Volume
+                    </label>
+                    <select
+                      id="d-volume"
+                      value={dist.volume}
+                      onChange={(e) => setDist((d) => ({ ...d, volume: e.target.value }))}
+                      className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                    >
+                      <option>10–20 cases / month</option>
+                      <option>20–50 cases / month</option>
+                      <option>50–150 cases / month</option>
+                      <option>150+ cases or bulk dispenser plan</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-4">
+                  <label htmlFor="d-formats" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    Formats Needed
+                  </label>
+                  <select
+                    id="d-formats"
+                    value={dist.formats}
+                    onChange={(e) => setDist((d) => ({ ...d, formats: e.target.value }))}
+                    className="w-full border border-[#DCE6F0] bg-white px-3.5 py-2.5 text-[14.5px] text-[#0F172A] outline-none focus:border-[#1B6BB5]"
+                  >
+                    <option>500 ml Cases + 5 L Bottles</option>
+                    <option>All Formats (500 ml, 5 L &amp; 18 L)</option>
+                    <option>18 L Office Dispenser Refills Only</option>
+                    <option>500 ml Cases Only (Classic &amp; Sports)</option>
+                  </select>
+                </div>
+
+                {distErr && (
+                  <p role="alert" className="mt-3 text-[13.5px] text-[#b3261e]">
+                    {distErr}
+                  </p>
+                )}
+
+                <div className="mt-5 flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    data-distributor-whatsapp
+                    className="inline-flex h-11 flex-1 items-center justify-center bg-[#0C355E] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
+                  >
+                    Send via WhatsApp →
+                  </button>
+                  <a
+                    href={distributorMailto}
+                    data-distributor-email
+                    className="inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#EBF2F8]"
+                  >
+                    Email
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyDistributorText}
+                    className="inline-flex h-11 items-center justify-center border border-[#DCE6F0] bg-white px-4 text-[13px] font-medium text-[#475569] transition-colors hover:border-[#1B6BB5] hover:text-[#0C355E]"
+                  >
+                    {distCopied ? "Copied!" : "Copy"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 5. LIVE QUICK ORDER FORM ==================== */}
+      <section
+        id="water-order"
+        aria-labelledby="water-order-title"
+        className="bg-[#F4F8FC] py-[clamp(52px,6.5vw,92px)]"
+      >
         <div className="wrap">
           <div className="grid gap-10 min-[1001px]:grid-cols-12">
             <div className="min-[1001px]:col-span-4">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">Order Water</p>
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Direct Delivery Order
+              </p>
               <h2
                 id="water-order-title"
-                className="mt-2 font-display text-[clamp(32px,3.8vw,48px)] font-light leading-[1.05] tracking-[-.02em] text-[#14181D]"
+                className="mt-2 font-display text-[clamp(30px,3.6vw,44px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
               >
-                Order <em className="text-[#163A63]">Kabudho Springs.</em>
+                Order <em className="text-[#1B6BB5]">Kabudho Springs.</em>
               </h2>
-              <p className="mt-4 max-w-[40ch] text-[15px] leading-relaxed text-[#5A626B]">
-                Choose your format, quantity, and Nairobi delivery area. You&rsquo;ll receive an Order ID immediately to track delivery under My Orders.
+              <p className="mt-3.5 max-w-[38ch] text-[15px] leading-relaxed text-[#475569]">
+                Pick your bottle size, quantity, and delivery area. You&rsquo;ll get an instant
+                Order ID to track delivery under My Orders — pay via M-Pesa or cash on delivery.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 border-t border-[#14181D]/10 pt-6 text-[14.5px] text-[#14181D]">
+              <div className="mt-7 flex flex-col gap-2.5 border-t border-[#DCE6F0] pt-5 text-[14.5px]">
                 <a
                   href={waLink("Hi Kabudho Springs, I'd like to order spring water.")}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-max border-b border-[#14181D] pb-0.5 font-medium no-underline hover:border-[#163A63] hover:text-[#163A63]"
+                  className="w-max border-b border-[#0C355E] pb-0.5 font-medium text-[#0C355E] no-underline hover:border-[#1B6BB5] hover:text-[#1B6BB5]"
                 >
-                  Order on WhatsApp instead →
+                  Order via WhatsApp instead →
                 </a>
-                <Link href="/orders" className="w-max text-[#5A626B] no-underline hover:text-[#14181D]">
+                <Link
+                  href="/orders"
+                  className="w-max text-[#475569] no-underline hover:text-[#0C355E]"
+                >
                   Track my orders
                 </Link>
-                <a href={telLink()} className="w-max text-[#5A626B] no-underline hover:text-[#14181D]">
-                  {c.phone}
-                </a>
-                <Link href="/" className="w-max text-[#5A626B] no-underline hover:text-[#14181D]">
+                <Link
+                  href="/"
+                  className="w-max text-[#475569] no-underline hover:text-[#0C355E]"
+                >
                   ← Return to {site.name}
                 </Link>
               </div>
             </div>
 
-            <div className="min-[1001px]:col-span-7 min-[1001px]:col-start-6">
+            <div className="min-[1001px]:col-span-8">
               <OrderForm variant="water" defaultCategory="water" />
             </div>
           </div>

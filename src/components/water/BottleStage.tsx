@@ -4,32 +4,36 @@ import Image from "next/image";
 
 export type BottleKey = "500ml-classic" | "500ml-sports" | "5l" | "18l";
 
-const BOTTLES: Record<BottleKey, { src: string; alt: string; caption: string }> = {
+const BOTTLES: Record<BottleKey, { src: string; alt: string; caption: string; badge: string }> = {
   "500ml-classic": {
     src: "/water/kabudho-500ml-classic.webp",
-    alt: "Kabudho Springs 500 ml natural spring water bottle with classic cap",
+    alt: "Kabudho Springs 500 ml natural highland spring water bottle with classic cap",
     caption: "500 ml · Classic cap",
+    badge: "Case of 12 · KSh 480",
   },
   "500ml-sports": {
     src: "/water/kabudho-500ml-sports.webp",
-    alt: "Kabudho Springs 500 ml natural spring water bottle with sports flip-top cap",
-    caption: "500 ml · Sports cap",
+    alt: "Kabudho Springs 500 ml natural highland spring water bottle with sports flip-top cap",
+    caption: "500 ml · Sports flip-top cap",
+    badge: "Case of 12 · KSh 480",
   },
   "5l": {
     src: "/water/kabudho-5l.webp",
-    alt: "Kabudho Springs 5 litre natural spring water bottle with carry handle",
-    caption: "5 L · Moulded carry handle",
+    alt: "Kabudho Springs 5 litre natural highland spring water bottle with moulded carry handle",
+    caption: "5 L · Family handle bottle",
+    badge: "Single bottle · KSh 180",
   },
   "18l": {
     src: "/water/kabudho-18l.webp",
-    alt: "Kabudho Springs 18 litre dispenser spring water bottle",
+    alt: "Kabudho Springs 18 litre returnable dispenser spring water bottle",
     caption: "18 L · Home & office dispenser",
+    badge: "Dispenser refill · KSh 450",
   },
 };
 
 /**
- * Editorial studio bottle stage using real Kabudho Springs photography on #EFF2F4 limestone.
- * Subtle pointer-reactive 3D tilt + silky cross-fade between sizes and caps.
+ * Commercial studio bottle stage using real Kabudho Springs photography on cool ice-stone (#EBF2F8).
+ * Smooth DISANTINO-inspired cross-fade, subtle calm float, and pointer-reactive 3D tilt.
  */
 export default function BottleStage({ active }: { active: BottleKey }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -38,7 +42,7 @@ export default function BottleStage({ active }: { active: BottleKey }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 7, ry: nx * 9 });
+    setTilt({ rx: -ny * 6, ry: nx * 8 });
   };
 
   const onLeave = () => setTilt({ rx: 0, ry: 0 });
@@ -48,9 +52,18 @@ export default function BottleStage({ active }: { active: BottleKey }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       data-bottle-stage={active}
-      className="relative h-full w-full overflow-hidden bg-[#EFF2F4]"
+      className="relative h-full w-full overflow-hidden border border-[#DCE6F0] bg-[#F2F3F5]"
       style={{ perspective: "1200px" }}
     >
+      {/* Subtle architectural top hairline */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#0C355E] via-[#1B6BB5] to-[#0C355E]/40" />
+
+      {/* Quiet corner spec */}
+      <div className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]/75">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#1B6BB5]" />
+        <span>Sealed at Source</span>
+      </div>
+
       {(Object.keys(BOTTLES) as BottleKey[]).map((key) => {
         const isCurrent = key === active;
         const item = BOTTLES[key];
@@ -58,16 +71,16 @@ export default function BottleStage({ active }: { active: BottleKey }) {
           <div
             key={key}
             aria-hidden={!isCurrent}
-            className="absolute inset-0 flex items-center justify-center p-4 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] min-[761px]:p-6"
+            className="absolute inset-0 flex items-center justify-center px-5 pb-11 pt-9 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] min-[761px]:px-8 min-[761px]:pb-12 min-[761px]:pt-10"
             style={{
               opacity: isCurrent ? 1 : 0,
               transform: isCurrent
                 ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1)`
-                : "scale(0.96)",
+                : "scale(0.95) translateY(8px)",
               pointerEvents: isCurrent ? "auto" : "none",
             }}
           >
-            <div className="relative h-full w-full max-w-[380px]">
+            <div className={"relative h-full w-full max-w-[390px] " + (isCurrent ? "water-float" : "")}>
               <Image
                 src={item.src}
                 alt={item.alt}
@@ -80,9 +93,11 @@ export default function BottleStage({ active }: { active: BottleKey }) {
           </div>
         );
       })}
-      <p className="pointer-events-none absolute bottom-3.5 right-4 font-mono text-[11px] uppercase tracking-[.1em] text-[#14181D]/45">
-        {BOTTLES[active].caption}
-      </p>
+
+      <div className="pointer-events-none absolute inset-x-4 bottom-3.5 z-10 flex items-center justify-between gap-2 border-t border-[#DCE6F0] pt-2.5 font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]/75">
+        <span>{BOTTLES[active].caption}</span>
+        <span className="text-[#1B6BB5]">{BOTTLES[active].badge}</span>
+      </div>
     </div>
   );
 }

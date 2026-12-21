@@ -3,35 +3,35 @@ import Link from "next/link";
 import { site, formatPrice } from "@/config/site";
 import { Section } from "@/components/ui/Section";
 
-/** Restrained editorial Kabudho Springs callout on the homepage linking to /water. */
+/** Crisp blue-and-white Kabudho Springs teaser on the homepage linking to /water. */
 export default function WaterSection() {
   if (!site.features.waterSection) return null;
   const waterItems = site.products.items.filter((p) => p.category === "water");
 
   return (
     <Section id="water" aria-labelledby="water-teaser-title" className="!py-[clamp(48px,6vw,88px)]">
-      <div className="grid items-center gap-8 border border-[#14181D]/12 bg-[#F8F7F4] p-[clamp(24px,4vw,48px)] text-[#14181D] min-[901px]:grid-cols-12">
+      <div className="grid items-center gap-8 border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(24px,4vw,48px)] text-[#0F172A] min-[901px]:grid-cols-12">
         <div className="min-[901px]:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#5A626B]">
+          <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
             {site.water.label}
           </p>
           <h2
             id="water-teaser-title"
-            className="mt-3 font-display text-[clamp(30px,3.6vw,48px)] font-light leading-[1.06] tracking-[-.02em] text-[#14181D]"
+            className="mt-3 font-display text-[clamp(30px,3.6vw,48px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
           >
-            {site.water.title} <em className="text-[#163A63]">{site.water.titleEm}</em>
+            {site.water.title} <em className="text-[#1B6BB5]">{site.water.titleEm}</em>
           </h2>
-          <p className="mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-[#5A626B]">
+          <p className="mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-[#475569]">
             {site.water.intro}
           </p>
 
-          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y border-[#14181D]/10 py-4">
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y border-[#DCE6F0] py-4">
             {waterItems.map((item) => (
               <div key={item.id}>
-                <dt className="font-mono text-[11px] uppercase tracking-[.1em] text-[#5A626B]">
+                <dt className="font-mono text-[11px] uppercase tracking-[.1em] text-[#64748B]">
                   {item.name.replace("Kabudho Springs ", "").replace(" (Case of 12)", "")}
                 </dt>
-                <dd className="mt-0.5 font-display text-[19px] text-[#14181D]">
+                <dd className="mt-0.5 font-display text-[19px] text-[#0C355E]">
                   {formatPrice(item.price)}
                 </dd>
               </div>
@@ -42,22 +42,22 @@ export default function WaterSection() {
             <Link
               href="/water"
               data-explore-water
-              className="inline-flex h-11 items-center justify-center bg-[#14181D] px-6 text-[14px] font-medium text-[#F8F7F4] no-underline transition-colors hover:bg-[#163A63]"
+              className="inline-flex h-11 items-center justify-center bg-[#0C355E] px-6 text-[14px] font-medium text-white no-underline transition-colors hover:bg-[#1B6BB5]"
             >
               Explore Kabudho Springs →
             </Link>
             <Link
-              href="/water#water-order"
-              className="border-b border-[#14181D] pb-0.5 text-[14px] font-medium text-[#14181D] no-underline hover:border-[#163A63] hover:text-[#163A63]"
+              href="/water#distribution"
+              className="border-b border-[#0C355E] pb-0.5 text-[14px] font-medium text-[#0C355E] no-underline hover:border-[#1B6BB5] hover:text-[#1B6BB5]"
             >
-              Order water directly
+              Become a Distributor
             </Link>
           </div>
         </div>
 
         <Link
           href="/water"
-          className="relative aspect-[4/5] w-full overflow-hidden bg-[#EFF2F4] min-[901px]:col-span-5"
+          className="relative aspect-[4/5] w-full overflow-hidden border border-[#DCE6F0] bg-[#F2F3F5] min-[901px]:col-span-5"
         >
           <Image
             src="/water/kabudho-5l.webp"

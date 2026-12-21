@@ -39,7 +39,7 @@ export default function OrderForm({
 } = {}) {
   const isWater = variant === "water";
   const field = isWater
-    ? "w-full rounded-none border border-[#14181D]/18 bg-white px-3.5 py-3 text-[15.5px] text-[#14181D] outline-none transition-colors placeholder:text-[#5A626B]/60 focus:border-[#163A63] aria-[invalid=true]:border-[#b3261e]"
+    ? "w-full rounded-none border border-[#DCE6F0] bg-white px-3.5 py-3 text-[15.5px] text-[#0F172A] outline-none transition-colors placeholder:text-[#64748B]/70 focus:border-[#1B6BB5] aria-[invalid=true]:border-[#b3261e]"
     : "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-3 text-[16px] text-brown outline-none transition-colors placeholder:text-brown/45 focus:border-brown aria-[invalid=true]:border-[#b3261e]";
   const [v, setV] = useState<Enquiry>(() => makeEmpty(defaultCategory));
   const [errors, setErrors] = useState<EnquiryErrors>({});
@@ -132,7 +132,7 @@ export default function OrderForm({
       try { await navigator.clipboard.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {}
     };
     return (
-      <div ref={cardRef} className={"rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#14181D]/12 bg-white text-[#14181D] !rounded-none" : "bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")} role="status" data-order-confirmation>
+      <div ref={cardRef} className={"rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")} role="status" data-order-confirmation>
         <p className="label text-brown-soft">Order received</p>
         <h3 className="mt-2 font-display text-[clamp(26px,3vw,36px)] leading-tight">Order received, we&rsquo;ll confirm your delivery shortly.</h3>
         <p className="mt-3 text-brown-soft">Thank you{o.name ? ", " + o.name.split(" ")[0] : ""}. Your order is saved with {site.name}. Keep your Order ID to track it.</p>
@@ -168,7 +168,7 @@ export default function OrderForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#14181D]/12 bg-white text-[#14181D] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}>
+    <form onSubmit={submit} noValidate className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}>
       <div className="grid gap-5 min-[561px]:grid-cols-2">
         <div>
           <label htmlFor="f-name" className="label mb-2 block">Your name</label>
@@ -208,10 +208,10 @@ export default function OrderForm({
                   "rounded-full border px-4 py-2 font-mono text-[12px] font-medium uppercase tracking-[.07em] transition-colors " +
                   (active
                     ? isWater
-                      ? "border-[#14181D] bg-[#14181D] text-white !rounded-none"
+                      ? "border-[#0C355E] bg-[#0C355E] text-white !rounded-none"
                       : "border-brown bg-brown text-cream"
                     : isWater
-                      ? "border-[#14181D]/18 bg-[#F8F7F4] text-[#14181D] hover:border-[#163A63] !rounded-none"
+                      ? "border-[#DCE6F0] bg-[#F4F8FC] text-[#0F172A] hover:border-[#1B6BB5] !rounded-none"
                       : "border-line bg-white/55 text-brown hover:border-brown/60")
                 }
               >
@@ -305,7 +305,7 @@ export default function OrderForm({
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
         <p className="font-mono text-[15px]">Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
-        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"} className={isWater ? "!rounded-none !bg-[#14181D] !text-[#F8F7F4] hover:!bg-[#163A63]" : ""} data-place-order>{status === "sending" ? "Placing your order…" : "Place order"}</Button>
+        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"} className={isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5]" : ""} data-place-order>{status === "sending" ? "Placing your order…" : "Place order"}</Button>
       </div>
       {submitError && <p role="alert" className="text-[14px] text-[#b3261e]" data-order-error>{submitError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-brown-soft">

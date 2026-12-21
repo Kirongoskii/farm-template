@@ -36,56 +36,67 @@ export default function Navbar() {
     const waterLinks = [
       { label: "Farm", href: "/" },
       { label: "Water", href: "/water" },
+      { label: "Products", href: "#products" },
+      { label: "Quality", href: "#quality" },
+      { label: "Wholesale", href: "#distribution" },
       { label: "Track Order", href: "/orders" },
     ];
     return (
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#14181D]/10 bg-[#F8F7F4]/92 text-[#14181D] backdrop-blur-md">
-        <div className="wrap flex h-16 items-center justify-between gap-6">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DCE6F0] bg-white/95 text-[#0F172A] backdrop-blur-md">
+        <div className="wrap flex h-16 items-center justify-between gap-4">
           <Link
             href="/water"
-            className="font-display text-[21px] font-normal tracking-[-.015em] text-[#14181D] no-underline min-[761px]:text-[23px]"
+            className="font-display text-[20px] font-normal tracking-[-.015em] text-[#0C355E] no-underline min-[761px]:text-[22px]"
             aria-label="Kabudho Springs, home"
             onClick={() => setOpen(false)}
           >
-            Kabudho Springs
+            Kabudho <em className="text-[#1B6BB5]">Springs</em>
           </Link>
 
-          <nav className="hidden items-center gap-9 text-[14.5px] font-normal min-[821px]:flex" aria-label="Water navigation">
-            {waterLinks.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className={
-                  "no-underline transition-colors hover:text-[#163A63] " +
-                  (pathname === l.href
-                    ? "border-b border-[#163A63] pb-0.5 text-[#14181D]"
-                    : "text-[#5A626B]")
-                }
-                aria-current={pathname === l.href ? "page" : undefined}
-              >
-                {l.label}
-              </Link>
-            ))}
+          <nav className="hidden items-center gap-6 text-[14px] font-normal min-[901px]:flex" aria-label="Water navigation">
+            {waterLinks.map((l) => {
+              const isHash = l.href.startsWith("#");
+              const isActive = l.href === "/water";
+              const cls =
+                "no-underline transition-colors hover:text-[#1B6BB5] " +
+                (isActive
+                  ? "border-b border-[#1B6BB5] pb-0.5 font-medium text-[#0C355E]"
+                  : "text-[#475569]");
+              return isHash ? (
+                <a key={l.href} href={l.href} className={cls}>
+                  {l.label}
+                </a>
+              ) : (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  className={cls}
+                  aria-current={isActive ? "page" : undefined}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
             <a
               href="#water-order"
-              className="inline-flex h-9 items-center justify-center bg-[#14181D] px-5 text-[13.5px] font-medium text-[#F8F7F4] no-underline transition-colors hover:bg-[#163A63]"
+              className="inline-flex h-9 items-center justify-center bg-[#0C355E] px-4 text-[13.5px] font-medium text-white no-underline transition-colors hover:bg-[#1B6BB5]"
               onClick={() => setOpen(false)}
             >
-              Order
+              Order Now
             </a>
           </nav>
 
-          <div className="flex items-center gap-3 min-[821px]:hidden">
+          <div className="flex items-center gap-2.5 min-[901px]:hidden">
             <a
               href="#water-order"
-              className="inline-flex h-9 items-center justify-center whitespace-nowrap bg-[#14181D] px-4 text-[13px] font-medium text-[#F8F7F4] no-underline"
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap bg-[#0C355E] px-3.5 text-[13px] font-medium text-white no-underline"
               onClick={() => setOpen(false)}
             >
-              Order
+              Order Now
             </a>
             <button
               type="button"
-              className="grid h-9 w-9 place-items-center text-[#14181D]"
+              className="grid h-9 w-9 place-items-center text-[#0C355E]"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
@@ -93,32 +104,39 @@ export default function Navbar() {
             >
               <span className="relative block h-3 w-5" aria-hidden="true">
                 <span className={"absolute left-0 h-[1.5px] w-5 bg-current transition-transform duration-300 " + (open ? "top-1.5 rotate-45" : "top-0")} />
-                <span className={"absolute left-0 h-[1.5px] w-5 bg-current transition-transform duration-300 " + (open ? "top-1.5 -rotate-45" : "top-3")} />
+                <span className={"absolute left-0 h-[1.5px] w-5 bg-current transition-transform duration-300 " + (open ? "top-1.5 -rotate-45" : "top-2.5")} />
               </span>
             </button>
           </div>
         </div>
 
-        <div
-          id="mobile-menu"
-          className={
-            "border-t border-[#14181D]/10 bg-[#F8F7F4] px-[var(--pad)] py-5 text-[#14181D] min-[821px]:hidden " +
-            (open ? "block" : "hidden")
-          }
-          hidden={!open}
-        >
-          <nav aria-label="Mobile water navigation">
-            <ul className="flex flex-col">
-              {waterLinks.map((l) => (
-                <li key={l.href} className="border-b border-[#14181D]/10 last:border-0">
-                  <Link href={l.href} className="block py-3 font-display text-[22px] no-underline" onClick={() => setOpen(false)}>
+        {open && (
+          <div id="mobile-menu" className="border-t border-[#DCE6F0] bg-white px-[var(--pad)] py-5 min-[901px]:hidden">
+            <nav className="flex flex-col gap-3.5 text-[16px]" aria-label="Mobile water navigation">
+              {waterLinks.map((l) =>
+                l.href.startsWith("#") ? (
+                  <a
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="text-[#0C355E] no-underline hover:text-[#1B6BB5]"
+                  >
+                    {l.label}
+                  </a>
+                ) : (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    onClick={() => setOpen(false)}
+                    className="text-[#0C355E] no-underline hover:text-[#1B6BB5]"
+                  >
                     {l.label}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+                )
+              )}
+            </nav>
+          </div>
+        )}
       </header>
     );
   }
