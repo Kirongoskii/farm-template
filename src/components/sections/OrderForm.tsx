@@ -50,7 +50,7 @@ export default function OrderForm({
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const apply = (sel: { productId: string; option?: string }) =>
+    const apply = (sel: { productId: string; option?: string; quantity?: number }) =>
       setV((o) => {
         const nextProd = productById(sel.productId);
         const opts = productOptions(nextProd);
@@ -60,7 +60,11 @@ export default function OrderForm({
             : opts.some((x) => x.id === o.option)
               ? o.option
               : (opts[0]?.id ?? "");
-        return { ...o, productId: sel.productId, option: validOpt };
+        const nextQty =
+          typeof sel.quantity === "number" && Number.isInteger(sel.quantity) && sel.quantity >= 1 && sel.quantity <= 50
+            ? sel.quantity
+            : o.quantity;
+        return { ...o, productId: sel.productId, option: validOpt, quantity: nextQty };
       });
     const l = lastSelection();
     if (l) apply(l);

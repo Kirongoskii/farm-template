@@ -97,33 +97,59 @@ export default function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="farm-chat"
-        aria-label={open ? "Close the chat" : "Open the chat: ask about eggs, prices and delivery"}
-        className={"fixed bottom-4 left-4 z-[45] flex h-12 items-center gap-2 rounded-full pl-3.5 pr-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-14 min-[761px]:gap-2.5 min-[761px]:pl-4 min-[761px]:pr-5 " + (onWater ? "border border-[#14181D]/15 bg-[#14181D] text-[#F8F7F4]" : "bg-brown text-cream")}
+        aria-label={
+          open
+            ? "Close the chat"
+            : onWater
+              ? "Ask Kabudho Springs"
+              : "Open the chat: ask about eggs, prices and delivery"
+        }
+        className={
+          onWater
+            ? "group fixed bottom-[82px] right-4 z-[45] grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_12px_28px_-10px_rgba(9,43,77,.65)] transition-all duration-300 hover:scale-105 hover:bg-[#1B6BB5] min-[761px]:bottom-[92px] min-[761px]:right-6"
+            : "fixed bottom-4 left-4 z-[45] flex h-12 items-center gap-2 rounded-full bg-brown pl-3.5 pr-4 text-cream shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-14 min-[761px]:gap-2.5 min-[761px]:pl-4 min-[761px]:pr-5"
+        }
       >
         {open ? (
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          <svg viewBox="0 0 24 24" width={onWater ? 20 : 24} height={onWater ? 20 : 24} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         ) : (
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.9A8.5 8.5 0 1 1 21 12z" /><circle cx="8.5" cy="12" r=".9" fill="currentColor" /><circle cx="12" cy="12" r=".9" fill="currentColor" /><circle cx="15.5" cy="12" r=".9" fill="currentColor" /></svg>
+          <svg viewBox="0 0 24 24" width={onWater ? 21 : 24} height={onWater ? 21 : 24} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.9A8.5 8.5 0 1 1 21 12z" /><circle cx="8.5" cy="12" r=".9" fill="currentColor" /><circle cx="12" cy="12" r=".9" fill="currentColor" /><circle cx="15.5" cy="12" r=".9" fill="currentColor" /></svg>
         )}
-        <span className="text-[14.5px] font-semibold">{open ? "Close" : "Ask us"}</span>
-        {!open && !onWater && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream bg-accent" aria-hidden="true" />}
+        {onWater ? (
+          <span className="pointer-events-none absolute right-14 whitespace-nowrap border border-[#DCE6F0] bg-white px-2.5 py-1 text-[12px] font-medium text-[#0C355E] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
+            {open ? "Close chat" : "Ask Kabudho Springs"}
+          </span>
+        ) : (
+          <>
+            <span className="text-[14.5px] font-semibold">{open ? "Close" : "Ask us"}</span>
+            {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream bg-accent" aria-hidden="true" />}
+          </>
+        )}
       </button>
 
       <div
         id="farm-chat"
         data-chat-panel
         role="dialog"
-        aria-label={site.name + " chat"}
+        aria-label={onWater ? "Kabudho Springs chat" : site.name + " chat"}
         aria-hidden={!open}
-        className={"fixed bottom-[88px] left-3 right-3 z-[46] flex max-h-[min(620px,calc(100dvh-108px))] flex-col overflow-hidden rounded-[22px] border shadow-[0_30px_70px_-24px_rgba(0,0,0,.55)] transition-[opacity,transform] duration-300 ease-[var(--ease)] min-[561px]:left-6 min-[561px]:right-auto min-[561px]:w-[380px] min-[761px]:bottom-[104px] " + (onWater ? "border-[#14181D]/15 bg-[#F8F7F4] text-[#14181D] " : "border-line bg-cream text-brown ") + (open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")}
+        className={
+          "fixed z-[46] flex max-h-[min(600px,calc(100dvh-132px))] flex-col overflow-hidden border shadow-[0_30px_70px_-24px_rgba(0,0,0,.55)] transition-[opacity,transform] duration-300 ease-[var(--ease)] " +
+          (onWater
+            ? "bottom-[142px] left-3 right-3 rounded-xl border-[#DCE6F0] bg-[#F4F8FC] text-[#0F172A] min-[561px]:left-auto min-[561px]:right-6 min-[561px]:w-[380px] min-[761px]:bottom-[152px] "
+            : "bottom-[88px] left-3 right-3 rounded-[22px] border-line bg-cream text-brown min-[561px]:left-6 min-[561px]:right-auto min-[561px]:w-[380px] min-[761px]:bottom-[104px] ") +
+          (open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")
+        }
       >
-        <div className={"flex items-center gap-3 px-4 py-3.5 " + (onWater ? "bg-[#14181D] text-[#F8F7F4]" : "bg-brown text-cream")}>
-          <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full " + (onWater ? "bg-[#EFF2F4]" : "bg-accent")} aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4.5c-4.8 0-8.7 8.6-8.7 15.4a8.7 8.7 0 0 0 17.4 0C24.7 13.1 20.8 4.5 16 4.5z" fill="#33220F" /></svg>
+        <div className={"flex items-center gap-3 px-4 py-3.5 " + (onWater ? "bg-[#0C355E] text-white" : "bg-brown text-cream")}>
+          <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full " + (onWater ? "bg-[#1B6BB5]" : "bg-accent")} aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4.5c-4.8 0-8.7 8.6-8.7 15.4a8.7 8.7 0 0 0 17.4 0C24.7 13.1 20.8 4.5 16 4.5z" fill={onWater ? "#FFFFFF" : "#33220F"} /></svg>
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-display text-[19px] leading-tight">{onWater ? "Kabudho Springs" : site.name}</p>
-            <p className="label text-[10.5px] text-cream/70">Ask about eggs, prices &amp; delivery</p>
+            <p className={"label text-[10.5px] " + (onWater ? "text-[#93C5FD]" : "text-cream/70")}>
+              {onWater ? "Bottle sizes, wholesale & delivery" : "Ask about eggs, prices & delivery"}
+            </p>
           </div>
           <button type="button" onClick={() => { setOpen(false); launcherRef.current?.focus(); }} aria-label="Close the chat" tabIndex={open ? 0 : -1} className="grid h-9 w-9 place-items-center rounded-full hover:bg-cream/10">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
