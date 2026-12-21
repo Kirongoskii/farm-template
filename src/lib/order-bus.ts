@@ -1,5 +1,5 @@
-/* A tiny event bus so the 3D carton's order card (or a product card) can preselect a product, variant, and quantity in the order form. */
-export type OrderSelection = { productId: string; option?: string; quantity?: number };
+/* A tiny event bus so the 3D carton's order card (or product cards / multi-pack basket) can preselect a product, variant, quantity, and note in the order form. */
+export type OrderSelection = { productId: string; option?: string; quantity?: number; message?: string };
 const EVENT = "farm:select-product";
 let last: OrderSelection | null = null;
 

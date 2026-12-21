@@ -1,29 +1,45 @@
 "use client";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { site, waLink } from "@/config/site";
 
 /**
- * Floating WhatsApp chat button (bottom right). Number and greeting come from site.contact.
- * It appears once you scroll past the top of the hero, and steps aside while the pinned 3D carton
- * fills the screen so it never covers the order card or the labels.
+ * Floating WhatsApp chat button (bottom right). Hidden on /water where every product card,
+ * sticky order bar, wholesale form, and footer already provide direct WhatsApp actions.
  */
 export default function WhatsAppButton() {
+  const pathname = usePathname();
+  const onWater = pathname?.startsWith("/water") ?? false;
   const [show, setShow] = useState(false);
+
   useEffect(() => {
+    if (onWater) return;
     let raf = 0;
     const check = () => {
       raf = 0;
       const track = document.querySelector(".eggs__track");
       let inCarton = false;
-      if (track) { const r = track.getBoundingClientRect(); inCarton = r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5; }
+      if (track) {
+        const r = track.getBoundingClientRect();
+        inCarton = r.top < window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5;
+      }
       setShow(window.scrollY > window.innerHeight * 0.35 && !inCarton);
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(check); };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
     check();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
-  }, []);
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      cancelAnimationFrame(raf);
+    };
+  }, [onWater]);
+
+  if (onWater) return null;
+
   return (
     <a
       data-wa-button

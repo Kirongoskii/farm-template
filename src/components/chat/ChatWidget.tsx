@@ -106,7 +106,7 @@ export default function ChatWidget() {
         }
         className={
           onWater
-            ? "group fixed bottom-[82px] right-4 z-[45] grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_12px_28px_-10px_rgba(9,43,77,.65)] transition-all duration-300 hover:scale-105 hover:bg-[#1B6BB5] min-[761px]:bottom-[92px] min-[761px]:right-6"
+            ? "group fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_10px_24px_-10px_rgba(9,43,77,.6)] transition-all duration-300 hover:scale-105 hover:bg-[#1B6BB5]"
             : "fixed bottom-4 left-4 z-[45] flex h-12 items-center gap-2 rounded-full bg-brown pl-3.5 pr-4 text-cream shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-14 min-[761px]:gap-2.5 min-[761px]:pl-4 min-[761px]:pr-5"
         }
       >
@@ -136,7 +136,7 @@ export default function ChatWidget() {
         className={
           "fixed z-[46] flex max-h-[min(600px,calc(100dvh-132px))] flex-col overflow-hidden border shadow-[0_30px_70px_-24px_rgba(0,0,0,.55)] transition-[opacity,transform] duration-300 ease-[var(--ease)] " +
           (onWater
-            ? "bottom-[142px] left-3 right-3 rounded-xl border-[#DCE6F0] bg-[#F4F8FC] text-[#0F172A] min-[561px]:left-auto min-[561px]:right-6 min-[561px]:w-[380px] min-[761px]:bottom-[152px] "
+            ? "bottom-[68px] left-3 right-3 rounded-xl border-[#DCE6F0] bg-[#F4F8FC] text-[#0F172A] min-[561px]:left-auto min-[561px]:right-4 min-[561px]:w-[380px] "
             : "bottom-[88px] left-3 right-3 rounded-[22px] border-line bg-cream text-brown min-[561px]:left-6 min-[561px]:right-auto min-[561px]:w-[380px] min-[761px]:bottom-[104px] ") +
           (open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")
         }
