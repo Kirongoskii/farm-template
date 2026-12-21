@@ -32,8 +32,9 @@ const BOTTLES: Record<BottleKey, { src: string; alt: string; caption: string; ba
 };
 
 /**
- * Commercial studio bottle stage using real Kabudho Springs photography on seamless #F2F3F5 studio stone,
- * framed with a subtle sunlit water-caustics top accent, calm float, and pointer-reactive 3D tilt.
+ * Commercial beverage studio bottle stage using real Kabudho Springs photography.
+ * Features a subtle radial softbox highlight, continuous calm breathing float,
+ * crisp keyed swap transition on format/cap change, and pointer-reactive 3D tilt.
  */
 export default function BottleStage({ active }: { active: BottleKey }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
@@ -46,6 +47,7 @@ export default function BottleStage({ active }: { active: BottleKey }) {
   };
 
   const onLeave = () => setTilt({ rx: 0, ry: 0 });
+  const current = BOTTLES[active];
 
   return (
     <div
@@ -55,6 +57,16 @@ export default function BottleStage({ active }: { active: BottleKey }) {
       className="relative h-full w-full overflow-hidden border border-[#DCE6F0] bg-[#F2F3F5] shadow-[0_24px_48px_-32px_rgba(9,43,77,0.28)]"
       style={{ perspective: "1200px" }}
     >
+      {/* Subtle radial studio softbox highlight behind the bottle */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.72) 0%, rgba(242,243,245,0.35) 46%, rgba(220,230,240,0.22) 100%)",
+        }}
+      />
+
       {/* Subtle sunlit water-caustics top ribbon */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-12 overflow-hidden">
         <Image
@@ -75,43 +87,42 @@ export default function BottleStage({ active }: { active: BottleKey }) {
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#1B6BB5]" />
         <span>Sealed at Source</span>
       </div>
-      <div className="pointer-events-none absolute right-4 top-3.5 z-10 font-mono text-[10px] uppercase tracking-[.12em] text-[#092B4D]/60">
+      <div className="pointer-events-none absolute right-4 top-3.5 z-10 font-mono text-[10px] uppercase tracking-[.12em] text-[#092B4D]/65">
         pH 7.4
       </div>
 
-      {(Object.keys(BOTTLES) as BottleKey[]).map((key) => {
-        const isCurrent = key === active;
-        const item = BOTTLES[key];
-        return (
-          <div
-            key={key}
-            aria-hidden={!isCurrent}
-            className="absolute inset-0 flex items-center justify-center px-5 pb-10 pt-8 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] min-[761px]:px-7 min-[761px]:pb-11 min-[761px]:pt-9"
-            style={{
-              opacity: isCurrent ? 1 : 0,
-              transform: isCurrent
-                ? `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) scale(1)`
-                : "scale(0.95) translateY(8px)",
-              pointerEvents: isCurrent ? "auto" : "none",
-            }}
-          >
-            <div className={"relative h-full w-full max-w-[360px] " + (isCurrent ? "water-float" : "")}>
-              <Image
-                src={item.src}
-                alt={item.alt}
-                fill
-                priority={key === "500ml-classic"}
-                sizes="(max-width: 900px) 92vw, 44vw"
-                className="object-contain"
-              />
-            </div>
+      {/* Preload hidden images so swaps are instantaneous */}
+      <div className="sr-only" aria-hidden="true">
+        {(Object.keys(BOTTLES) as BottleKey[]).map((key) => (
+          <Image key={key} src={BOTTLES[key].src} alt="" width={16} height={20} />
+        ))}
+      </div>
+
+      {/* Active bottle with keyed swap animation + continuous breathing float + pointer 3D tilt */}
+      <div
+        key={active}
+        className="water-bottle-swap absolute inset-0 flex items-center justify-center px-5 pb-10 pt-8 min-[761px]:px-7 min-[761px]:pb-11 min-[761px]:pt-9"
+      >
+        <div
+          className="relative h-full w-full max-w-[360px] transition-transform duration-300 ease-out"
+          style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+        >
+          <div className="water-bottle-float relative h-full w-full">
+            <Image
+              src={current.src}
+              alt={current.alt}
+              fill
+              priority
+              sizes="(max-width: 900px) 92vw, 44vw"
+              className="object-contain"
+            />
           </div>
-        );
-      })}
+        </div>
+      </div>
 
       <div className="pointer-events-none absolute inset-x-4 bottom-2.5 z-10 flex items-center justify-between gap-2 border-t border-[#DCE6F0] pt-2 font-mono text-[10.5px] uppercase tracking-[.1em] text-[#092B4D]/80">
-        <span>{BOTTLES[active].caption}</span>
-        <span className="font-medium text-[#1B6BB5]">{BOTTLES[active].badge}</span>
+        <span>{current.caption}</span>
+        <span className="font-medium text-[#1B6BB5]">{current.badge}</span>
       </div>
     </div>
   );

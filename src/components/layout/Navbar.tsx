@@ -9,6 +9,7 @@ import { buttonClass } from "@/components/ui/Button";
 export default function Navbar() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const pathname = usePathname();
   const onHome = pathname === "/";
   const onWater = pathname === "/water";
@@ -23,6 +24,25 @@ export default function Navbar() {
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, [solidNav, onWater]);
+
+  useEffect(() => {
+    if (!onWater) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [onWater]);
 
   useEffect(() => {
     if (!open) return;
@@ -137,6 +157,16 @@ export default function Navbar() {
             </nav>
           </div>
         )}
+        <div
+          aria-hidden="true"
+          data-scroll-progress
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[#DCE6F0]/60"
+        >
+          <div
+            className="h-full bg-[#1B6BB5] transition-[width] duration-150 ease-out"
+            style={{ width: `${scrollProgress.toFixed(1)}%` }}
+          />
+        </div>
       </header>
     );
   }

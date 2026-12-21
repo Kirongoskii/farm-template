@@ -20,6 +20,48 @@ type BasketItem = {
   quantity: number;
 };
 
+type CalcSetting = "home" | "office" | "event";
+type CalcCadence = "weekly" | "biweekly";
+
+type CalcLine = {
+  productId: string;
+  name: string;
+  optionId: string;
+  optionLabel: string;
+  unitPrice: number;
+  quantity: number;
+};
+
+const ROUTE_TICKER =
+  "WEDNESDAY & SATURDAY ROUTES · WESTLANDS · KILIMANI · KAREN · LAVINGTON · KILELESHWA · RUNDA · GIGIRI · LIMURU · KIAMBU · SAME-DAY BULK DISPATCH · ";
+
+const COMPARISON_ROWS = [
+  {
+    format: "500 ml (Case of 12)",
+    volume: "6 L",
+    price: 480,
+    perLitre: "KSh 80 / L",
+    packaging: "12 × clear PET, Classic / Sports",
+    bestFor: "Retail, meetings, commute",
+  },
+  {
+    format: "5 L Bottle",
+    volume: "5 L",
+    price: 180,
+    perLitre: "KSh 36 / L",
+    packaging: "Carry-handle PET",
+    bestFor: "Kitchens & family tables",
+  },
+  {
+    format: "18 L Dispenser",
+    volume: "18 L",
+    price: 450,
+    perLitre: "KSh 25 / L",
+    packaging: "Returnable dispenser bottle",
+    bestFor: "Offices & high-use homes",
+  },
+];
+
 const FORMAT_META: Record<
   FormatTab,
   {
@@ -184,6 +226,25 @@ export default function WaterPageClient() {
   const [basket, setBasket] = useState<BasketItem[]>([]);
   const [justAdded, setJustAdded] = useState<string | null>(null);
 
+  // Supply Calculator state
+  const [calcSetting, setCalcSetting] = useState<CalcSetting>("home");
+  const [calcPeople, setCalcPeople] = useState<number>(4);
+  const [calcCadence, setCalcCadence] = useState<CalcCadence>("weekly");
+  const [calcAdded, setCalcAdded] = useState(false);
+
+  // Sync body attribute so floating chat launcher shifts cleanly above Sticky Order Summary Bar
+  useEffect(() => {
+    if (basket.length > 0) {
+      document.body.dataset.basketOpen = "true";
+    } else {
+      delete document.body.dataset.basketOpen;
+    }
+    return () => {
+      delete document.body.dataset.basketOpen;
+    };
+  }, [basket.length]);
+
+
   // Distributor form state
   const [dist, setDist] = useState({
     business: "",
@@ -299,6 +360,109 @@ export default function WaterPageClient() {
     jumpToOrder(primary.productId, primary.optionId, primary.quantity, note);
   };
 
+  const calcRecommendation = useMemo(() => {
+    const mult = calcSetting === "event" ? 1 : calcCadence === "biweekly" ? 2 : 1;
+    const lines: CalcLine[] = [];
+    if (calcSetting === "home") {
+      const refills = Math.max(1, Math.ceil((calcPeople * 4.5 * mult) / 18));
+      const jugs = Math.max(1, Math.ceil((calcPeople * 1.2 * mult) / 5));
+      lines.push({
+        productId: "water-18l",
+        name: "18 L Dispenser",
+        optionId: "refill",
+        optionLabel: "Refill exchange",
+        unitPrice: 450,
+        quantity: refills,
+      });
+      lines.push({
+        productId: "water-5l",
+        name: "5 L Bottle",
+        optionId: "room-temp",
+        optionLabel: "Room temperature",
+        unitPrice: 180,
+        quantity: jugs,
+      });
+    } else if (calcSetting === "office") {
+      const refills = Math.max(1, Math.ceil((calcPeople * 4.2 * mult) / 18));
+      const cases = Math.max(1, Math.ceil((calcPeople * 1.8 * mult) / 12));
+      lines.push({
+        productId: "water-18l",
+        name: "18 L Dispenser",
+        optionId: "refill",
+        optionLabel: "Refill exchange",
+        unitPrice: 450,
+        quantity: refills,
+      });
+      lines.push({
+        productId: "water-500ml",
+        name: "500 ml (Case of 12)",
+        optionId: "classic",
+        optionLabel: "Classic cap",
+        unitPrice: 480,
+        quantity: cases,
+      });
+    } else {
+      const cases = Math.max(1, Math.ceil((calcPeople * 1.2) / 12));
+      lines.push({
+        productId: "water-500ml",
+        name: "500 ml (Case of 12)",
+        optionId: "classic",
+        optionLabel: "Classic cap",
+        unitPrice: 480,
+        quantity: cases,
+      });
+    }
+    const total = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0);
+    const perPerson = Math.round(total / Math.max(1, calcPeople));
+    const totalLitres = lines.reduce(
+      (sum, l) =>
+        sum +
+        l.quantity * (l.productId === "water-18l" ? 18 : l.productId === "water-5l" ? 5 : 6),
+      0
+    );
+    const cadenceLabel =
+      calcSetting === "event"
+        ? "Single Event"
+        : calcCadence === "biweekly"
+          ? "Bi-weekly"
+          : "Weekly";
+    const settingLabel =
+      calcSetting === "home"
+        ? "Home / Family"
+        : calcSetting === "office"
+          ? "Nairobi Office"
+          : "Conference / Event";
+    const waText = [
+      `Hi Kabudho Springs, here is my ${settingLabel} supply estimate (${calcPeople} people, ${cadenceLabel}):`,
+      ...lines.map(
+        (l) => `• ${l.quantity} × ${l.name} (${l.optionLabel}) — ${formatPrice(l.unitPrice * l.quantity)}`
+      ),
+      `Estimated total: ${formatPrice(total)} (~${formatPrice(perPerson)} / person)`,
+    ].join("\n");
+    return { lines, total, perPerson, totalLitres, cadenceLabel, settingLabel, waText };
+  }, [calcSetting, calcPeople, calcCadence]);
+
+  const addRecommendedMix = () => {
+    setBasket((prev) => {
+      const next = [...prev];
+      for (const line of calcRecommendation.lines) {
+        const key = `${line.productId}::${line.optionId}`;
+        const idx = next.findIndex((b) => b.key === key);
+        if (idx >= 0) {
+          next[idx] = {
+            ...next[idx],
+            quantity: Math.min(50, next[idx].quantity + line.quantity),
+          };
+        } else {
+          next.push({ key, ...line });
+        }
+      }
+      return next;
+    });
+    setCalcAdded(true);
+    setTimeout(() => setCalcAdded(false), 1800);
+  };
+
   const handleRitualClick = (r: (typeof RITUALS)[number]) => {
     const act = r.action;
     if (act.type === "wholesale") {
@@ -409,7 +573,7 @@ export default function WaterPageClient() {
                           data-hero-format={tab}
                           onClick={() => setHeroTab(tab)}
                           className={
-                            "px-3.5 py-1.5 text-[13px] font-medium transition-colors " +
+                            "min-h-[40px] px-3.5 py-1.5 text-[13px] font-medium transition-colors min-[901px]:min-h-0 " +
                             (active
                               ? "bg-[#0C355E] text-white"
                               : "bg-[#EBF2F8] text-[#0C355E] hover:bg-[#DCE6F0]")
@@ -474,13 +638,13 @@ export default function WaterPageClient() {
                       1
                     )
                   }
-                  className="inline-flex h-10 items-center justify-center bg-[#0C355E] px-5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#1B6BB5] min-[901px]:px-6"
+                  className="inline-flex h-11 items-center justify-center bg-[#0C355E] px-5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#1B6BB5] min-[901px]:h-10 min-[901px]:px-6"
                 >
                   Order Now
                 </button>
                 <a
                   href="#distribution"
-                  className="inline-flex h-10 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC] min-[901px]:px-5"
+                  className="inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC] min-[901px]:h-10 min-[901px]:px-5"
                 >
                   <span className="min-[440px]:hidden">Distributor</span>
                   <span className="hidden min-[440px]:inline">Become a Distributor</span>
@@ -509,6 +673,17 @@ export default function WaterPageClient() {
           </div>
         </div>
       </section>
+
+      {/* ==================== DELIVERY ROUTE TICKER ==================== */}
+      <div
+        aria-label="Nairobi and Kiambu delivery routes"
+        className="water-marquee-wrap overflow-hidden border-b border-[#DCE6F0] bg-[#F4F8FC] py-2.5"
+      >
+        <div className="water-marquee font-mono text-[10.5px] uppercase tracking-[.16em] text-[#0C355E]/85">
+          <span className="shrink-0 pr-6">{ROUTE_TICKER}</span>
+          <span className="shrink-0 pr-6" aria-hidden="true">{ROUTE_TICKER}</span>
+        </div>
+      </div>
 
       {/* ==================== 2. PRODUCTS & BOTTLE SIZES ==================== */}
       <section
@@ -752,6 +927,291 @@ export default function WaterPageClient() {
               );
             })}
           </div>
+          {/* Architectural Quick Pack Comparison Table (mobile-safe horizontal scroll) */}
+          <div id="compare" className="water-reveal mt-10">
+            <div className="mb-3 flex items-baseline justify-between gap-4">
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Quick Pack Comparison
+              </p>
+              <span className="font-mono text-[10.5px] text-[#64748B] min-[761px]:hidden">
+                Swipe →
+              </span>
+            </div>
+            <div className="overflow-x-auto border border-[#DCE6F0] bg-[#F4F8FC]">
+              <table className="w-full min-w-[600px] border-collapse text-left text-[13.5px]">
+                <thead>
+                  <tr className="border-b border-[#DCE6F0] font-mono text-[10px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                    <th className="px-4 py-3 font-medium">Format</th>
+                    <th className="px-4 py-3 font-medium">Total Volume</th>
+                    <th className="px-4 py-3 font-medium">Price (KSh)</th>
+                    <th className="px-4 py-3 font-medium">Cost per Litre</th>
+                    <th className="px-4 py-3 font-medium">Packaging</th>
+                    <th className="px-4 py-3 font-medium">Best For</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DCE6F0] bg-white text-[#0F172A]">
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row.format} className="transition-colors hover:bg-[#F4F8FC]/60">
+                      <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0C355E]">
+                        {row.format}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[12.5px] text-[#475569]">
+                        {row.volume}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0C355E]">
+                        {formatPrice(row.price)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[12.5px] text-[#1B6BB5]">
+                        {row.perLitre}
+                      </td>
+                      <td className="px-4 py-3 text-[#475569]">{row.packaging}</td>
+                      <td className="px-4 py-3 text-[#475569]">{row.bestFor}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 2B. INTERACTIVE HOME & OFFICE SUPPLY CALCULATOR ==================== */}
+      <section
+        id="calculator"
+        aria-labelledby="water-calc-title"
+        className="border-b border-[#DCE6F0] bg-[#F4F8FC] py-[clamp(48px,6vw,84px)]"
+      >
+        <div className="mx-auto max-w-[1360px] px-6 min-[961px]:px-14">
+          <div className="water-reveal grid items-start gap-8 min-[961px]:grid-cols-12 min-[961px]:gap-10">
+            {/* Left: Interactive Controls */}
+            <div className="min-[961px]:col-span-7">
+              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                Supply Estimator
+              </p>
+              <h2
+                id="water-calc-title"
+                className="mt-1.5 font-display text-[clamp(28px,3.4vw,42px)] font-light leading-[1.08] tracking-[-.02em] text-[#0C355E]"
+              >
+                Estimate <em className="text-[#1B6BB5]">your supply.</em>
+              </h2>
+              <p className="mt-2.5 max-w-[52ch] text-[14.5px] leading-relaxed text-[#475569]">
+                Pick your setting, headcount, and delivery cadence to get a balanced Kabudho
+                Springs pack mix with transparent KSh pricing.
+              </p>
+
+              {/* Setting toggle */}
+              <div className="mt-6">
+                <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                  1. Setting
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2 min-[480px]:grid-cols-3" role="group" aria-label="Select setting">
+                  {(
+                    [
+                      { id: "home", label: "Home / Family" },
+                      { id: "office", label: "Nairobi Office" },
+                      { id: "event", label: "Conference / Event" },
+                    ] as const
+                  ).map((s) => {
+                    const active = calcSetting === s.id;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        data-calc-setting={s.id}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setCalcSetting(s.id);
+                          if (s.id === "home" && calcPeople > 12) setCalcPeople(4);
+                          if (s.id === "office" && calcPeople < 6) setCalcPeople(12);
+                          if (s.id === "event" && calcPeople < 15) setCalcPeople(40);
+                        }}
+                        className={
+                          "min-h-[44px] border px-3.5 py-2 text-[13.5px] font-medium transition-colors " +
+                          (active
+                            ? "border-[#0C355E] bg-[#0C355E] text-white"
+                            : "border-[#DCE6F0] bg-white text-[#0C355E] hover:border-[#1B6BB5]")
+                        }
+                      >
+                        {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* People slider + quick preset pills */}
+              <div className="mt-6">
+                <div className="flex items-baseline justify-between gap-3">
+                  <label htmlFor="calc-people" className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                    2. {calcSetting === "event" ? "Number of Guests" : "Number of People"}
+                  </label>
+                  <span data-calc-people-val className="font-display text-[24px] leading-none text-[#0C355E]">
+                    {calcPeople}{" "}
+                    <span className="font-sans text-[12.5px] text-[#64748B]">
+                      {calcSetting === "event" ? "guests" : "people"}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="mt-3">
+                  <input
+                    id="calc-people"
+                    data-calc-slider
+                    type="range"
+                    min={2}
+                    max={50}
+                    step={1}
+                    value={calcPeople}
+                    onChange={(e) => setCalcPeople(Number(e.target.value))}
+                    className="water-range"
+                  />
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[10.5px] text-[#64748B]">Quick presets:</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[4, 10, 12, 25, 40, 50].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          data-calc-preset={preset}
+                          onClick={() => setCalcPeople(preset)}
+                          className={
+                            "min-h-[36px] min-w-[40px] border px-2.5 text-[12.5px] font-mono transition-colors " +
+                            (calcPeople === preset
+                              ? "border-[#1B6BB5] bg-[#0C355E] text-white"
+                              : "border-[#DCE6F0] bg-white text-[#0C355E] hover:border-[#1B6BB5]")
+                          }
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Delivery cadence */}
+              <div className="mt-6">
+                <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                  3. Delivery Cadence
+                </p>
+                {calcSetting === "event" ? (
+                  <p className="mt-2 inline-flex min-h-[40px] items-center border border-[#DCE6F0] bg-white px-3.5 font-mono text-[11.5px] uppercase tracking-[.1em] text-[#1B6BB5]">
+                    Single Event Dispatch · Chilled on Request
+                  </p>
+                ) : (
+                  <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Select delivery cadence">
+                    {(
+                      [
+                        { id: "weekly", label: "Weekly Delivery" },
+                        { id: "biweekly", label: "Bi-weekly Delivery" },
+                      ] as const
+                    ).map((c) => {
+                      const active = calcCadence === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          data-calc-cadence={c.id}
+                          aria-pressed={active}
+                          onClick={() => setCalcCadence(c.id)}
+                          className={
+                            "min-h-[44px] border px-4 py-2 text-[13.5px] font-medium transition-colors " +
+                            (active
+                              ? "border-[#0C355E] bg-[#0C355E] text-white"
+                              : "border-[#DCE6F0] bg-white text-[#0C355E] hover:border-[#1B6BB5]")
+                          }
+                        >
+                          {c.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Live Recommendation Card */}
+            <div className="min-[961px]:col-span-5">
+              <div
+                data-calc-card
+                className="border border-[#0C355E]/20 bg-white p-6 shadow-[0_20px_44px_-28px_rgba(9,43,77,0.25)]"
+              >
+                <div className="flex items-baseline justify-between gap-3 border-b border-[#DCE6F0] pb-3.5">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-[.13em] text-[#1B6BB5]">
+                      Recommended Pack Mix
+                    </p>
+                    <h3 className="mt-1 font-display text-[22px] font-normal text-[#0C355E]">
+                      {calcRecommendation.settingLabel}
+                    </h3>
+                  </div>
+                  <span className="font-mono text-[11px] uppercase tracking-[.08em] text-[#475569]">
+                    {calcRecommendation.cadenceLabel}
+                  </span>
+                </div>
+
+                <ul className="divide-y divide-[#DCE6F0]">
+                  {calcRecommendation.lines.map((line) => (
+                    <li
+                      key={line.productId}
+                      className="flex items-baseline justify-between gap-4 py-3.5"
+                    >
+                      <div>
+                        <p className="text-[14.5px] font-medium text-[#0C355E]">
+                          {line.quantity} × {line.name}
+                        </p>
+                        <p className="text-[12.5px] text-[#64748B]">{line.optionLabel}</p>
+                      </div>
+                      <span className="shrink-0 font-mono text-[13.5px] font-medium text-[#0C355E]">
+                        {formatPrice(line.unitPrice * line.quantity)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-2 border-t border-[#0C355E]/15 bg-[#F4F8FC] p-4">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#475569]">
+                      Estimated Total ({calcRecommendation.totalLitres} L)
+                    </span>
+                    <span
+                      data-calc-total
+                      className="shrink-0 whitespace-nowrap font-display text-[26px] font-normal leading-none text-[#0C355E]"
+                    >
+                      {formatPrice(calcRecommendation.total)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-right font-mono text-[11.5px] text-[#1B6BB5]">
+                    ~{formatPrice(calcRecommendation.perPerson)} per{" "}
+                    {calcSetting === "event" ? "guest" : "person"}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex flex-col gap-2.5">
+                  <button
+                    type="button"
+                    data-calc-add
+                    onClick={addRecommendedMix}
+                    className={
+                      "inline-flex min-h-[44px] w-full items-center justify-center px-5 text-[14px] font-medium text-white transition-colors " +
+                      (calcAdded ? "bg-[#1B6BB5]" : "bg-[#0C355E] hover:bg-[#1B6BB5]")
+                    }
+                  >
+                    {calcAdded ? "Added to Order ✓" : "Add Recommended Mix to Order"}
+                  </button>
+                  <a
+                    href={waLink(calcRecommendation.waText)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-calc-wa
+                    className="inline-flex min-h-[42px] w-full items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
+                  >
+                    Send Estimate on WhatsApp →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -759,7 +1219,7 @@ export default function WaterPageClient() {
       <section
         id="rituals"
         aria-labelledby="water-rituals-title"
-        className="border-b border-[#DCE6F0] bg-[#F4F8FC] py-[clamp(48px,6vw,84px)]"
+        className="border-b border-[#DCE6F0] bg-white py-[clamp(48px,6vw,84px)]"
       >
         <div className="mx-auto max-w-[1360px] px-6 min-[961px]:px-14">
           <div className="water-reveal grid items-center gap-8 min-[961px]:grid-cols-12 min-[961px]:gap-12">
