@@ -12,17 +12,17 @@ export default function Navbar() {
   const pathname = usePathname();
   const onHome = pathname === "/";
   const onWater = pathname === "/water";
-  const solidNav = !onHome;
+  const solidNav = !onHome && !onWater;
   const to = (href: string) => (href.startsWith("#") && !onHome ? "/" + href : href);
 
   useEffect(() => {
-    const hero = document.getElementById("top");
+    const hero = document.getElementById(onWater ? "water-hero" : "top");
     const on = () => setSolid(solidNav || !hero || window.scrollY > hero.offsetHeight - 90);
     on();
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
     return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
-  }, [solidNav]);
+  }, [solidNav, onWater]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,19 +38,25 @@ export default function Navbar() {
       { label: "Water", href: "/water" },
       { label: "Track Order", href: "/orders" },
     ];
+    const overDark = !solid && !open;
     return (
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 px-[var(--pad)] pt-2.5 text-[#0B2545]">
+      <header className={"pointer-events-none fixed inset-x-0 top-0 z-50 px-[var(--pad)] pt-2.5 transition-colors duration-300 " + (overDark ? "text-white" : "text-[#071826]")}>
         <div
           data-nav-inner
-          className="pointer-events-auto relative mx-auto flex h-14 max-w-[1400px] items-center gap-8 rounded-full border border-[#1CA9BC]/20 bg-white/82 pl-[22px] pr-2 shadow-[0_14px_34px_-22px_rgba(11,37,69,0.28)] backdrop-blur-xl"
+          className={
+            "pointer-events-auto relative mx-auto flex h-14 max-w-[1400px] items-center gap-6 rounded-full border pl-[22px] pr-2 backdrop-blur-xl transition-all duration-300 " +
+            (overDark
+              ? "border-white/15 bg-[#061829]/55 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.65)]"
+              : "border-[#071826]/10 bg-white/88 shadow-[0_14px_34px_-22px_rgba(7,24,38,0.25)]")
+          }
         >
           <Link
             href="/water"
-            className="mr-auto flex items-center gap-2.5 font-display text-[19px] font-medium tracking-[-.01em] text-[#0B2545] no-underline min-[761px]:text-[22px]"
+            className="mr-auto flex items-center gap-2.5 font-display text-[19px] font-medium tracking-[-.01em] no-underline min-[761px]:text-[22px]"
             aria-label="Kabudho Springs, home"
             onClick={() => setOpen(false)}
           >
-            <svg className="h-[19px] w-[15px] text-[#1CA9BC]" viewBox="0 0 24 30" aria-hidden="true">
+            <svg className="h-[19px] w-[15px] text-[#24B8CC]" viewBox="0 0 24 30" aria-hidden="true">
               <path d="M12 1C6.5 1 2 11 2 19a10 10 0 0 0 20 0C22 11 17.5 1 12 1z" fill="currentColor" />
             </svg>
             <span className="whitespace-nowrap">Kabudho Springs</span>
@@ -62,7 +68,11 @@ export default function Navbar() {
                 href={l.href}
                 className={
                   "no-underline transition-opacity hover:opacity-100 hover:underline hover:underline-offset-[5px] " +
-                  (pathname === l.href ? "text-[#103A6E] underline underline-offset-[5px]" : "text-[#0B2545]/80")
+                  (pathname === l.href
+                    ? overDark
+                      ? "text-[#67E8F9] underline underline-offset-[5px]"
+                      : "text-[#0D6E82] underline underline-offset-[5px]"
+                    : "opacity-80")
                 }
                 aria-current={pathname === l.href ? "page" : undefined}
               >
@@ -72,14 +82,19 @@ export default function Navbar() {
           </nav>
           <a
             href="#water-order"
-            className="inline-flex min-h-[36px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#0B2545] px-3.5 text-[13px] font-semibold text-white no-underline transition-colors hover:bg-[#103A6E] min-[761px]:min-h-[42px] min-[761px]:px-5 min-[761px]:text-[14px]"
+            className={
+              "inline-flex min-h-[36px] shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold no-underline transition-colors min-[761px]:min-h-[42px] min-[761px]:px-5 min-[761px]:text-[14px] " +
+              (overDark
+                ? "bg-[#24B8CC] text-[#041322] hover:bg-[#67E8F9]"
+                : "bg-[#071826] text-white hover:bg-[#0F3D5E]")
+            }
             onClick={() => setOpen(false)}
           >
             Order Water
           </a>
           <button
             type="button"
-            className="-ml-4 grid h-10 w-10 place-items-center rounded-full text-[#0B2545] min-[901px]:hidden"
+            className="-ml-3 grid h-10 w-10 place-items-center rounded-full min-[901px]:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -94,7 +109,7 @@ export default function Navbar() {
         <div
           id="mobile-menu"
           className={
-            "pointer-events-auto fixed inset-x-[var(--pad)] top-[76px] origin-top rounded-3xl border border-[#1CA9BC]/20 bg-[#F4FAFC] p-6 text-[#0B2545] shadow-[0_30px_60px_-30px_rgba(11,37,69,.38)] transition-[opacity,transform] duration-300 min-[901px]:hidden " +
+            "pointer-events-auto fixed inset-x-[var(--pad)] top-[76px] origin-top rounded-3xl border border-white/15 bg-[#061829]/95 p-6 text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)] backdrop-blur-xl transition-[opacity,transform] duration-300 min-[901px]:hidden " +
             (open ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0")
           }
           hidden={!open}
@@ -102,14 +117,14 @@ export default function Navbar() {
           <nav aria-label="Mobile water navigation">
             <ul className="flex flex-col">
               {waterLinks.map((l) => (
-                <li key={l.href} className="border-b border-[#0B2545]/10 last:border-0">
+                <li key={l.href} className="border-b border-white/10 last:border-0">
                   <Link href={l.href} className="block py-3.5 font-display text-2xl no-underline" onClick={() => setOpen(false)}>
                     {l.label}
                   </Link>
                 </li>
               ))}
               <li>
-                <a href="#water-order" className="block py-3.5 font-display text-2xl text-[#103A6E] no-underline" onClick={() => setOpen(false)}>
+                <a href="#water-order" className="block py-3.5 font-display text-2xl text-[#67E8F9] no-underline" onClick={() => setOpen(false)}>
                   Order Water
                 </a>
               </li>

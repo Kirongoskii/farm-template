@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
 import { site } from "@/config/site";
 import { scrollToId } from "@/lib/scroll";
 import type { ChatAction } from "@/lib/chat";
@@ -7,6 +8,7 @@ import type { ChatAction } from "@/lib/chat";
 type Msg = { role: "user" | "bot"; text: string; actions?: ChatAction[] };
 
 const STARTERS = ["Tray prices?", "Nairobi delivery areas & fees", "How do I pay?", "Order on WhatsApp"];
+const WATER_STARTERS = ["Kabudho Springs prices?", "500 ml vs 5 L vs 18 L", "Nairobi delivery areas & fees", "How do I pay?"];
 const STORE = "meadowlay-chat";
 
 /**
@@ -14,6 +16,8 @@ const STORE = "meadowlay-chat";
  * Answers come from /api/chat, which is grounded in src/config/site.ts.
  */
 export default function ChatWidget() {
+  const pathname = usePathname();
+  const onWater = pathname === "/water";
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -75,7 +79,7 @@ export default function ChatWidget() {
   function runAction(a: ChatAction) {
     if (a.kind === "order") {
       setOpen(false);
-      setTimeout(() => scrollToId("order"), 50);
+      setTimeout(() => scrollToId(onWater ? "water-order" : "order"), 50);
     }
   }
 
@@ -94,7 +98,7 @@ export default function ChatWidget() {
         aria-expanded={open}
         aria-controls="farm-chat"
         aria-label={open ? "Close the chat" : "Open the chat: ask about eggs, prices and delivery"}
-        className="fixed bottom-4 left-4 z-[45] flex h-14 items-center gap-2.5 rounded-full bg-brown pl-4 pr-5 text-cream shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6"
+        className={"fixed bottom-4 left-4 z-[45] flex h-12 items-center gap-2 rounded-full pl-3.5 pr-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-14 min-[761px]:gap-2.5 min-[761px]:pl-4 min-[761px]:pr-5 " + (onWater ? "border border-[#67E8F9]/30 bg-[#071826]/95 text-[#F4FAFC] backdrop-blur-md" : "bg-brown text-cream")}
       >
         {open ? (
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -102,7 +106,7 @@ export default function ChatWidget() {
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.9A8.5 8.5 0 1 1 21 12z" /><circle cx="8.5" cy="12" r=".9" fill="currentColor" /><circle cx="12" cy="12" r=".9" fill="currentColor" /><circle cx="15.5" cy="12" r=".9" fill="currentColor" /></svg>
         )}
         <span className="text-[14.5px] font-semibold">{open ? "Close" : "Ask us"}</span>
-        {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream bg-accent" aria-hidden="true" />}
+        {!open && <span className={"absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 " + (onWater ? "border-[#071826] bg-[#24B8CC]" : "border-cream bg-accent")} aria-hidden="true" />}
       </button>
 
       <div
@@ -111,14 +115,14 @@ export default function ChatWidget() {
         role="dialog"
         aria-label={site.name + " chat"}
         aria-hidden={!open}
-        className={"fixed bottom-[88px] left-3 right-3 z-[46] flex max-h-[min(620px,calc(100dvh-108px))] flex-col overflow-hidden rounded-[22px] border border-line bg-cream text-brown shadow-[0_30px_70px_-24px_rgba(51,34,15,.55)] transition-[opacity,transform] duration-300 ease-[var(--ease)] min-[561px]:left-6 min-[561px]:right-auto min-[561px]:w-[380px] min-[761px]:bottom-[104px] " + (open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")}
+        className={"fixed bottom-[88px] left-3 right-3 z-[46] flex max-h-[min(620px,calc(100dvh-108px))] flex-col overflow-hidden rounded-[22px] border shadow-[0_30px_70px_-24px_rgba(0,0,0,.55)] transition-[opacity,transform] duration-300 ease-[var(--ease)] min-[561px]:left-6 min-[561px]:right-auto min-[561px]:w-[380px] min-[761px]:bottom-[104px] " + (onWater ? "border-[#1BA8BE]/25 bg-[#F7FBFD] text-[#071826] " : "border-line bg-cream text-brown ") + (open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0")}
       >
-        <div className="flex items-center gap-3 bg-brown px-4 py-3.5 text-cream">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent" aria-hidden="true">
+        <div className={"flex items-center gap-3 px-4 py-3.5 " + (onWater ? "bg-[#071826] text-white" : "bg-brown text-cream")}>
+          <span className={"grid h-10 w-10 shrink-0 place-items-center rounded-full " + (onWater ? "bg-[#24B8CC]" : "bg-accent")} aria-hidden="true">
             <svg viewBox="0 0 32 32" width="22" height="22"><path d="M16 4.5c-4.8 0-8.7 8.6-8.7 15.4a8.7 8.7 0 0 0 17.4 0C24.7 13.1 20.8 4.5 16 4.5z" fill="#33220F" /></svg>
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-[19px] leading-tight">{site.name}</p>
+            <p className="font-display text-[19px] leading-tight">{onWater ? "Kabudho Springs" : site.name}</p>
             <p className="label text-[10.5px] text-cream/70">Ask about eggs, prices &amp; delivery</p>
           </div>
           <button type="button" onClick={() => { setOpen(false); launcherRef.current?.focus(); }} aria-label="Close the chat" tabIndex={open ? 0 : -1} className="grid h-9 w-9 place-items-center rounded-full hover:bg-cream/10">
@@ -132,7 +136,7 @@ export default function ChatWidget() {
           </div>
           {msgs.length === 0 && (
             <div className="flex flex-wrap gap-2 pt-1" aria-label="Suggested questions">
-              {STARTERS.map((s) => (
+              {(onWater ? WATER_STARTERS : STARTERS).map((s) => (
                 <button key={s} type="button" data-chat-chip tabIndex={open ? 0 : -1} onClick={() => ask(s)} className="min-h-[38px] rounded-full border-[1.5px] border-brown/30 px-3.5 text-[13.5px] font-medium transition-colors hover:bg-accent">
                   {s}
                 </button>

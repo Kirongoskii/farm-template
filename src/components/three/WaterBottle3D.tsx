@@ -21,7 +21,7 @@ function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
 
   const envScene = new THREE.Scene();
   // Deep cool studio slate-navy base gives clear PET authentic dark-blue Fresnel rim definition
-  envScene.background = new THREE.Color(0x1b3a5c);
+  envScene.background = new THREE.Color(0x030d18);
 
   const addPanel = (
     color: number,
@@ -42,12 +42,12 @@ function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Texture {
   };
 
   // Primary razor-sharp vertical white softbox strips (left-front & right-side) for iconic bottle specular lines
-  addPanel(0xffffff, 4.6, 2.0, 14, [-6.2, 1.2, 4.6], [0, Math.PI / 3.1, 0]);
-  addPanel(0xeef9ff, 3.8, 1.6, 14, [6.4, 1.0, 3.2], [0, -Math.PI / 2.6, 0]);
+  addPanel(0xffffff, 6.4, 1.7, 15, [-5.6, 1.2, 4.4], [0, Math.PI / 3.0, 0]);
+  addPanel(0xd8f8ff, 5.6, 1.4, 15, [5.8, 1.0, 3.2], [0, -Math.PI / 2.6, 0]);
 
   // Secondary narrow rim softboxes behind the bottle to light up the clear PET silhouette edges
-  addPanel(0xc4edff, 3.2, 1.4, 13, [-4.8, 1.5, -5.8], [0, Math.PI / 1.35, 0]);
-  addPanel(0xffffff, 3.4, 1.5, 13, [4.8, 1.5, -5.8], [0, -Math.PI / 1.35, 0]);
+  addPanel(0x67e8f9, 5.2, 1.5, 14, [-4.5, 1.5, -5.4], [0, Math.PI / 1.35, 0]);
+  addPanel(0xffffff, 5.2, 1.5, 14, [4.5, 1.5, -5.4], [0, -Math.PI / 1.35, 0]);
 
   // Dark studio "black cards" flanking the front softboxes for crisp dark refraction edges
   addPanel(0x07182d, 1.0, 2.8, 14, [-7.2, 0.5, 0.4], [0, Math.PI / 2, 0]);
@@ -214,7 +214,7 @@ function createKabudhoLabelTexture(
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  ctx.fillStyle = "#0B2E66";
+  ctx.fillStyle = "#082555";
   ctx.font = 'italic 700 116px Georgia, "Times New Roman", serif';
   ctx.fillText("Kabudho", cx, cy + 38);
 
@@ -231,7 +231,7 @@ function createKabudhoLabelTexture(
   ctx.bezierCurveTo(cx - 54, cy + 144, cx + 36, cy + 170, cx + 142, cy + 152);
   ctx.stroke();
 
-  ctx.fillStyle = "#133E73";
+  ctx.fillStyle = "#0A2D5E";
   ctx.font = '700 28px system-ui, -apple-system, "Segoe UI", sans-serif';
   ctx.fillText("DRINK  THE  CALM", cx, cy + 206);
 
@@ -306,8 +306,8 @@ function createCausticShadowTexture(): THREE.CanvasTexture {
 
   // Outer soft studio shadow
   const outer = ctx.createRadialGradient(256, 256, 40, 256, 256, 240);
-  outer.addColorStop(0.0, "rgba(11, 37, 69, 0.36)");
-  outer.addColorStop(0.32, "rgba(14, 52, 96, 0.22)");
+  outer.addColorStop(0.0, "rgba(2, 10, 20, 0.68)");
+  outer.addColorStop(0.36, "rgba(8, 36, 62, 0.36)");
   outer.addColorStop(0.62, "rgba(28, 130, 185, 0.08)");
   outer.addColorStop(1.0, "rgba(28, 130, 185, 0)");
   ctx.fillStyle = outer;
@@ -315,8 +315,8 @@ function createCausticShadowTexture(): THREE.CanvasTexture {
 
   // Subtle bright refractive caustic ring where light passes through the water base
   const caustic = ctx.createRadialGradient(256, 256, 10, 256, 256, 135);
-  caustic.addColorStop(0.0, "rgba(110, 220, 255, 0.26)");
-  caustic.addColorStop(0.45, "rgba(56, 190, 236, 0.16)");
+  caustic.addColorStop(0.0, "rgba(103, 232, 249, 0.46)");
+  caustic.addColorStop(0.45, "rgba(27, 168, 190, 0.26)");
   caustic.addColorStop(0.75, "rgba(20, 130, 195, 0)");
   ctx.fillStyle = caustic;
   ctx.fillRect(0, 0, 512, 512);
@@ -381,23 +381,23 @@ function createBottleMaterials() {
   const petFront = new THREE.MeshPhysicalMaterial({
     color: 0xdff5ff,
     transparent: true,
-    opacity: 0.34,
-    roughness: 0.04,
+    opacity: 0.36,
+    roughness: 0.03,
     metalness: 0.06,
     ior: 1.49,
     reflectivity: 1.0,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
-    envMapIntensity: 2.5,
+    envMapIntensity: 3.3,
     side: THREE.FrontSide,
     depthWrite: false,
   });
 
   // Inner back-wall PET refraction pass for deep sapphire/sky-blue grazing edges & rib contrast
   const petBack = new THREE.MeshPhysicalMaterial({
-    color: 0x3b8ed6,
+    color: 0x38bdf8,
     transparent: true,
-    opacity: 0.24,
+    opacity: 0.26,
     roughness: 0.08,
     metalness: 0.04,
     clearcoat: 0.8,
@@ -409,9 +409,9 @@ function createBottleMaterials() {
 
   // Thick refractive blue PET base tint (visible at bottom of every real PET bottle)
   const baseGlass = new THREE.MeshPhysicalMaterial({
-    color: 0x2c82cf,
+    color: 0x22a8df,
     transparent: true,
-    opacity: 0.44,
+    opacity: 0.54,
     roughness: 0.09,
     metalness: 0.05,
     clearcoat: 1.0,
@@ -455,10 +455,10 @@ function createBottleMaterials() {
 
   // Deep cobalt-blue moulded HDPE cap plastic
   const capBlue = new THREE.MeshPhysicalMaterial({
-    color: 0x133e9e,
-    roughness: 0.24,
+    color: 0x0f3d9e,
+    roughness: 0.21,
     metalness: 0.04,
-    clearcoat: 0.65,
+    clearcoat: 0.78,
     clearcoatRoughness: 0.18,
     envMapIntensity: 1.4,
   });
@@ -563,7 +563,7 @@ function addCondensation(
 }
 
 /** Builds a ribbed cobalt-blue screw cap with vertical grip knurling + tamper-evident neck ring. */
-function buildRibbedCap(radius: number, height: number, mat: THREE.Material, ribs = 40): THREE.Group {
+function buildRibbedCap(radius: number, height: number, mat: THREE.Material, ribs = 48): THREE.Group {
   const g = new THREE.Group();
   const capGeo = new THREE.CylinderGeometry(radius, radius * 1.012, height, 80, 6);
   const pos = capGeo.attributes.position;
@@ -628,35 +628,40 @@ function buildSportsCap(radius: number, mat: THREE.Material, hoodMat: THREE.Mate
 /** Builds an ergonomic flat-profile cobalt carry handle flush with the 5 L neck collar. */
 function build5LHandle(mat: THREE.Material): THREE.Group {
   const g = new THREE.Group();
-  // Neck locking ring
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.248, 0.068, 48), mat);
-  collar.position.y = 0.855;
+  // Flush injection-moulded neck locking ring seated cleanly below the cap
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.242, 0.058, 48), mat);
+  collar.position.y = 0.845;
   g.add(collar);
 
-  // Extruded flat-strap arch handle with beveled edges (looks moulded, not like a round wire)
+  // Sleek thin-profile ergonomic carry strap pivoting from the neck collar (tilted slightly back for natural silhouette)
+  const strapGroup = new THREE.Group();
+  strapGroup.position.y = 0.845;
+  strapGroup.rotation.x = -0.16;
+
   const shape = new THREE.Shape();
-  shape.moveTo(-0.245, 0.85);
-  shape.bezierCurveTo(-0.33, 0.96, -0.35, 1.15, -0.22, 1.23);
-  shape.bezierCurveTo(-0.10, 1.27, 0.10, 1.27, 0.22, 1.23);
-  shape.bezierCurveTo(0.35, 1.15, 0.33, 0.96, 0.245, 0.85);
-  shape.lineTo(0.195, 0.85);
-  shape.bezierCurveTo(0.265, 0.96, 0.28, 1.10, 0.18, 1.17);
-  // Subtle finger-grip scallops along inner top bar
-  shape.bezierCurveTo(0.10, 1.205, 0.05, 1.185, 0.0, 1.20);
-  shape.bezierCurveTo(-0.05, 1.185, -0.10, 1.205, -0.18, 1.17);
-  shape.bezierCurveTo(-0.28, 1.10, -0.265, 0.96, -0.195, 0.85);
+  shape.moveTo(-0.238, 0.0);
+  shape.bezierCurveTo(-0.295, 0.10, -0.325, 0.29, -0.215, 0.365);
+  shape.bezierCurveTo(-0.10, 0.405, 0.10, 0.405, 0.215, 0.365);
+  shape.bezierCurveTo(0.325, 0.29, 0.295, 0.10, 0.238, 0.0);
+  shape.lineTo(0.205, 0.0);
+  shape.bezierCurveTo(0.255, 0.10, 0.28, 0.26, 0.185, 0.325);
+  // Subtle ergonomic finger scallops under the grip bar
+  shape.bezierCurveTo(0.11, 0.355, 0.055, 0.34, 0.0, 0.355);
+  shape.bezierCurveTo(-0.055, 0.34, -0.11, 0.355, -0.185, 0.325);
+  shape.bezierCurveTo(-0.28, 0.26, -0.255, 0.10, -0.205, 0.0);
   shape.closePath();
 
   const extrudeGeo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.044,
+    depth: 0.028,
     bevelEnabled: true,
-    bevelThickness: 0.012,
-    bevelSize: 0.01,
+    bevelThickness: 0.008,
+    bevelSize: 0.007,
     bevelSegments: 4,
-    curveSegments: 28,
+    curveSegments: 32,
   });
-  extrudeGeo.translate(0, 0, -0.022);
-  g.add(new THREE.Mesh(extrudeGeo, mat));
+  extrudeGeo.translate(0, 0, -0.014);
+  strapGroup.add(new THREE.Mesh(extrudeGeo, mat));
+  g.add(strapGroup);
   return g;
 }
 
@@ -673,23 +678,23 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
 
   if (size === "500ml") {
     const profile: [number, number][] = [
-      [0.0, -1.02],
-      [0.22, -1.02],
-      [0.31, -0.97],
-      [0.355, -0.88],
-      [0.36, -0.68],
-      [0.348, -0.49],
-      [0.312, -0.34], // ergonomic contoured waist
-      [0.338, -0.21],
-      [0.362, -0.14], // lower label shoulder ring
-      [0.358, 0.32],  // upper label shoulder ring
-      [0.372, 0.38],
-      [0.366, 0.50],
-      [0.34, 0.63],
-      [0.26, 0.77],
-      [0.168, 0.86],
-      [0.135, 0.90],
-      [0.135, 0.98],
+      [0.0, -1.06],
+      [0.185, -1.06],
+      [0.265, -1.01],
+      [0.296, -0.91],
+      [0.30, -0.70],
+      [0.288, -0.50],
+      [0.252, -0.34], // sleek contoured waist
+      [0.278, -0.20],
+      [0.302, -0.12], // lower label shoulder
+      [0.298, 0.35],  // upper label shoulder
+      [0.308, 0.42],
+      [0.30, 0.55],
+      [0.272, 0.70],
+      [0.205, 0.84],
+      [0.138, 0.93],
+      [0.118, 0.97],
+      [0.118, 1.04],
     ];
 
     const bodyGeo = sculptLathe(profile, 96, (_r, y, theta) => {
@@ -715,10 +720,10 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
     // Thick blue refracted 5-petal base
     const baseGeo = sculptLathe(
       [
-        [0.0, -1.015],
-        [0.22, -1.012],
-        [0.305, -0.96],
-        [0.335, -0.89],
+        [0.0, -1.055],
+        [0.185, -1.052],
+        [0.26, -1.00],
+        [0.285, -0.91],
       ],
       64,
       (_r, _y, theta) => -0.014 * Math.cos(theta * 5),
@@ -730,23 +735,23 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
 
     // Inner water fill + crisp meniscus at y = 0.62
     const waterProfile: [number, number][] = [
-      [0.0, -0.97],
-      [0.295, -0.95],
-      [0.335, -0.78],
-      [0.32, -0.50],
-      [0.29, -0.34],
-      [0.336, -0.14],
-      [0.336, 0.34],
-      [0.344, 0.50],
-      [0.315, 0.62],
+      [0.0, -1.01],
+      [0.245, -0.99],
+      [0.28, -0.80],
+      [0.265, -0.50],
+      [0.236, -0.34],
+      [0.28, -0.12],
+      [0.28, 0.36],
+      [0.284, 0.55],
+      [0.256, 0.68],
     ];
     const waterMesh = new THREE.Mesh(sculptLathe(waterProfile, 64, undefined, false), mats.water);
     waterMesh.renderOrder = 1;
     root.add(waterMesh);
-    addMeniscus(root, 0.318, 0.62, mats);
+    addMeniscus(root, 0.258, 0.68, mats);
 
     // Glossy BOPP Kabudho Springs wrap label
-    const labelTex = createKabudhoLabelTexture("500 ml", maxAnisotropy, (2 * Math.PI * 0.363) / 0.45);
+    const labelTex = createKabudhoLabelTexture("500 ml", maxAnisotropy, (2 * Math.PI * 0.303) / 0.46);
     const labelMat = new THREE.MeshPhysicalMaterial({
       map: labelTex,
       roughness: 0.2,
@@ -755,16 +760,16 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
       clearcoatRoughness: 0.12,
       envMapIntensity: 0.9,
     });
-    const labelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.363, 0.365, 0.45, 96, 1, true), labelMat);
-    labelMesh.position.y = 0.09;
+    const labelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.303, 0.305, 0.46, 96, 1, true), labelMat);
+    labelMesh.position.y = 0.115;
     labelMesh.rotation.y = Math.PI;
     labelMesh.renderOrder = 4;
     root.add(labelMesh);
 
     // Clear PET neck ring
-    const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.012, 12, 48), mats.petFront);
+    const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.011, 12, 48), mats.petFront);
     neckRing.rotation.x = Math.PI / 2;
-    neckRing.position.y = 0.885;
+    neckRing.position.y = 0.955;
     root.add(neckRing);
 
     // Subtle chilled condensation droplets on shoulder & lower waist
@@ -772,16 +777,16 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
     for (let i = 0; i < 42; i++) {
       const upper = i < 20;
       const y = upper ? 0.42 + seeded(i) * 0.22 : -0.80 + seeded(i) * 0.56;
-      const r = upper ? 0.362 - (y - 0.42) * 0.14 : 0.348;
+      const r = upper ? 0.30 - (y - 0.42) * 0.14 : 0.286;
       drops.push({ r, y, theta: seeded(i + 99) * Math.PI * 2, scale: 0.65 + seeded(i + 200) * 0.9 });
     }
     addCondensation(root, mats.droplet, drops);
 
     const cap =
       capStyle === "sports"
-        ? buildSportsCap(0.15, mats.capBlue, mats.sportsHood)
-        : buildRibbedCap(0.15, 0.165, mats.capBlue, 40);
-    cap.position.y = 1.015;
+        ? buildSportsCap(0.132, mats.capBlue, mats.sportsHood)
+        : buildRibbedCap(0.132, 0.16, mats.capBlue, 48);
+    cap.position.y = 1.075;
     root.add(cap);
   } else if (size === "5l") {
     // 5 L jug with pronounced spiral shoulder ribs, deep horizontal lower ribs & moulded handle (photo 1)
@@ -806,12 +811,12 @@ function buildBottle(size: BottleSize, capStyle: CapStyle, maxAnisotropy: number
       // 5 deep horizontal reinforcement rings on lower barrel (photo 1)
       if (y > -0.83 && y < -0.30) {
         const env = Math.sin(((y + 0.83) / 0.53) * Math.PI);
-        return -0.022 * Math.pow(Math.abs(Math.sin(((y + 0.83) / 0.53) * Math.PI * 5)), 1.4) * (0.65 + 0.35 * env);
+        return -0.030 * Math.pow(Math.abs(Math.sin(((y + 0.83) / 0.53) * Math.PI * 5)), 1.35) * (0.65 + 0.35 * env);
       }
       // 10 crisp swept spiral shoulder ribs (photo 1)
       if (y > 0.36 && y < 0.76) {
         const env = Math.sin(((y - 0.36) / 0.40) * Math.PI);
-        return 0.026 * env * Math.sin(theta * 10 + y * 12.5);
+        return 0.034 * env * Math.sin(theta * 10 + y * 12.5);
       }
       // 5-petal base indentations
       if (y <= -0.88 && y > -0.99) {
@@ -1189,9 +1194,9 @@ export default function WaterBottle3D({ size, capStyle = "classic", className = 
     const next = buildBottle(size, capStyle, s.renderer.capabilities.getMaxAnisotropy());
     s.bottleHolder.add(next);
     s.activeBottle = next;
-    s.rotY = -0.06;
-    s.velY = 0;
-    s.currentScale = 0.8;
+    s.rotY = -0.68;
+    s.velY = 0.088;
+    s.currentScale = 0.82;
     s.targetScale = 1;
   }, [size, capStyle]);
 
