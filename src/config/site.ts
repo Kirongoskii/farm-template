@@ -345,7 +345,7 @@ export const site: SiteConfig = {
           { id: "classic", label: "Classic cap" },
           { id: "sports", label: "Sports cap" },
         ],
-        image: { src: "/og.jpg", alt: "Kabudho Springs 500 ml natural spring water bottles" },
+        image: { src: "/water/kabudho-500ml-classic.webp", alt: "Kabudho Springs 500 ml natural spring water bottle" },
         badge: "Everyday pack",
       },
       {
@@ -360,7 +360,7 @@ export const site: SiteConfig = {
           { id: "room-temp", label: "Room temperature" },
           { id: "chilled", label: "Chilled" },
         ],
-        image: { src: "/og.jpg", alt: "Kabudho Springs 5 litre spring water bottle with carry handle" },
+        image: { src: "/water/kabudho-5l.webp", alt: "Kabudho Springs 5 litre spring water bottle with carry handle" },
       },
       {
         id: "water-18l",
@@ -374,7 +374,7 @@ export const site: SiteConfig = {
           { id: "refill", label: "Refill exchange" },
           { id: "dispenser-ready", label: "Dispenser ready" },
         ],
-        image: { src: "/og.jpg", alt: "Kabudho Springs 18 litre dispenser spring water bottle" },
+        image: { src: "/water/kabudho-18l.webp", alt: "Kabudho Springs 18 litre dispenser spring water bottle" },
         badge: "Best value",
       },
     ],

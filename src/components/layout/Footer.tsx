@@ -9,51 +9,49 @@ export default function Footer() {
   if (pathname === "/water") {
     const waterItems = site.products.items.filter((p) => p.category === "water");
     return (
-      <footer className="bg-[#0B2545] pb-10 pt-[clamp(52px,7vw,96px)] text-[#F4FAFC]">
+      <footer className="border-t border-[#14181D]/10 bg-[#14181D] pb-10 pt-16 text-[#F8F7F4]">
         <div className="wrap">
-          <p className="mb-[clamp(28px,4vw,56px)] font-display text-[clamp(44px,9.5vw,138px)] font-[360] leading-[.92] tracking-[-.035em]">
-            Kabudho <em className="font-light text-[#5DD2E3]">Springs</em>
+          <p className="mb-10 font-display text-[clamp(38px,7vw,92px)] font-light leading-[.96] tracking-[-.03em]">
+            Kabudho <em>Springs</em>
           </p>
-          <div className="grid grid-cols-2 gap-[var(--gap)] border-t border-white/15 pt-7 text-[15px] min-[901px]:grid-cols-4">
+          <div className="grid grid-cols-2 gap-8 border-t border-white/12 pt-8 text-[14.5px] min-[901px]:grid-cols-4">
             <div className="flex flex-col gap-2">
-              <p className="label mb-2 text-[#8CD9E8]">Spring Water</p>
+              <p className="label mb-1 text-white/50">Formats</p>
               {waterItems.map((p) => (
-                <a key={p.id} href="#water-order" className="w-max text-[#E6F4F8]/90 no-underline hover:text-white hover:underline hover:underline-offset-4">
-                  {p.name.replace("Kabudho Springs ", "")} · {formatPrice(p.price)}
+                <a key={p.id} href="#water-order" className="w-max text-white/80 no-underline hover:text-white hover:underline hover:underline-offset-4">
+                  {p.name.replace("Kabudho Springs ", "")} — {formatPrice(p.price)}
                 </a>
               ))}
             </div>
             <div className="flex flex-col gap-2">
-              <p className="label mb-2 text-[#8CD9E8]">Explore</p>
-              <Link href="/" className="w-max text-[#E6F4F8]/90 no-underline hover:text-white hover:underline hover:underline-offset-4">
-                {site.name} (Home)
+              <p className="label mb-1 text-white/50">Pages</p>
+              <Link href="/" className="w-max text-white/80 no-underline hover:text-white hover:underline hover:underline-offset-4">
+                {site.name}
               </Link>
-              <Link href="/orders" className="w-max text-[#E6F4F8]/90 no-underline hover:text-white hover:underline hover:underline-offset-4">
+              <Link href="/orders" className="w-max text-white/80 no-underline hover:text-white hover:underline hover:underline-offset-4">
                 Track My Orders
               </Link>
-              <a href="#water-order" className="w-max text-[#E6F4F8]/90 no-underline hover:text-white hover:underline hover:underline-offset-4">
+              <a href="#water-order" className="w-max text-white/80 no-underline hover:text-white hover:underline hover:underline-offset-4">
                 Order Water
               </a>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="label mb-2 text-[#8CD9E8]">Delivery &amp; Contact</p>
-              <a href={telLink()} className="text-[#E6F4F8]/90 no-underline hover:text-white hover:underline">{site.contact.phone}</a>
-              <a href={waLink("Hi Kabudho Springs, I'd like to order spring water.")} target="_blank" rel="noopener noreferrer" className="text-[#E6F4F8]/90 no-underline hover:text-white hover:underline">
-                WhatsApp Orders
+              <p className="label mb-1 text-white/50">Contact</p>
+              <a href={telLink()} className="text-white/80 no-underline hover:text-white hover:underline">{site.contact.phone}</a>
+              <a href={waLink("Hi Kabudho Springs, I'd like to order spring water.")} target="_blank" rel="noopener noreferrer" className="text-white/80 no-underline hover:text-white hover:underline">
+                WhatsApp
               </a>
-              <span className="text-[#E6F4F8]/75">{site.contact.hours}</span>
+              <span className="text-white/60">{site.contact.hours}</span>
             </div>
             <div className="flex flex-col gap-2">
-              <p className="label mb-2 text-[#8CD9E8]">Tagline</p>
-              <p className="font-mono text-[13px] tracking-[.12em] text-[#5DD2E3]">DRINK THE CALM</p>
-              <p className="text-[14px] leading-relaxed text-[#E6F4F8]/75">
-                Delivered across Nairobi alongside {site.name}&rsquo;s Wednesday &amp; Saturday farm routes.
+              <p className="label mb-1 text-white/50">Provenance</p>
+              <p className="text-white/80">Drink the Calm.</p>
+              <p className="text-[13.5px] leading-relaxed text-white/55">
+                Highland natural spring water delivered across Nairobi alongside {site.name}.
               </p>
             </div>
           </div>
-          <p className="mt-10 text-[12.5px] leading-relaxed text-[#E6F4F8]/55">
-            © Kabudho Springs · Delivered with {site.name}.
-          </p>
+          <p className="mt-10 text-[12px] text-white/45">© Kabudho Springs · {site.name}.</p>
         </div>
       </footer>
     );
