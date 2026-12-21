@@ -231,7 +231,7 @@ export const site: SiteConfig = {
   nav: [
     { label: "The eggs", href: "#eggs" },
     { label: "Shop", href: "#products" },
-    { label: "Water", href: "#water" },
+    { label: "Water", href: "/water" },
     { label: "Our story", href: "#story" },
     { label: "Delivery", href: "#delivery" },
     { label: "FAQ", href: "#faq" },
