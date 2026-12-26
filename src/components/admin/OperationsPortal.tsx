@@ -350,7 +350,7 @@ export default function OperationsPortal({
   }, [orders]);
 
   return (
-    <div className="min-h-dvh bg-cream text-brown pb-16">
+    <div className="min-h-dvh bg-cream text-brown pt-20 pb-16">
       {/* Top Operations Header */}
       <header className="sticky top-0 z-30 border-b border-brown/12 bg-cream/95 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">

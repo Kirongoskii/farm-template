@@ -41,7 +41,7 @@ export default function OwnerSignIn({ configMissing = false }: { configMissing?:
   }
 
   return (
-    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-5 py-10">
+    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-5 pt-24 sm:pt-28 pb-14">
       <div className="w-full max-w-[920px] grid md:grid-cols-[1.05fr_1fr] border border-brown/15 bg-[#FFFBF3] shadow-[0_24px_70px_-36px_rgba(51,34,15,0.28)] rounded-2xl overflow-hidden">
         {/* Editorial left panel */}
         <div className="bg-brown text-cream p-7 sm:p-10 flex flex-col justify-between gap-8">

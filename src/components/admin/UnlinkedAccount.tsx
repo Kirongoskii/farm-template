@@ -14,7 +14,7 @@ export default function UnlinkedAccount({ email }: { email: string }) {
   }
 
   return (
-    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-5 py-10">
+    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-5 pt-24 sm:pt-28 pb-14">
       <div className="w-full max-w-md rounded-2xl border border-brown/15 bg-[#FFFBF3] p-8 space-y-5">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-brown-soft">
