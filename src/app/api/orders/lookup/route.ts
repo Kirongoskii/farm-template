@@ -1,4 +1,5 @@
-import { getOrderById, phonesMatch, type Order } from "@/lib/orders";
+import { getOrderById, phonesMatch, type Order, type OrderStatus } from "@/lib/orders";
+import { createServiceSupabaseClient } from "@/lib/supabase/server";
 
 /**
  * POST /api/orders/lookup: public buyer order lookup for /orders. Not locked by ADMIN_PASSWORD.
@@ -39,6 +40,49 @@ const parse = (x: unknown): Lookup | null => {
   return { id: i, phone: p };
 };
 
+const STATUS_FROM_PORTAL: Record<string, OrderStatus> = {
+  new: "new",
+  confirmed: "confirmed",
+  packing: "confirmed",
+  dispatched: "out_for_delivery",
+  delivered: "delivered",
+  cancelled: "cancelled",
+};
+
+async function getPortalOrder(id: string): Promise<Order | null> {
+  const clean = id.trim();
+  if (!/^[A-Za-z0-9_-]{3,40}$/.test(clean)) return null;
+  const service = createServiceSupabaseClient();
+  if (!service) return null;
+  const { data: tenant } = await service.from("tenants").select("id").eq("slug", "meadowlay-farm").maybeSingle();
+  if (!tenant) return null;
+  const { data } = await service
+    .from("tenant_orders")
+    .select("order_code, created_at, customer_name, customer_phone, items, total_kes, delivery_area, delivery_address, notes, order_status")
+    .eq("tenant_id", tenant.id)
+    .ilike("order_code", clean)
+    .maybeSingle();
+  if (!data) return null;
+  const items = Array.isArray(data.items) ? data.items as Array<{ product_id?: string; name?: string; qty?: number; unit_price_kes?: number; option?: string | null }> : [];
+  const item = items[0];
+  return {
+    id: String(data.order_code),
+    createdAt: String(data.created_at),
+    name: String(data.customer_name),
+    phone: String(data.customer_phone),
+    productId: item?.product_id ?? "",
+    productName: item?.name ?? "Order",
+    option: item?.option ?? null,
+    quantity: Number(item?.qty ?? 1),
+    unitPrice: Number(item?.unit_price_kes ?? 0),
+    total: Number(data.total_kes ?? 0),
+    area: String(data.delivery_area ?? ""),
+    address: (data.delivery_address as string) ?? null,
+    notes: (data.notes as string) ?? null,
+    status: STATUS_FROM_PORTAL[String(data.order_status)] ?? "new",
+  };
+}
+
 export async function POST(req: Request) {
   let body: unknown;
   try { body = await req.json(); } catch { return Response.json({ ok: false, error: "Invalid JSON" }, { status: 400 }); }
@@ -58,7 +102,7 @@ export async function POST(req: Request) {
     const orders = [];
     const seen = new Set<string>();
     for (const l of lookups) {
-      const o = await getOrderById(l.id);
+      const o = (await getPortalOrder(l.id)) ?? (await getOrderById(l.id));
       if (o && phonesMatch(o.phone, l.phone) && !seen.has(o.id)) {
         seen.add(o.id);
         orders.push(safe(o));

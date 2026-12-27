@@ -8,6 +8,7 @@ import { onSelectProduct, lastSelection } from "@/lib/order-bus";
 import { saveLocalOrder, saveMyOrder } from "@/lib/orders-client";
 import type { Order } from "@/lib/orders";
 import { buildOrderCopyMessage } from "@/lib/whatsapp-order";
+import { useLiveStock } from "@/components/stock/LiveStockProvider";
 
 function makeEmpty(defaultCategory: "eggs" | "water" = "eggs"): Enquiry {
   const first =
@@ -48,6 +49,8 @@ export default function OrderForm({
   const [submitError, setSubmitError] = useState("");
   const [copied, setCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
+  const live = useLiveStock();
+  const requestIdRef = useRef<string>("");
 
   useEffect(() => {
     const apply = (sel: { productId: string; option?: string; quantity?: number; message?: string }) =>
@@ -92,10 +95,11 @@ export default function OrderForm({
     setSubmitError("");
     setStatus("sending");
     try {
+      if (!requestIdRef.current) requestIdRef.current = crypto.randomUUID();
       const r = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(v),
+        body: JSON.stringify({ ...v, requestId: requestIdRef.current, zoneId: v.area }),
       });
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; order?: Order; error?: string; errors?: EnquiryErrors };
       if (r.status === 422 && j.errors) {
@@ -109,6 +113,7 @@ export default function OrderForm({
       saveMyOrder(order.id, order.phone);
       if (site.features.adminDashboard) saveLocalOrder(order);
       setCopied(false);
+      requestIdRef.current = "";
       setStatus("done");
     } catch (err) {
       setSubmitError((err instanceof Error && err.message ? err.message : "We couldn't save your order just now.") + " Please try again, or order on WhatsApp instead.");
@@ -117,7 +122,12 @@ export default function OrderForm({
   }
 
   const product = productById(v.productId);
-  const total = product ? product.price * (Number(v.quantity) || 0) : 0;
+  const unitPrice = product ? live.priceFor(product.id, product.price) : 0;
+  const selectedZone = live.zones.find((z) => z.id === v.area);
+  const deliveryFee = selectedZone?.delivery_fee_kes ?? 0;
+  const subtotal = unitPrice * (Number(v.quantity) || 0);
+  const total = subtotal + deliveryFee;
+  const soldOut = product ? !live.availableFor(product.id) : false;
   const err = (k: keyof Enquiry) =>
     errors[k] ? <p id={"e-" + k} className="mt-1.5 text-[13.5px] text-[#b3261e]">{errors[k]}</p> : null;
   const aria = (k: keyof Enquiry) => ({ id: "f-" + k, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? "e-" + k : undefined });
@@ -245,7 +255,9 @@ export default function OrderForm({
             {site.products.items
               .filter((p) => !site.features.waterSection || p.category === (product?.category ?? "eggs"))
               .map((p) => (
-                <option key={p.id} value={p.id}>{p.name} · {formatPrice(p.price)}</option>
+                <option key={p.id} value={p.id} disabled={!live.availableFor(p.id)}>
+                  {p.name} · {live.availableFor(p.id) ? formatPrice(live.priceFor(p.id, p.price)) : "Sold out today"}
+                </option>
               ))}
           </select>
           {err("productId")}
@@ -269,7 +281,13 @@ export default function OrderForm({
           <label htmlFor="f-area" className="label mb-2 block">Area</label>
           <select {...aria("area")} className={field} value={v.area} onChange={(e) => set("area", e.target.value)}>
             <option value="">Choose your area</option>
-            {site.order.areas.map((a) => <option key={a} value={a}>{a}</option>)}
+            {live.zones.length > 0
+              ? live.zones.map((z) => (
+                  <option key={z.id} value={z.id}>
+                    {z.name} · delivery {formatPrice(z.delivery_fee_kes)}
+                  </option>
+                ))
+              : site.order.areas.map((a) => <option key={a} value={a}>{a}</option>)}
           </select>
           {err("area")}
         </div>
@@ -309,8 +327,12 @@ export default function OrderForm({
         <input id="f-company" tabIndex={-1} autoComplete="off" value={v.company} onChange={(e) => set("company", e.target.value)} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-5">
-        <p className="font-mono text-[15px]">Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
-        <Button type="submit" variant="dark" size="lg" disabled={status === "sending"} className={isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5]" : ""} data-place-order>{status === "sending" ? "Placing your order…" : "Place order"}</Button>
+        <div className="font-mono text-[15px]">
+          <p>Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
+          {selectedZone ? <p className="mt-1 text-[12px] text-brown-soft">Includes {formatPrice(deliveryFee)} delivery{selectedZone.min_order_kes ? " · minimum " + formatPrice(selectedZone.min_order_kes) : ""}</p> : null}
+          {soldOut ? <p className="mt-1 text-[13px] text-[#b3261e]">This item is sold out today.</p> : null}
+        </div>
+        <Button type="submit" variant="dark" size="lg" disabled={status === "sending" || soldOut} className={isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5]" : ""} data-place-order>{soldOut ? "Sold out today" : status === "sending" ? "Placing your order…" : "Place order"}</Button>
       </div>
       {submitError && <p role="alert" className="text-[14px] text-[#b3261e]" data-order-error>{submitError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-brown-soft">

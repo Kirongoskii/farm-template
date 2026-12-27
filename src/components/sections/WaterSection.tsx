@@ -1,10 +1,13 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { site, formatPrice } from "@/config/site";
 import { Section } from "@/components/ui/Section";
+import { useLiveStock } from "@/components/stock/LiveStockProvider";
 
 /** Crisp blue-and-white Kabudho Springs teaser on the homepage linking to /water. */
 export default function WaterSection() {
+  const live = useLiveStock();
   if (!site.features.waterSection) return null;
   const waterItems = site.products.items.filter((p) => p.category === "water");
 
@@ -32,7 +35,7 @@ export default function WaterSection() {
                   {item.name.replace("Kabudho Springs ", "").replace(" (Case of 12)", "")}
                 </dt>
                 <dd className="mt-0.5 font-display text-[19px] text-[#0C355E]">
-                  {formatPrice(item.price)}
+                  {live.availableFor(item.id) ? formatPrice(live.priceFor(item.id, item.price)) : "Sold out"}
                 </dd>
               </div>
             ))}

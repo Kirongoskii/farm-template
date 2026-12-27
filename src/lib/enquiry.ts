@@ -34,7 +34,7 @@ export function validateEnquiry(e: Partial<Enquiry>): EnquiryErrors {
   if (!site.products.items.some((p) => p.id === e.productId)) err.productId = "Pick a product.";
   const q = Number(e.quantity);
   if (!Number.isInteger(q) || q < 1 || q > 50) err.quantity = "Choose a quantity from 1 to 50.";
-  if (!e.area || !site.order.areas.includes(e.area)) err.area = "Pick your area.";
+  if (!e.area || e.area.trim().length < 2) err.area = "Pick your area.";
   if (!e.deliveryDay || !site.order.deliveryDays.includes(e.deliveryDay)) err.deliveryDay = "Pick a delivery day.";
   if ((e.address ?? "").length > 200) err.address = "Keep the address under 200 characters.";
   if ((e.message ?? "").length > 1000) err.message = "Keep the note under 1,000 characters.";

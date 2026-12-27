@@ -4,6 +4,7 @@ import { site, formatPrice, productById } from "@/config/site";
 import { Button } from "@/components/ui/Button";
 import { selectProduct } from "@/lib/order-bus";
 import { scrollToId } from "@/lib/scroll";
+import { useLiveStock } from "@/components/stock/LiveStockProvider";
 
 type Shell = "brown" | "white";
 
@@ -14,6 +15,8 @@ export default function OrderCard({ ref, className = "", onShell }: { ref?: Ref<
   const [size, setSize] = useState(items[0]?.id ?? "");
   const [shell, setShell] = useState<Shell>(c.shells[0]?.id ?? "brown");
   const chosen = productById(size);
+  const live = useLiveStock();
+  const chosenAvailable = chosen ? live.availableFor(chosen.id) : false;
 
   return (
     <aside ref={ref} id="pick" className={"order-card " + className} aria-label="Pick your eggs">
@@ -24,7 +27,7 @@ export default function OrderCard({ ref, className = "", onShell }: { ref?: Ref<
         {items.map((p) => (
           <label key={p.id} className="chip relative block min-w-0 cursor-pointer">
             <input type="radio" name="carton-size" value={p.id} checked={size === p.id} onChange={() => setSize(p.id)} />
-            <span className="justify-between"><b className="font-semibold">{p.name}</b><i className="font-mono text-[13px] not-italic">{formatPrice(p.price)}</i></span>
+            <span className="justify-between"><b className="font-semibold">{p.name}</b><i className="font-mono text-[13px] not-italic">{live.availableFor(p.id) ? formatPrice(live.priceFor(p.id, p.price)) : "Sold out"}</i></span>
           </label>
         ))}
       </div>
@@ -43,9 +46,10 @@ export default function OrderCard({ ref, className = "", onShell }: { ref?: Ref<
       <Button
         variant="dark"
         className="w-full"
-        onClick={() => { selectProduct({ productId: size, option: shell }); scrollToId("order"); }}
+        disabled={!chosenAvailable}
+        onClick={() => { if (!chosenAvailable) return; selectProduct({ productId: size, option: shell }); scrollToId("order"); }}
       >
-        Order this <span className="font-mono text-sm font-medium opacity-85">{chosen ? formatPrice(chosen.price) : ""}</span>
+        Order this <span className="font-mono text-sm font-medium opacity-85">{chosen ? (chosenAvailable ? formatPrice(live.priceFor(chosen.id, chosen.price)) : "Sold out") : ""}</span>
       </Button>
       <p className="order-note mt-3 text-[13px] leading-normal text-brown-soft">{c.orderNote}</p>
     </aside>

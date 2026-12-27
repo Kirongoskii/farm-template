@@ -10,6 +10,7 @@ import LiquidFilter from "@/components/layout/LiquidFilter";
 import JsonLd from "@/components/seo/JsonLd";
 import ChatWidget from "@/components/chat/ChatWidget";
 import HideOnAdmin from "@/components/layout/HideOnAdmin";
+import { LiveStockProvider } from "@/components/stock/LiveStockProvider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {site.features.smoothScroll && <SmoothScroll />}
+        <LiveStockProvider>
         <Navbar />
         <main id="main">{children}</main>
         <Footer />
@@ -41,6 +43,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {site.features.whatsappButton && <WhatsAppButton />}
           {site.features.chatbot && <ChatWidget />}
         </HideOnAdmin>
+        </LiveStockProvider>
         <JsonLd />
         {/* Vercel Web Analytics and Speed Insights (enable both in the Vercel project settings) */}
         <Analytics />

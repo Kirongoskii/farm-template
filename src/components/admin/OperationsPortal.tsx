@@ -946,6 +946,10 @@ export default function OperationsPortal({
                             {order.customer_name} · {order.customer_phone}
                           </p>
                           <p className="text-xs text-brown-soft">
+                            {Array.isArray(order.items) && order.items.length > 0
+                            ? order.items.map((item) => (item.qty ?? 1) + " × " + (item.name || item.sku || "Item")).join(", ")
+                            : "Order"}
+                            <br />
                             {order.delivery_address || "Pickup / Area confirmed on WhatsApp"} · {formatEatTime(order.created_at)}
                           </p>
                         </div>

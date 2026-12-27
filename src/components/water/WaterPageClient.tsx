@@ -5,6 +5,7 @@ import Link from "next/link";
 import { site, formatPrice, waLink, productOptions } from "@/config/site";
 import { selectProduct } from "@/lib/order-bus";
 import OrderForm from "@/components/sections/OrderForm";
+import { useLiveStock } from "@/components/stock/LiveStockProvider";
 import BottleStage, { type BottleKey } from "./BottleStage";
 
 type FormatTab = "500ml" | "5l" | "18l";
@@ -200,6 +201,8 @@ const WHOLESALE_TIERS = [
 ];
 
 export default function WaterPageClient() {
+  const live = useLiveStock();
+  const priceOf = (productId: string, fallback: number) => live.priceFor(productId, fallback);
   const waterItems = useMemo(
     () => site.products.items.filter((p) => p.category === "water"),
     []
@@ -326,7 +329,7 @@ export default function WaterPageClient() {
           name: item.name.replace("Kabudho Springs ", ""),
           optionId,
           optionLabel,
-          unitPrice: item.price,
+          unitPrice: priceOf(item.id, item.price),
           quantity: qty,
         },
       ];
@@ -617,7 +620,7 @@ export default function WaterPageClient() {
                       {FORMAT_META[heroTab].unitValue}
                     </span>
                     <span className="font-display text-[20px] font-normal text-[#0C355E]">
-                      {formatPrice(activeHeroProduct.price)}{" "}
+                      {formatPrice(priceOf(activeHeroProduct.id, activeHeroProduct.price))}{" "}
                       <span className="font-sans text-[12px] text-[#64748B]">
                         / {activeHeroProduct.unit}
                       </span>
@@ -750,7 +753,7 @@ export default function WaterPageClient() {
               const opts = productOptions(item);
               const chosenOpt = selectedOptions[item.id] ?? opts[0]?.id ?? "";
               const qty = quantities[item.id] ?? 1;
-              const subtotal = item.price * qty;
+              const subtotal = priceOf(item.id, item.price) * qty;
               const formatKey: FormatTab =
                 item.id === "water-500ml" ? "500ml" : item.id === "water-5l" ? "5l" : "18l";
               const meta = FORMAT_META[formatKey];
@@ -846,7 +849,7 @@ export default function WaterPageClient() {
                           <p className="mt-1 text-[12px] text-[#64748B]">
                             {qty === 1
                               ? `per ${item.unit}`
-                              : `${qty} × ${formatPrice(item.price)}`}
+                              : `${qty} × ${formatPrice(priceOf(item.id, item.price))}`}
                           </p>
                         </div>
 
@@ -888,7 +891,8 @@ export default function WaterPageClient() {
                         <button
                           type="button"
                           data-add-basket={item.id}
-                          onClick={() => addToBasket(item, chosenOpt, chosenLabel, qty)}
+                          disabled={!live.availableFor(item.id)}
+                          onClick={() => { if (!live.availableFor(item.id)) return; addToBasket(item, chosenOpt, chosenLabel, qty); }}
                           className={
                             "inline-flex h-10 items-center justify-center border px-3 text-[13px] font-medium transition-colors " +
                             (added
@@ -896,12 +900,13 @@ export default function WaterPageClient() {
                               : "border-[#0C355E] bg-[#0C355E] text-white hover:bg-[#1B6BB5] hover:border-[#1B6BB5]")
                           }
                         >
-                          {added ? "Added ✓" : "Add to Order"}
+                          {!live.availableFor(item.id) ? "Sold out today" : added ? "Added ✓" : "Add to Order"}
                         </button>
                         <button
                           type="button"
                           data-order-product={item.id}
-                          onClick={() => jumpToOrder(item.id, chosenOpt, qty)}
+                          disabled={!live.availableFor(item.id)}
+                          onClick={() => { if (!live.availableFor(item.id)) return; jumpToOrder(item.id, chosenOpt, qty); }}
                           className="inline-flex h-10 items-center justify-center border border-[#0C355E] bg-white px-3 text-[13px] font-medium text-[#0C355E] transition-colors hover:bg-[#F4F8FC]"
                         >
                           Order Now
