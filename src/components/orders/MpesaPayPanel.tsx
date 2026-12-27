@@ -86,7 +86,7 @@ export default function MpesaPayPanel({
         <button
           type="button"
           onClick={() => void pay()}
-          disabled={busy || state === "pending"}
+          disabled={busy}
           className="mt-3 inline-flex min-h-[44px] items-center rounded-full bg-brown px-5 text-sm font-medium text-cream disabled:opacity-60"
           data-mpesa-pay
         >

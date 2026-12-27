@@ -96,7 +96,7 @@ export async function loadMeadowlayOrder(orderCode: string): Promise<StoredOrder
     .from("tenant_orders")
     .select("id, tenant_id, order_code, customer_phone, total_kes, payment_status, checkout_request_id, mpesa_receipt_number, order_status, payment_environment")
     .eq("tenant_id", MEADOWLAY_TENANT_ID)
-    .ilike("order_code", clean)
+    .eq("order_code", clean.toUpperCase())
     .maybeSingle();
   return (data as StoredOrder | null) ?? null;
 }

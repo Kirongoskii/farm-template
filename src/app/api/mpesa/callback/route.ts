@@ -78,12 +78,40 @@ export async function POST(req: Request) {
   const service = createServiceSupabaseClient();
   if (!service) return accepted();
 
-  const { data: order } = await service
+  let order: {
+    id: string;
+    tenant_id: string;
+    total_kes: number;
+    payment_status: string;
+    mpesa_receipt_number: string | null;
+  } | null = null;
+
+  const current = await service
     .from("tenant_orders")
     .select("id, tenant_id, total_kes, payment_status, mpesa_receipt_number")
     .eq("tenant_id", MEADOWLAY_TENANT_ID)
     .eq("checkout_request_id", cb.CheckoutRequestID)
     .maybeSingle();
+  order = current.data;
+
+  if (!order) {
+    const initiated = await service
+      .from("payment_events")
+      .select("order_id")
+      .eq("tenant_id", MEADOWLAY_TENANT_ID)
+      .eq("checkout_request_id", cb.CheckoutRequestID)
+      .eq("event_type", "stk_initiated")
+      .maybeSingle();
+    if (initiated.data?.order_id) {
+      const prior = await service
+        .from("tenant_orders")
+        .select("id, tenant_id, total_kes, payment_status, mpesa_receipt_number")
+        .eq("tenant_id", MEADOWLAY_TENANT_ID)
+        .eq("id", initiated.data.order_id)
+        .maybeSingle();
+      order = prior.data;
+    }
+  }
 
   if (!order) return accepted();
 
@@ -102,10 +130,18 @@ export async function POST(req: Request) {
 
   const callbackSuccess = Number(cb.ResultCode) === 0;
   const querySuccess = query.resultCode === "0";
-  const amountMatches = amount != null && amount === Number(order.total_kes);
+  const amountMatches = amount != null && amount === Math.round(Number(order.total_kes));
   const verifiedPaid = callbackSuccess && querySuccess && amountMatches && !!receipt;
+  const queryUnavailable = query.resultCode == null;
+  const confirmedFailure = !verifiedPaid && !queryUnavailable && query.resultCode !== "0";
 
-  const eventType = verifiedPaid ? "stk_callback_success" : "stk_callback_failed";
+  // A temporary inability to confirm with Safaricom must not lock the checkout
+  // into a terminal event, or a later genuine result could never be applied.
+  const eventType = verifiedPaid
+    ? "stk_callback_success"
+    : queryUnavailable
+      ? "stk_callback_unverified"
+      : "stk_callback_failed";
 
   const { error: eventError } = await service.from("payment_events").insert({
     tenant_id: order.tenant_id,
@@ -148,7 +184,7 @@ export async function POST(req: Request) {
       })
       .eq("id", order.id)
       .neq("payment_status", "paid_verified");
-  } else if (order.payment_status !== "paid_verified" && query.resultCode && query.resultCode !== "0") {
+  } else if (confirmedFailure && order.payment_status !== "paid_verified") {
     await service
       .from("tenant_orders")
       .update({ payment_status: "failed" })
