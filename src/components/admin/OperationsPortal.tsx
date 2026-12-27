@@ -934,7 +934,9 @@ export default function OperationsPortal({
                                   : "bg-amber-200/80 text-brown"
                               }`}
                             >
-                              {PAYMENT_STATUS_LABELS[order.payment_status]}
+                              {order.payment_status === "paid_verified" && order.payment_environment === "sandbox"
+                                ? "Sandbox test payment"
+                                : PAYMENT_STATUS_LABELS[order.payment_status]}
                             </span>
                             {order.mpesa_receipt_number && (
                               <span className="font-mono text-[11px] text-emerald-900">

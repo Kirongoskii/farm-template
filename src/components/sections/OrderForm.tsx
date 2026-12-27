@@ -9,6 +9,7 @@ import { saveLocalOrder, saveMyOrder } from "@/lib/orders-client";
 import type { Order } from "@/lib/orders";
 import { buildOrderCopyMessage } from "@/lib/whatsapp-order";
 import { useLiveStock } from "@/components/stock/LiveStockProvider";
+import MpesaPayPanel from "@/components/orders/MpesaPayPanel";
 
 function makeEmpty(defaultCategory: "eggs" | "water" = "eggs"): Enquiry {
   const first =
@@ -166,9 +167,9 @@ export default function OrderForm({
           {row("Total", formatPrice(o.total))}
           {row("Delivery area", o.area)}
           {o.deliveryDay ? row("Preferred delivery day", o.deliveryDay) : null}
-          {row("Payment", "M-Pesa or cash on delivery")}
+          {row("Payment", "Sandbox M-Pesa test or pay on delivery")}
         </dl>
-        <p className="mt-2 text-[13.5px] text-brown-soft">The delivery fee is confirmed with you before delivery day. Nothing to pay now.</p>
+        <MpesaPayPanel orderCode={o.id} phone={o.phone} water={isWater} />
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/orders" className={buttonClass("dark", "lg")} data-track-orders>Track my orders</Link>

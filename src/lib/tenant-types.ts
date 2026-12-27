@@ -84,6 +84,7 @@ export interface TenantOrder {
   total_kes: number;
   payment_status: PaymentStatus;
   payment_verified_by: PaymentVerifiedBy | null;
+  payment_environment?: string | null;
   mpesa_receipt_number: string | null;
   checkout_request_id: string | null;
   order_status: TenantOrderStatus;

@@ -1,5 +1,16 @@
 import { NextResponse } from "next/server";
 import { createServiceSupabaseClient } from "@/lib/supabase/server";
+import {
+  MEADOWLAY_TENANT_ID,
+  darajaAccessToken,
+  darajaBaseUrl,
+  darajaPassword,
+  darajaTimestamp,
+  missingDarajaEnv,
+  sandboxOnly,
+} from "@/lib/mpesa";
+
+const accepted = () => NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
 
 interface CallbackMetadataItem {
   Name: string;
@@ -9,97 +20,141 @@ interface CallbackMetadataItem {
 interface StkCallbackBody {
   Body?: {
     stkCallback?: {
-      MerchantRequestID?: string;
       CheckoutRequestID?: string;
       ResultCode?: number;
       ResultDesc?: string;
-      CallbackMetadata?: {
-        Item?: CallbackMetadataItem[];
-      };
+      CallbackMetadata?: { Item?: CallbackMetadataItem[] };
     };
   };
 }
 
+async function queryStk(checkoutRequestId: string): Promise<{ resultCode: string | null; resultDesc: string | null }> {
+  const token = await darajaAccessToken();
+  if (!token) return { resultCode: null, resultDesc: "query_auth_failed" };
+  const timestamp = darajaTimestamp();
+  const res = await fetch(`${darajaBaseUrl()}/mpesa/stkpushquery/v1/query`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      BusinessShortCode: process.env.DARAJA_SHORTCODE,
+      Password: darajaPassword(timestamp),
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId,
+    }),
+    cache: "no-store",
+  });
+  const json = (await res.json().catch(() => ({}))) as {
+    ResultCode?: string | number;
+    ResultDesc?: string;
+  };
+  if (!res.ok || json.ResultCode == null) return { resultCode: null, resultDesc: "query_failed" };
+  return { resultCode: String(json.ResultCode), resultDesc: json.ResultDesc ?? null };
+}
+
 export async function POST(req: Request) {
+  const url = new URL(req.url);
+  const expected = process.env.MPESA_CALLBACK_TOKEN;
+  if (expected && url.searchParams.get("token") !== expected) {
+    return NextResponse.json({ ResultCode: 1, ResultDesc: "Rejected" }, { status: 401 });
+  }
+
+  if (!sandboxOnly() || missingDarajaEnv().length > 0) {
+    return accepted();
+  }
+
   let payload: StkCallbackBody;
   try {
     payload = (await req.json()) as StkCallbackBody;
   } catch {
-    return NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
+    return accepted();
   }
 
   const cb = payload?.Body?.stkCallback;
-  if (!cb?.CheckoutRequestID) {
-    return NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
-  }
+  if (!cb?.CheckoutRequestID) return accepted();
 
   const service = createServiceSupabaseClient();
-  if (!service) {
-    return NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
-  }
+  if (!service) return accepted();
+
+  const { data: order } = await service
+    .from("tenant_orders")
+    .select("id, tenant_id, total_kes, payment_status, mpesa_receipt_number")
+    .eq("tenant_id", MEADOWLAY_TENANT_ID)
+    .eq("checkout_request_id", cb.CheckoutRequestID)
+    .maybeSingle();
+
+  if (!order) return accepted();
 
   const items = cb.CallbackMetadata?.Item ?? [];
   const meta = (name: string) => items.find((i) => i.Name === name)?.Value;
   const receipt = meta("MpesaReceiptNumber") ? String(meta("MpesaReceiptNumber")) : null;
   const amount = meta("Amount") != null ? Math.round(Number(meta("Amount"))) : null;
   const payerPhone = meta("PhoneNumber") ? String(meta("PhoneNumber")) : null;
-  const resultCode = Number(cb.ResultCode);
-  const succeeded = resultCode === 0;
 
-  const { data: order } = await service
-    .from("tenant_orders")
-    .select("id, tenant_id")
-    .eq("checkout_request_id", cb.CheckoutRequestID)
-    .maybeSingle();
+  let query: { resultCode: string | null; resultDesc: string | null };
+  try {
+    query = await queryStk(cb.CheckoutRequestID);
+  } catch {
+    query = { resultCode: null, resultDesc: "query_error" };
+  }
 
-  let tenantId = order?.tenant_id ?? null;
-  if (!tenantId) {
-    const { data: initEvent } = await service
-      .from("payment_events")
-      .select("tenant_id")
-      .eq("checkout_request_id", cb.CheckoutRequestID)
-      .order("created_at", { ascending: false })
-      .limit(1)
+  const callbackSuccess = Number(cb.ResultCode) === 0;
+  const querySuccess = query.resultCode === "0";
+  const amountMatches = amount != null && amount === Number(order.total_kes);
+  const verifiedPaid = callbackSuccess && querySuccess && amountMatches && !!receipt;
+
+  const eventType = verifiedPaid ? "stk_callback_success" : "stk_callback_failed";
+
+  const { error: eventError } = await service.from("payment_events").insert({
+    tenant_id: order.tenant_id,
+    order_id: order.id,
+    provider: "mpesa_daraja_sandbox",
+    event_type: eventType,
+    mpesa_receipt_number: receipt,
+    checkout_request_id: cb.CheckoutRequestID,
+    amount_kes: amount,
+    payer_phone: payerPhone,
+    shortcode: process.env.DARAJA_SHORTCODE ?? null,
+    result_code: query.resultCode ?? String(cb.ResultCode ?? ""),
+    result_desc: verifiedPaid
+      ? "Sandbox payment verified with Safaricom"
+      : `Not marked paid. callback=${cb.ResultCode}; query=${query.resultCode ?? "unavailable"}; amount_match=${amountMatches}`,
+    raw_payload: { sandbox: true, callback: payload, query },
+  });
+
+  if (eventError && eventError.code === "23505") {
+    return accepted();
+  }
+
+  if (verifiedPaid && receipt) {
+    const { data: receiptOwner } = await service
+      .from("tenant_orders")
+      .select("id")
+      .eq("mpesa_receipt_number", receipt)
       .maybeSingle();
-    tenantId = initEvent?.tenant_id ?? null;
-  }
-
-  if (tenantId) {
-    await service.from("payment_events").insert({
-      tenant_id: tenantId,
-      order_id: order?.id ?? null,
-      provider: "mpesa_daraja",
-      event_type: succeeded ? "stk_callback_success" : "stk_callback_failed",
-      mpesa_receipt_number: receipt,
-      checkout_request_id: cb.CheckoutRequestID,
-      amount_kes: amount,
-      payer_phone: payerPhone,
-      result_code: String(cb.ResultCode ?? ""),
-      result_desc: cb.ResultDesc ?? null,
-      raw_payload: payload,
-    });
-  }
-
-  if (order) {
-    if (succeeded) {
-      await service
-        .from("tenant_orders")
-        .update({
-          payment_status: "paid_verified",
-          payment_verified_by: "daraja_callback",
-          mpesa_receipt_number: receipt,
-        })
-        .eq("id", order.id);
-    } else {
-      await service
-        .from("tenant_orders")
-        .update({
-          payment_status: "failed",
-        })
-        .eq("id", order.id)
-        .neq("payment_status", "paid_verified");
+    if (receiptOwner && receiptOwner.id !== order.id) {
+      return accepted();
     }
+
+    await service
+      .from("tenant_orders")
+      .update({
+        payment_status: "paid_verified",
+        payment_verified_by: "daraja_callback",
+        mpesa_receipt_number: receipt,
+        payment_environment: "sandbox",
+      })
+      .eq("id", order.id)
+      .neq("payment_status", "paid_verified");
+  } else if (order.payment_status !== "paid_verified" && query.resultCode && query.resultCode !== "0") {
+    await service
+      .from("tenant_orders")
+      .update({ payment_status: "failed" })
+      .eq("id", order.id)
+      .neq("payment_status", "paid_verified");
   }
 
-  return NextResponse.json({ ResultCode: 0, ResultDesc: "Accepted" });
+  return accepted();
 }
