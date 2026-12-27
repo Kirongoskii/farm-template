@@ -181,11 +181,11 @@ export default function Navbar() {
           <span className="whitespace-nowrap max-[420px]:hidden">{site.name}</span>
           <span className="whitespace-nowrap min-[421px]:hidden">{site.shortName}</span>
         </Link>
-        <nav className="hidden gap-[30px] text-[15px] font-medium min-[1001px]:flex" aria-label="Main">
+        <nav className="hidden items-center gap-5 text-[14px] font-medium min-[1001px]:flex min-[1180px]:gap-[26px] min-[1180px]:text-[15px]" aria-label="Main">
           {site.nav.map((l) => (
-            <Link key={l.href} href={to(l.href)} className="no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]">{l.label}</Link>
+            <Link key={l.href} href={to(l.href)} className="whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]">{l.label}</Link>
           ))}
-          <Link href="/orders" className={"no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/orders" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/orders" ? "page" : undefined} data-nav-orders>My Orders</Link>
+          <Link href="/orders" className={"whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/orders" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/orders" ? "page" : undefined} data-nav-orders>My Orders</Link>
           <Link href="/admin" className={"whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/admin" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/admin" ? "page" : undefined} data-nav-owner>Owner Portal</Link>
         </nav>
         <Link href={to(site.cta.href)} className={buttonClass("accent", "sm", "max-[760px]:!min-h-[38px] max-[760px]:!px-4")} onClick={() => setOpen(false)}>{site.cta.label}</Link>

@@ -147,7 +147,7 @@ export default function OwnerSignIn({
             </div>
           ) : (
             <>
-              <div className="mb-5 flex rounded-full border border-brown/15 bg-cream p-1" role="tablist" aria-label="Sign-in method">
+              <div className="mb-5 flex flex-col gap-1 rounded-2xl border border-brown/15 bg-cream p-1 sm:flex-row sm:rounded-full" role="tablist" aria-label="Sign-in method">
                 <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchMode("password")}>
                   Email &amp; Password
                 </button>
