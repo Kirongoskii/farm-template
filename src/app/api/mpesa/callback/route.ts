@@ -132,7 +132,8 @@ export async function POST(req: Request) {
   const querySuccess = query.resultCode === "0";
   const amountMatches = amount != null && amount === Math.round(Number(order.total_kes));
   const verifiedPaid = callbackSuccess && querySuccess && amountMatches && !!receipt;
-  const queryUnavailable = query.resultCode == null;
+  // 4999 means Safaricom is still processing, so it is not a final failure.
+  const queryUnavailable = query.resultCode == null || query.resultCode === "4999";
   const confirmedFailure = !verifiedPaid && !queryUnavailable && query.resultCode !== "0";
 
   // A temporary inability to confirm with Safaricom must not lock the checkout
