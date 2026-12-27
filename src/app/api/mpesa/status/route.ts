@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { loadMeadowlayOrder, phonesMatch, publicPaymentState } from "@/lib/mpesa";
+import { reconcileMeadowlayPayment } from "@/lib/mpesa-reconcile";
 import { createServiceSupabaseClient } from "@/lib/supabase/server";
 
 export async function POST(req: Request) {
@@ -21,11 +22,12 @@ export async function POST(req: Request) {
   if (!order || !phonesMatch(order.customer_phone, phone)) {
     return NextResponse.json({ error: "We could not match that order." }, { status: 404 });
   }
+  const current = await reconcileMeadowlayPayment(order);
   return NextResponse.json({
     ok: true,
-    order_code: order.order_code,
-    payment_state: publicPaymentState(order.payment_status),
-    sandbox: order.payment_environment !== "production",
-    amount_kes: order.total_kes,
+    order_code: current.order_code,
+    payment_state: publicPaymentState(current.payment_status),
+    sandbox: current.payment_environment !== "production",
+    amount_kes: current.total_kes,
   });
 }

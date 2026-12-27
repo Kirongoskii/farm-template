@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { site, formatPrice, waLink, optionLabel } from "@/config/site";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { readMyOrders, saveMyOrder, removeMyOrder, readLocalOrders } from "@/lib/orders-client";
+import MpesaPayPanel from "@/components/orders/MpesaPayPanel";
 import type { OrderStatus } from "@/lib/orders";
 
 type BuyerOrder = {
@@ -81,7 +82,7 @@ function Progress({ status }: { status: OrderStatus }) {
   );
 }
 
-function OrderCard({ o, onRemove }: { o: BuyerOrder; onRemove?: (id: string) => void }) {
+function OrderCard({ o, phone, onRemove }: { o: BuyerOrder; phone?: string; onRemove?: (id: string) => void }) {
   const shell = optionLabel(undefined, o.option);
   const help = waLink("Hi " + site.name + ", I have a question about my order " + o.id + ".");
   const detail = (label: string, value: string) => (
@@ -107,6 +108,7 @@ function OrderCard({ o, onRemove }: { o: BuyerOrder; onRemove?: (id: string) => 
         {detail("Delivery day", o.deliveryDay || "To be confirmed")}
         {o.notes ? detail("Notes", o.notes) : null}
       </dl>
+      {phone ? <MpesaPayPanel orderCode={o.id} phone={phone} /> : null}
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <a href={help} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] items-center rounded-full bg-[#25D366] px-4 text-[14px] font-semibold text-white no-underline hover:opacity-90">
           Need help? Message on WhatsApp
@@ -123,6 +125,7 @@ function OrderCard({ o, onRemove }: { o: BuyerOrder; onRemove?: (id: string) => 
 
 export default function MyOrders() {
   const [orders, setOrders] = useState<BuyerOrder[]>([]);
+  const [phones, setPhones] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -150,6 +153,9 @@ export default function MyOrders() {
       const byId = new Map(list.map((o) => [o.id.toLowerCase(), o]));
       const ordered = all.map((r) => byId.get(r.id.toLowerCase())).filter((o): o is BuyerOrder => !!o);
       setOrders(ordered);
+      const nextPhones: Record<string, string> = {};
+      for (const r of all) nextPhones[r.id.toLowerCase()] = r.phone;
+      setPhones(nextPhones);
       setMissing(all.filter((r) => !byId.has(r.id.toLowerCase())).map((r) => r.id));
       setUpdatedAt(new Date().toLocaleTimeString("en-KE", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Nairobi" }));
     } catch {
@@ -212,7 +218,7 @@ export default function MyOrders() {
             <div>
               <h3 className="label mb-3 text-brown-soft">Pending orders ({pending.length})</h3>
               {pending.length ? (
-                <div className="grid gap-4" data-pending-list>{pending.map((o) => <OrderCard key={o.id} o={o} onRemove={remove} />)}</div>
+                <div className="grid gap-4" data-pending-list>{pending.map((o) => <OrderCard key={o.id} o={o} phone={phones[o.id.toLowerCase()]} onRemove={remove} />)}</div>
               ) : (
                 <p className="rounded-2xl border border-line bg-white/40 p-5 text-brown-soft">No pending orders right now.</p>
               )}
@@ -220,7 +226,7 @@ export default function MyOrders() {
             {past.length > 0 && (
               <div>
                 <h3 className="label mb-3 text-brown-soft">Past orders ({past.length})</h3>
-                <div className="grid gap-4" data-past-list>{past.map((o) => <OrderCard key={o.id} o={o} onRemove={remove} />)}</div>
+                <div className="grid gap-4" data-past-list>{past.map((o) => <OrderCard key={o.id} o={o} phone={phones[o.id.toLowerCase()]} onRemove={remove} />)}</div>
               </div>
             )}
             {missing.length > 0 && !loading && (
@@ -255,7 +261,7 @@ export default function MyOrders() {
           </div>
           {lstate === "found" && found && (
             <div className="mt-5 grid gap-3" data-lookup-result>
-              <OrderCard o={found} />
+              <OrderCard o={found} phone={lphone.trim()} />
               {orders.some((o) => o.id === found.id) || savedFound ? (
                 <p className="text-[14px] text-brown-soft">This order is saved on this device.</p>
               ) : (
