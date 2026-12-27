@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { site } from "@/config/site";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import OwnerSignIn from "@/components/admin/OwnerSignIn";
 import OperationsPortal from "@/components/admin/OperationsPortal";
 import UnlinkedAccount from "@/components/admin/UnlinkedAccount";
+import SetPasswordPanel from "@/components/admin/SetPasswordPanel";
 import type {
   CatalogItem,
   DeliveryZone,
@@ -21,13 +22,22 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
 };
 
-async function AdminContent() {
+type AdminSearch = { code?: string; type?: string; error?: string; error_description?: string };
+
+async function AdminContent({ searchParams }: { searchParams: Promise<AdminSearch> }) {
   await connection();
   if (!site.features.adminDashboard) notFound();
 
+  const params = await searchParams;
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return <OwnerSignIn configMissing />;
+  }
+
+  if (params.code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(params.code);
+    if (error) redirect("/admin?link=expired");
+    redirect(params.type === "recovery" ? "/admin?setup=password" : "/admin");
   }
 
   const {
@@ -35,7 +45,7 @@ async function AdminContent() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return <OwnerSignIn />;
+    return <OwnerSignIn linkError={Boolean(params.error) || (params as AdminSearch & { link?: string }).link === "expired"} />;
   }
 
   const { data: rawMemberships } = await supabase
@@ -90,20 +100,25 @@ async function AdminContent() {
       .limit(25),
   ]);
 
+  const setupPassword = (params as AdminSearch & { setup?: string }).setup === "password" || params.type === "recovery";
+
   return (
-    <OperationsPortal
-      userEmail={user.email ?? ""}
-      userId={user.id}
-      memberships={memberships}
-      initialCatalog={(catalogRes.data as CatalogItem[]) ?? []}
-      initialZones={(zonesRes.data as DeliveryZone[]) ?? []}
-      initialOrders={(ordersRes.data as TenantOrder[]) ?? []}
-      initialPaymentEvents={(eventsRes.data as PaymentEvent[]) ?? []}
-    />
+    <>
+      <SetPasswordPanel forceOpen={setupPassword} />
+      <OperationsPortal
+        userEmail={user.email ?? ""}
+        userId={user.id}
+        memberships={memberships}
+        initialCatalog={(catalogRes.data as CatalogItem[]) ?? []}
+        initialZones={(zonesRes.data as DeliveryZone[]) ?? []}
+        initialOrders={(ordersRes.data as TenantOrder[]) ?? []}
+        initialPaymentEvents={(eventsRes.data as PaymentEvent[]) ?? []}
+      />
+    </>
   );
 }
 
-export default function AdminPage() {
+export default function AdminPage({ searchParams }: { searchParams: Promise<AdminSearch> }) {
   return (
     <Suspense
       fallback={
@@ -112,7 +127,7 @@ export default function AdminPage() {
         </div>
       }
     >
-      <AdminContent />
+      <AdminContent searchParams={searchParams} />
     </Suspense>
   );
 }

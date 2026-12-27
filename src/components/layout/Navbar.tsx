@@ -60,6 +60,7 @@ export default function Navbar() {
       { label: "Quality", href: "#quality" },
       { label: "Wholesale", href: "#distribution" },
       { label: "Track Order", href: "/orders" },
+      { label: "Owner Portal", href: "/admin" },
     ];
     return (
       <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DCE6F0] bg-white/95 text-[#0F172A] backdrop-blur-md">
@@ -185,6 +186,7 @@ export default function Navbar() {
             <Link key={l.href} href={to(l.href)} className="no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]">{l.label}</Link>
           ))}
           <Link href="/orders" className={"no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/orders" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/orders" ? "page" : undefined} data-nav-orders>My Orders</Link>
+          <Link href="/admin" className={"whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/admin" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/admin" ? "page" : undefined} data-nav-owner>Owner Portal</Link>
         </nav>
         <Link href={to(site.cta.href)} className={buttonClass("accent", "sm", "max-[760px]:!min-h-[38px] max-[760px]:!px-4")} onClick={() => setOpen(false)}>{site.cta.label}</Link>
         <button
@@ -215,6 +217,9 @@ export default function Navbar() {
             ))}
             <li>
               <Link href="/orders" className="block py-3.5 font-display text-2xl no-underline" onClick={() => setOpen(false)} data-nav-orders-mobile>My Orders</Link>
+            </li>
+            <li className="border-t border-line">
+              <Link href="/admin" className="block py-3.5 font-display text-2xl no-underline" onClick={() => setOpen(false)} data-nav-owner-mobile>Owner Portal</Link>
             </li>
           </ul>
         </nav>

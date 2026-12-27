@@ -76,6 +76,7 @@ export default function Footer() {
               <FooterLink key={l.href} href={l.href} className="w-max no-underline hover:underline hover:underline-offset-4">{l.label}</FooterLink>
             ))}
             <FooterLink href="/orders" className="w-max no-underline hover:underline hover:underline-offset-4">My Orders</FooterLink>
+            <FooterLink href="/admin" className="w-max no-underline hover:underline hover:underline-offset-4">Owner Portal</FooterLink>
           </div>
           <div className="flex flex-col gap-2">
             <p className="label mb-2 opacity-70">Say hello</p>
