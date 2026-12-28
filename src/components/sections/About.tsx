@@ -11,7 +11,6 @@ export default function About() {
       <div className="grid items-center gap-x-[var(--gap)] gap-y-9 min-[1001px]:grid-cols-12">
         <Photo src={a.image.src} alt={a.image.alt} className="aspect-[4/3] min-[1001px]:col-span-7" sizes="(max-width: 1000px) 100vw, 58vw" />
         <Reveal className="flex flex-col gap-5 min-[1001px]:col-span-4 min-[1001px]:col-start-9">
-          <p className="label">{a.label}</p>
           <h2 className="h2" id="about-title">{a.title} <em>{a.titleEm}</em></h2>
           {a.paragraphs.map((t, i) => (
             <p key={i} className={i ? "text-brown-soft" : ""}>{t}</p>
@@ -24,7 +23,7 @@ export default function About() {
           <Reveal key={s.label} delay={i * 80} className="border-t-[1.5px] border-brown pt-[18px]">
             <dt className="font-display text-[56px] font-[350] leading-none tracking-[-.035em] min-[761px]:text-[clamp(52px,6.4vw,104px)]">{s.value}</dt>
             <dd className="mt-3.5 text-[15px] leading-snug text-brown-soft">
-              <b className="mb-1.5 block font-mono text-xs font-medium uppercase tracking-[.09em] text-brown">{s.label}</b>
+              <b className="mb-1.5 block text-[15px] font-semibold text-brown">{s.label}</b>
               {s.detail}
             </dd>
           </Reveal>

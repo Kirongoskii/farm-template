@@ -19,7 +19,7 @@ export default function Gallery() {
           >
             <Image src={im.src} alt={im.alt} fill sizes="(max-width: 760px) 78vw, 50vw" className="object-cover" />
             {im.caption && (
-              <span className="label absolute bottom-3 left-3 rounded-full bg-[rgba(27,17,6,.6)] px-3 py-1.5 text-[11px] text-cream backdrop-blur-sm">{im.caption}</span>
+              <span className="label absolute bottom-3 left-3 rounded-md bg-[rgba(27,17,6,.7)] px-2.5 py-1 text-[12px] text-cream">{im.caption}</span>
             )}
           </Reveal>
         ))}

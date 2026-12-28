@@ -54,42 +54,9 @@ export default function BottleStage({ active }: { active: BottleKey }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       data-bottle-stage={active}
-      className="relative h-full w-full overflow-hidden border border-[#DCE6F0] bg-[#F2F3F5] shadow-[0_24px_48px_-32px_rgba(9,43,77,0.28)]"
+      className="relative h-full w-full overflow-hidden bg-[#EFF1F3]"
       style={{ perspective: "1200px" }}
     >
-      {/* Subtle radial studio softbox highlight behind the bottle */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 50% 48%, rgba(255,255,255,0.72) 0%, rgba(242,243,245,0.35) 46%, rgba(220,230,240,0.22) 100%)",
-        }}
-      />
-
-      {/* Subtle sunlit water-caustics top ribbon */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-12 overflow-hidden">
-        <Image
-          src="/water/water-caustics-surface.webp"
-          alt=""
-          fill
-          sizes="(max-width: 900px) 92vw, 44vw"
-          className="object-cover opacity-30"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0C355E]/10 via-[#F2F3F5]/65 to-[#F2F3F5]" />
-      </div>
-
-      {/* Crisp brand top hairline */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[3px] bg-gradient-to-r from-[#092B4D] via-[#1B6BB5] to-[#092B4D]/50" />
-
-      {/* Quiet studio corner spec */}
-      <div className="pointer-events-none absolute left-4 top-3.5 z-10 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.12em] text-[#092B4D]/80">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#1B6BB5]" />
-        <span>Sealed at Source</span>
-      </div>
-      <div className="pointer-events-none absolute right-4 top-3.5 z-10 font-mono text-[10px] uppercase tracking-[.12em] text-[#092B4D]/65">
-        pH 7.4
-      </div>
 
       {/* Preload hidden images so swaps are instantaneous */}
       <div className="sr-only" aria-hidden="true">
@@ -101,7 +68,7 @@ export default function BottleStage({ active }: { active: BottleKey }) {
       {/* Active bottle with keyed swap animation + continuous breathing float + pointer 3D tilt */}
       <div
         key={active}
-        className="water-bottle-swap absolute inset-0 flex items-center justify-center px-5 pb-10 pt-8 min-[761px]:px-7 min-[761px]:pb-11 min-[761px]:pt-9"
+        className="water-bottle-swap absolute inset-0 flex items-center justify-center px-5 pb-9 pt-3 min-[761px]:px-7 min-[761px]:pb-10 min-[761px]:pt-4"
       >
         <div
           className="relative h-full w-full max-w-[360px] transition-transform duration-300 ease-out"
@@ -120,7 +87,7 @@ export default function BottleStage({ active }: { active: BottleKey }) {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-4 bottom-2.5 z-10 flex items-center justify-between gap-2 border-t border-[#DCE6F0] pt-2 font-mono text-[10.5px] uppercase tracking-[.1em] text-[#092B4D]/80">
+      <div className="pointer-events-none absolute inset-x-4 bottom-2.5 z-10 flex items-center justify-between gap-2 pt-2 text-[12.5px] text-[#092B4D]/80">
         <span>{current.caption}</span>
         <span className="font-medium text-[#1B6BB5]">{current.badge}</span>
       </div>

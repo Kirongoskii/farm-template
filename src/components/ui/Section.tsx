@@ -17,12 +17,11 @@ export function Section({ id, tone = "light", className = "", children, ...rest 
 }
 
 /** Eyebrow label + serif heading with an italic second half, the house style. */
-export function SectionHeading({ label, title, titleEm, id, intro, light = false, className = "" }: { label: string; title: string; titleEm?: string; id?: string; intro?: string; light?: boolean; className?: string }) {
+export function SectionHeading({ title, titleEm, id, intro, light = false, className = "" }: { label: string; title: string; titleEm?: string; id?: string; intro?: string; light?: boolean; className?: string }) {
   return (
     <div className={"mb-[clamp(36px,5vw,64px)] max-w-3xl " + className}>
-      <p className={"label mb-4 " + (light ? "text-cream/80" : "")}>{label}</p>
       <h2 className="h2" id={id}>
-        {title} {titleEm && <em>{titleEm}</em>}
+        {title} {titleEm}
       </h2>
       {intro && <p className={"mt-5 max-w-[52ch] text-[16.5px] " + (light ? "text-cream/80" : "text-brown-soft")}>{intro}</p>}
     </div>

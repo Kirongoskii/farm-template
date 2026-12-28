@@ -10,7 +10,6 @@ export default function Process() {
     <Section id={p.id} tone="dark" aria-labelledby="process-title">
       <div className="grid items-center gap-x-[var(--gap)] gap-y-11 min-[1001px]:grid-cols-12">
         <Reveal className="flex flex-col gap-5 min-[1001px]:col-span-6">
-          <p className="label">{p.label}</p>
           <h2 className="h2" id="process-title">{p.title} <em>{p.titleEm}</em></h2>
           <p className="max-w-[46ch] text-[16.5px] text-cream/80">{p.lede}</p>
           <p className="label text-accent">{site.contact.hours}</p>

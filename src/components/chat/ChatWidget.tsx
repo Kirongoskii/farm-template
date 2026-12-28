@@ -22,6 +22,24 @@ export default function ChatWidget() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  // Keep the launcher out of the way of the hero's order button.
+  useEffect(() => {
+    if (onWater) return;
+    const check = () => {
+      const hero = document.getElementById("top");
+      const track = document.querySelector(".eggs__track")?.getBoundingClientRect();
+      const inCarton = !!track && track.top < window.innerHeight * 0.5 && track.bottom > window.innerHeight * 0.5;
+      const ord = document.getElementById("order")?.getBoundingClientRect();
+      const inOrder = !!ord && ord.top < window.innerHeight * 0.6 && ord.bottom > window.innerHeight * 0.4;
+      setPastHero(!inCarton && !inOrder && (hero ? hero.getBoundingClientRect().bottom < window.innerHeight * 0.5 : window.scrollY > 320));
+    };
+    const raf = requestAnimationFrame(check);
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
+  }, [pathname, onWater]);
+  const tucked = !onWater && !open && !pastHero;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -94,6 +112,8 @@ export default function ChatWidget() {
         ref={launcherRef}
         type="button"
         data-chat-launcher
+        tabIndex={tucked ? -1 : 0}
+        aria-hidden={tucked || undefined}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls="farm-chat"
@@ -107,7 +127,7 @@ export default function ChatWidget() {
         className={
           onWater
             ? "group fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_10px_24px_-10px_rgba(9,43,77,.6)] transition-[transform,background-color] duration-300 hover:bg-[#1B6BB5]"
-            : "fixed bottom-4 left-4 z-[45] flex h-12 items-center gap-2 rounded-full bg-brown pl-3.5 pr-4 text-cream shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-transform duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-14 min-[761px]:gap-2.5 min-[761px]:pl-4 min-[761px]:pr-5"
+            : "fixed bottom-4 left-4 z-[45] flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-brown text-cream min-[761px]:w-auto min-[761px]:pl-3 min-[761px]:pr-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-[transform,opacity] duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-12 " + (tucked ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100")
         }
       >
         {open ? (
@@ -121,8 +141,7 @@ export default function ChatWidget() {
           </span>
         ) : (
           <>
-            <span className="text-[14.5px] font-semibold">{open ? "Close" : "Ask us"}</span>
-            {!open && <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-cream bg-accent" aria-hidden="true" />}
+            <span className="hidden text-[14.5px] font-semibold min-[761px]:inline">{open ? "Close" : "Ask us"}</span>
           </>
         )}
       </button>

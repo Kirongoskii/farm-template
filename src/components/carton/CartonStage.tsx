@@ -248,7 +248,6 @@ export default function CartonStage({ onFail }: { onFail: () => void }) {
         </div>
 
         <div className="wrap eggs__head">
-          <p className="label">{c.label}</p>
           <h2 className="h2" id="eggs-title">
             <span className="t t--a" ref={taRef}>{c.title} <em>{c.titleEm}</em></span>
             <span className="t t--b" aria-hidden="true" ref={tbRef}>{c.orderTitle} <em>{c.orderTitleEm}</em></span>

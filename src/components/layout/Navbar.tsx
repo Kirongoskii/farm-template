@@ -55,9 +55,7 @@ export default function Navbar() {
   if (onWater) {
     const waterLinks = [
       { label: "Farm", href: "/" },
-      { label: "Water", href: "/water" },
       { label: "Products", href: "#products" },
-      { label: "Quality", href: "#quality" },
       { label: "Wholesale", href: "#distribution" },
       { label: "Track Order", href: "/orders" },
       { label: "Owner Portal", href: "/admin" },
@@ -71,7 +69,7 @@ export default function Navbar() {
             aria-label="Kabudho Springs, home"
             onClick={() => setOpen(false)}
           >
-            Kabudho <em className="text-[#1B6BB5]">Springs</em>
+            Kabudho <span className="text-[#1B6BB5]">Springs</span>
           </Link>
 
           <nav className="hidden items-center gap-6 text-[14px] font-normal min-[901px]:flex" aria-label="Water navigation">
@@ -182,7 +180,7 @@ export default function Navbar() {
           <span className="whitespace-nowrap min-[421px]:hidden">{site.shortName}</span>
         </Link>
         <nav className="hidden items-center gap-5 text-[14px] font-medium min-[1001px]:flex min-[1180px]:gap-[26px] min-[1180px]:text-[15px]" aria-label="Main">
-          {site.nav.map((l) => (
+          {site.nav.filter((l) => ["#products", "/water", "#story", "#delivery"].includes(l.href)).map((l) => (
             <Link key={l.href} href={to(l.href)} className="whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]">{l.label}</Link>
           ))}
           <Link href="/orders" className={"whitespace-nowrap no-underline opacity-90 hover:opacity-100 hover:underline hover:underline-offset-[5px]" + (pathname === "/orders" ? " underline underline-offset-[5px]" : "")} aria-current={pathname === "/orders" ? "page" : undefined} data-nav-orders>My Orders</Link>

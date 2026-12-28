@@ -221,7 +221,7 @@ export default function OrderForm({
                   setV((o) => ({ ...o, productId: first.id, option: firstOpt }));
                 }}
                 className={
-                  "rounded-full border px-4 py-2 font-mono text-[12px] font-medium uppercase tracking-[.07em] transition-colors " +
+                  "rounded-full border px-4 py-2 text-[14px] font-medium transition-colors " +
                   (active
                     ? isWater
                       ? "border-[#0C355E] bg-[#0C355E] text-white !rounded-none"

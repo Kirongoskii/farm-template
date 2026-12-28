@@ -15,7 +15,7 @@
   --color-line-cream: color-mix(in srgb, var(--c-cream) 28%, transparent);
   --font-display: var(--ff-display);
   --font-sans: var(--ff-body);
-  --font-mono: var(--ff-mono);
+  --font-mono: var(--ff-body);
 }
 
 :root {
@@ -35,15 +35,15 @@ body {
   background: var(--c-cream); color: var(--c-brown); font-family: var(--ff-body);
   font-size: clamp(16px, 1.15vw, 18px); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
-em { font-family: var(--ff-display); font-style: italic; font-weight: 400; }
+em { font-family: inherit; font-style: normal; font-weight: inherit; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* shared type */
 .wrap { width: 100%; max-width: 1400px; margin-inline: auto; padding-inline: var(--pad); }
-.label { font-family: var(--ff-mono); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; font-weight: 500; line-height: 1.4; }
-.display { font-family: var(--ff-display); font-weight: 380; font-size: clamp(46px, 8.2vw, 132px); line-height: .96; letter-spacing: -.028em; }
+.label { font-family: var(--ff-body); font-size: 13.5px; letter-spacing: 0; text-transform: none; font-weight: 500; line-height: 1.4; }
+.display { font-family: var(--ff-display); font-weight: 380; font-size: clamp(44px, 7vw, 108px); line-height: .96; letter-spacing: -.028em; }
 .h2 { font-family: var(--ff-display); font-weight: 380; font-size: clamp(36px, 4.6vw, 72px); line-height: 1.02; letter-spacing: -.022em; text-wrap: balance; }
-.h2 em { font-weight: 340; }
+.h2 em { font-weight: inherit; }
 
 /* liquid glass (idea from KokonutUI, MIT): blur + saturation, a faint SVG displacement, specular edges */
 .glass {
@@ -53,7 +53,7 @@ em { font-family: var(--ff-display); font-style: italic; font-weight: 400; }
   transition: background .35s var(--ease), box-shadow .35s var(--ease);
 }
 .glass--solid {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--c-cream) 84%, transparent), color-mix(in srgb, var(--c-cream) 62%, transparent));
+  background: color-mix(in srgb, var(--c-cream) 94%, transparent);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 color-mix(in srgb, var(--c-brown) 10%, transparent), inset 0 0 0 1px rgba(255,255,255,.35), 0 14px 34px -20px color-mix(in srgb, var(--c-brown) 55%, transparent);
 }
 @supports (backdrop-filter: url(#liquid)) { .glass { backdrop-filter: url(#liquid) blur(12px) saturate(1.5); } }
@@ -70,8 +70,8 @@ em { font-family: var(--ff-display); font-style: italic; font-weight: 400; }
 .hero.hen-on .hero__media > * { filter: blur(13px) saturate(.75) brightness(.66); transform: scale(1.12); }
 .hero__shade {
   background:
-    radial-gradient(circle var(--hr, 420px) at var(--hx, 70%) var(--hy, 60%), color-mix(in srgb, var(--c-accent) 26%, transparent), color-mix(in srgb, var(--c-accent) 8%, transparent) 55%, transparent 100%),
-    linear-gradient(180deg, rgba(27,17,6,.5) 0%, rgba(27,17,6,.1) 30%, rgba(27,17,6,.15) 50%, rgba(27,17,6,.78) 100%);
+    linear-gradient(90deg, rgba(27,17,6,.78) 0%, rgba(27,17,6,.55) 35%, rgba(27,17,6,.15) 62%, rgba(27,17,6,0) 80%),
+    linear-gradient(180deg, rgba(27,17,6,.45) 0%, rgba(27,17,6,.05) 28%, rgba(27,17,6,.12) 52%, rgba(27,17,6,.82) 100%);
 }
 .hero__hen { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease); }
 .hero__hen canvas { width: 100%; height: 100%; display: block; }
@@ -306,4 +306,12 @@ body[data-basket-open="true"] [data-chat-panel] {
   body[data-basket-open="true"] [data-chat-panel] {
     bottom: 144px;
   }
+}
+
+/* Keep the hero headline readable on short laptop screens */
+@media (max-height: 620px) and (min-width: 761px) {
+  .hero .display { font-size: clamp(44px, 11vh, 72px); }
+}
+@media (max-width: 760px) {
+  .hero__shade { background: linear-gradient(180deg, rgba(27,17,6,.5) 0%, rgba(27,17,6,.05) 22%, rgba(27,17,6,.55) 48%, rgba(27,17,6,.9) 100%); }
 }

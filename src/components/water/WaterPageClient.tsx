@@ -34,7 +34,7 @@ type CalcLine = {
 };
 
 const ROUTE_TICKER =
-  "WEDNESDAY & SATURDAY ROUTES · WESTLANDS · KILIMANI · KAREN · LAVINGTON · KILELESHWA · RUNDA · GIGIRI · LIMURU · KIAMBU · SAME-DAY BULK DISPATCH · ";
+  "Wednesday and Saturday deliveries to Westlands · Kilimani · Karen · Lavington · Kileleshwa · Runda · Gigiri · Limuru · Kiambu · Same-day bulk dispatch · ";
 
 const COMPARISON_ROWS = [
   {
@@ -78,7 +78,7 @@ const FORMAT_META: Record<
   "500ml": {
     id: "water-500ml",
     label: "500 ml",
-    kicker: "ON-THE-GO · 12 × 500 ML",
+    kicker: "On the go · 12 × 500 ml",
     pack: "Case of 12 × 500 ml",
     unitValue: "KSh 40 / bottle",
     useCase: "Retail shelves, commutes, meetings & events",
@@ -87,7 +87,7 @@ const FORMAT_META: Record<
   "5l": {
     id: "water-5l",
     label: "5 L",
-    kicker: "FAMILY HANDLE · 5 LITRES",
+    kicker: "Family handle · 5 litres",
     pack: "Single 5 L carry bottle",
     unitValue: "KSh 36 / L",
     useCase: "Home kitchens, road trips & family tables",
@@ -96,7 +96,7 @@ const FORMAT_META: Record<
   "18l": {
     id: "water-18l",
     label: "18 L",
-    kicker: "OFFICE & HOME · 18 LITRES",
+    kicker: "Office and home · 18 litres",
     pack: "Returnable 18 L dispenser bottle",
     unitValue: "KSh 25 / L",
     useCase: "Offices, clinics, schools & home dispensers",
@@ -534,17 +534,13 @@ export default function WaterPageClient() {
           <div className="grid items-center gap-3.5 min-[901px]:grid-cols-12 min-[901px]:gap-x-9 min-[901px]:gap-y-0">
             {/* Block A: Eyebrow + Headline (top on both mobile & desktop) */}
             <div className="min-[901px]:col-span-6 min-[901px]:self-end">
-              <p className="water-enter flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.15em] text-[#1B6BB5] min-[901px]:text-[10.5px]">
-                <span className="inline-block h-[1px] w-5 bg-[#1B6BB5]" />
-                <span>Kabudho Springs · Kenyan Highland Water</span>
-              </p>
 
               <h1
                 id="water-hero-title"
                 className="water-enter-d1 mt-1.5 font-display text-[clamp(30px,7.5vw,52px)] font-light leading-[1.04] tracking-[-.025em] text-[#0C355E] min-[901px]:text-[clamp(32px,3.5vw,52px)]"
               >
                 Pure Highland{" "}
-                <em className="font-normal text-[#1B6BB5]">Spring Water.</em>
+                Spring Water.
               </h1>
 
               <p className="water-enter-d2 mt-2 hidden max-w-[46ch] text-[14.5px] leading-[1.55] text-[#475569] min-[901px]:block">
@@ -590,7 +586,7 @@ export default function WaterPageClient() {
 
                   {heroTab === "500ml" ? (
                     <div className="flex items-center gap-1 text-[12px]">
-                      <span className="font-mono uppercase tracking-[.08em] text-[#64748B]">Cap:</span>
+                      <span className="text-[#64748B]">Cap:</span>
                       {(["classic", "sports"] as const).map((cap) => (
                         <button
                           key={cap}
@@ -608,7 +604,7 @@ export default function WaterPageClient() {
                       ))}
                     </div>
                   ) : (
-                    <span className="font-mono text-[10.5px] uppercase tracking-[.08em] text-[#475569]">
+                    <span className="text-[12.5px] text-[#475569]">
                       {FORMAT_META[heroTab].pack}
                     </span>
                   )}
@@ -616,7 +612,7 @@ export default function WaterPageClient() {
 
                 {activeHeroProduct && (
                   <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-[13.5px]">
-                    <span className="font-mono text-[11.5px] text-[#1B6BB5]">
+                    <span className="text-[12.5px] text-[#1B6BB5]">
                       {FORMAT_META[heroTab].unitValue}
                     </span>
                     <span className="font-display text-[20px] font-normal text-[#0C355E]">
@@ -659,7 +655,7 @@ export default function WaterPageClient() {
 
         {/* Commercial trust strip */}
         <div className="border-t border-[#DCE6F0] bg-white">
-          <div className="mx-auto grid max-w-[1360px] grid-cols-2 divide-y divide-[#DCE6F0] px-5 text-[12.5px] min-[761px]:grid-cols-4 min-[761px]:divide-x min-[761px]:divide-y-0 min-[901px]:px-12">
+          <div className="mx-auto grid max-w-[1360px] grid-cols-2 gap-x-4 px-5 py-1 text-[12.5px] min-[761px]:grid-cols-4 min-[901px]:px-12">
             {[
               { k: "Source", v: "Kenyan Highland Spring" },
               { k: "Purification", v: "Multi-Stage UV & Ozone" },
@@ -667,7 +663,7 @@ export default function WaterPageClient() {
               { k: "Distribution", v: "Retail, Office & Wholesale" },
             ].map((item) => (
               <div key={item.k} className="px-2.5 py-2.5 first:pl-0 min-[761px]:px-5">
-                <p className="font-mono text-[9.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                <p className="text-[12.5px] text-[#1B6BB5]">
                   {item.k}
                 </p>
                 <p className="mt-0.5 font-medium text-[#0C355E]">{item.v}</p>
@@ -682,7 +678,7 @@ export default function WaterPageClient() {
         aria-label="Nairobi and Kiambu delivery routes"
         className="water-marquee-wrap overflow-hidden border-b border-[#DCE6F0] bg-[#F4F8FC] py-2.5"
       >
-        <div className="water-marquee font-mono text-[10.5px] uppercase tracking-[.16em] text-[#0C355E]/85">
+        <div className="water-marquee text-[12.5px] text-[#0C355E]/85">
           <span className="shrink-0 pr-6">{ROUTE_TICKER}</span>
           <span className="shrink-0 pr-6" aria-hidden="true">{ROUTE_TICKER}</span>
         </div>
@@ -697,14 +693,11 @@ export default function WaterPageClient() {
         <div className="mx-auto max-w-[1360px] px-6 min-[961px]:px-14">
           <div className="water-reveal flex flex-wrap items-end justify-between gap-5 border-b border-[#DCE6F0] pb-6">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-                Bottle Lineup
-              </p>
               <h2
                 id="water-products-title"
                 className="mt-1.5 font-display text-[clamp(28px,3.6vw,46px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
               >
-                Every format, <em className="text-[#1B6BB5]">sealed fresh.</em>
+                Every format, sealed fresh.
               </h2>
             </div>
 
@@ -773,13 +766,13 @@ export default function WaterPageClient() {
                   className={`water-reveal ${stagger} water-card flex flex-col border border-[#DCE6F0] bg-white`}
                 >
                   {/* Studio photo frame */}
-                  <div className="relative aspect-[4/4.1] w-full overflow-hidden border-b border-[#DCE6F0] bg-[#F2F3F5]">
+                  <div className="relative aspect-[4/4.1] w-full overflow-hidden bg-[#EFF1F3]">
                     {item.badge && (
-                      <span className="absolute left-3.5 top-3.5 z-10 bg-[#0C355E] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[.1em] text-white">
+                      <span className="absolute left-3.5 top-3.5 z-10 bg-[#0C355E] px-2.5 py-1 text-[12.5px] text-white">
                         {item.badge}
                       </span>
                     )}
-                    <span className="absolute right-3.5 top-3.5 z-10 border border-[#DCE6F0] bg-white/90 px-2 py-0.5 font-mono text-[10.5px] font-medium text-[#0C355E]">
+                    <span className="absolute right-3.5 top-3.5 z-10 border border-[#DCE6F0] bg-white/90 px-2 py-0.5 text-[12.5px] font-medium text-[#0C355E]">
                       {meta.unitValue}
                     </span>
                     <Image
@@ -793,7 +786,7 @@ export default function WaterPageClient() {
 
                   {/* Card body with strict baseline alignment */}
                   <div className="flex flex-1 flex-col p-5">
-                    <p className="truncate font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                    <p className="truncate text-[12.5px] text-[#1B6BB5]">
                       {meta.kicker}
                     </p>
 
@@ -809,7 +802,7 @@ export default function WaterPageClient() {
                     <div className="mt-auto pt-4">
                       {opts.length > 0 && (
                         <div>
-                          <p className="font-mono text-[10px] uppercase tracking-[.1em] text-[#64748B]">
+                          <p className="text-[12.5px] text-[#64748B]">
                             {item.optionLabel ?? "Option"}
                           </p>
                           <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -870,7 +863,7 @@ export default function WaterPageClient() {
                           </button>
                           <span
                             data-qty-val={item.id}
-                            className="min-w-[30px] text-center font-mono text-[13.5px] font-medium text-[#0C355E]"
+                            className="min-w-[30px] text-center text-[13.5px] font-medium text-[#0C355E]"
                           >
                             {qty}
                           </span>
@@ -921,7 +914,7 @@ export default function WaterPageClient() {
                           target="_blank"
                           rel="noopener noreferrer"
                           data-quick-wa={item.id}
-                          className="font-mono text-[11px] uppercase tracking-[.08em] text-[#475569] no-underline hover:text-[#1B6BB5] hover:underline"
+                          className="text-[12.5px] text-[#475569] no-underline hover:text-[#1B6BB5] hover:underline"
                         >
                           Quick WhatsApp order →
                         </a>
@@ -935,17 +928,17 @@ export default function WaterPageClient() {
           {/* Architectural Quick Pack Comparison Table (mobile-safe horizontal scroll) */}
           <div id="compare" className="water-reveal mt-10">
             <div className="mb-3 flex items-baseline justify-between gap-4">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+              <p className="text-[12.5px] text-[#1B6BB5]">
                 Quick Pack Comparison
               </p>
-              <span className="font-mono text-[10.5px] text-[#64748B] min-[761px]:hidden">
+              <span className="text-[12.5px] text-[#64748B] min-[761px]:hidden">
                 Swipe →
               </span>
             </div>
             <div className="overflow-x-auto border border-[#DCE6F0] bg-[#F4F8FC]">
               <table className="w-full min-w-[600px] border-collapse text-left text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-[#DCE6F0] font-mono text-[10px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                  <tr className="border-b border-[#DCE6F0] text-[12.5px] text-[#1B6BB5]">
                     <th className="px-4 py-3 font-medium">Format</th>
                     <th className="px-4 py-3 font-medium">Total Volume</th>
                     <th className="px-4 py-3 font-medium">Price (KSh)</th>
@@ -960,13 +953,13 @@ export default function WaterPageClient() {
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0C355E]">
                         {row.format}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[12.5px] text-[#475569]">
+                      <td className="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#475569]">
                         {row.volume}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 font-medium text-[#0C355E]">
                         {formatPrice(row.price)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3 font-mono text-[12.5px] text-[#1B6BB5]">
+                      <td className="whitespace-nowrap px-4 py-3 text-[12.5px] text-[#1B6BB5]">
                         {row.perLitre}
                       </td>
                       <td className="px-4 py-3 text-[#475569]">{row.packaging}</td>
@@ -990,14 +983,11 @@ export default function WaterPageClient() {
           <div className="water-reveal grid items-start gap-8 min-[961px]:grid-cols-12 min-[961px]:gap-10">
             {/* Left: Interactive Controls */}
             <div className="min-[961px]:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-                Supply Estimator
-              </p>
               <h2
                 id="water-calc-title"
                 className="mt-1.5 font-display text-[clamp(28px,3.4vw,42px)] font-light leading-[1.08] tracking-[-.02em] text-[#0C355E]"
               >
-                Estimate <em className="text-[#1B6BB5]">your supply.</em>
+                Estimate your supply.
               </h2>
               <p className="mt-2.5 max-w-[52ch] text-[14.5px] leading-relaxed text-[#475569]">
                 Pick your setting, headcount, and delivery cadence to get a balanced Kabudho
@@ -1006,7 +996,7 @@ export default function WaterPageClient() {
 
               {/* Setting toggle */}
               <div className="mt-6">
-                <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                <p className="text-[12.5px] text-[#0C355E]">
                   1. Setting
                 </p>
                 <div className="mt-2 grid grid-cols-1 gap-2 min-[480px]:grid-cols-3" role="group" aria-label="Select setting">
@@ -1047,7 +1037,7 @@ export default function WaterPageClient() {
               {/* People slider + quick preset pills */}
               <div className="mt-6">
                 <div className="flex items-baseline justify-between gap-3">
-                  <label htmlFor="calc-people" className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                  <label htmlFor="calc-people" className="text-[12.5px] text-[#0C355E]">
                     2. {calcSetting === "event" ? "Number of Guests" : "Number of People"}
                   </label>
                   <span data-calc-people-val className="font-display text-[24px] leading-none text-[#0C355E]">
@@ -1071,7 +1061,7 @@ export default function WaterPageClient() {
                     className="water-range"
                   />
                   <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10.5px] text-[#64748B]">Quick presets:</span>
+                    <span className="text-[12.5px] text-[#64748B]">Quick presets:</span>
                     <div className="flex flex-wrap gap-1.5">
                       {[4, 10, 12, 25, 40, 50].map((preset) => (
                         <button
@@ -1080,7 +1070,7 @@ export default function WaterPageClient() {
                           data-calc-preset={preset}
                           onClick={() => setCalcPeople(preset)}
                           className={
-                            "min-h-[36px] min-w-[40px] border px-2.5 text-[12.5px] font-mono transition-colors " +
+                            "min-h-[36px] min-w-[40px] border px-2.5 text-[12.5px] transition-colors " +
                             (calcPeople === preset
                               ? "border-[#1B6BB5] bg-[#0C355E] text-white"
                               : "border-[#DCE6F0] bg-white text-[#0C355E] hover:border-[#1B6BB5]")
@@ -1096,11 +1086,11 @@ export default function WaterPageClient() {
 
               {/* Delivery cadence */}
               <div className="mt-6">
-                <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#0C355E]">
+                <p className="text-[12.5px] text-[#0C355E]">
                   3. Delivery Cadence
                 </p>
                 {calcSetting === "event" ? (
-                  <p className="mt-2 inline-flex min-h-[40px] items-center border border-[#DCE6F0] bg-white px-3.5 font-mono text-[11.5px] uppercase tracking-[.1em] text-[#1B6BB5]">
+                  <p className="mt-2 inline-flex min-h-[40px] items-center border border-[#DCE6F0] bg-white px-3.5 text-[12.5px] text-[#1B6BB5]">
                     Single Event Dispatch · Chilled on Request
                   </p>
                 ) : (
@@ -1143,14 +1133,14 @@ export default function WaterPageClient() {
               >
                 <div className="flex items-baseline justify-between gap-3 border-b border-[#DCE6F0] pb-3.5">
                   <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[.13em] text-[#1B6BB5]">
+                    <p className="text-[12.5px] text-[#1B6BB5]">
                       Recommended Pack Mix
                     </p>
                     <h3 className="mt-1 font-display text-[22px] font-normal text-[#0C355E]">
                       {calcRecommendation.settingLabel}
                     </h3>
                   </div>
-                  <span className="font-mono text-[11px] uppercase tracking-[.08em] text-[#475569]">
+                  <span className="text-[12.5px] text-[#475569]">
                     {calcRecommendation.cadenceLabel}
                   </span>
                 </div>
@@ -1167,7 +1157,7 @@ export default function WaterPageClient() {
                         </p>
                         <p className="text-[12.5px] text-[#64748B]">{line.optionLabel}</p>
                       </div>
-                      <span className="shrink-0 font-mono text-[13.5px] font-medium text-[#0C355E]">
+                      <span className="shrink-0 text-[13.5px] font-medium text-[#0C355E]">
                         {formatPrice(line.unitPrice * line.quantity)}
                       </span>
                     </li>
@@ -1176,7 +1166,7 @@ export default function WaterPageClient() {
 
                 <div className="mt-2 border-t border-[#0C355E]/15 bg-[#F4F8FC] p-4">
                   <div className="flex items-baseline justify-between gap-3">
-                    <span className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#475569]">
+                    <span className="text-[12.5px] text-[#475569]">
                       Estimated Total ({calcRecommendation.totalLitres} L)
                     </span>
                     <span
@@ -1186,7 +1176,7 @@ export default function WaterPageClient() {
                       {formatPrice(calcRecommendation.total)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-right font-mono text-[11.5px] text-[#1B6BB5]">
+                  <p className="mt-1.5 text-right text-[12.5px] text-[#1B6BB5]">
                     ~{formatPrice(calcRecommendation.perPerson)} per{" "}
                     {calcSetting === "event" ? "guest" : "person"}
                   </p>
@@ -1239,7 +1229,7 @@ export default function WaterPageClient() {
                   className="object-cover transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.03]"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#092B4D]/75 via-[#092B4D]/20 to-transparent px-4 py-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[.14em] text-white/90">
+                  <p className="text-[12.5px] text-white/90">
                     Everyday Rituals · Crisp Highland Clarity
                   </p>
                 </div>
@@ -1248,14 +1238,11 @@ export default function WaterPageClient() {
 
             {/* Clean 4-row clickable typographic index */}
             <div className="min-[961px]:col-span-6">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-                Everyday Hydration
-              </p>
               <h2
                 id="water-rituals-title"
                 className="mt-1.5 font-display text-[clamp(28px,3.4vw,42px)] font-light leading-[1.08] tracking-[-.02em] text-[#0C355E]"
               >
-                Built for <em className="text-[#1B6BB5]">every setting.</em>
+                Built for every setting.
               </h2>
 
               <ul className="mt-5 divide-y divide-[#DCE6F0] border-y border-[#DCE6F0]">
@@ -1267,7 +1254,7 @@ export default function WaterPageClient() {
                       className="group flex w-full items-start justify-between gap-4 py-3.5 text-left transition-colors hover:bg-white/70"
                     >
                       <div className="flex items-baseline gap-3.5">
-                        <span className="font-mono text-[11px] text-[#1B6BB5]">{r.num}</span>
+                        <span className="text-[12.5px] text-[#1B6BB5]">{r.num}</span>
                         <div>
                           <p className="text-[15px] font-medium text-[#0C355E] group-hover:text-[#1B6BB5]">
                             {r.setting}{" "}
@@ -1278,7 +1265,7 @@ export default function WaterPageClient() {
                       </div>
                       <span
                         aria-hidden="true"
-                        className="mt-1 shrink-0 font-mono text-[13px] text-[#1B6BB5] transition-transform duration-200 group-hover:translate-x-1"
+                        className="mt-1 shrink-0 text-[13px] text-[#1B6BB5] transition-transform duration-200 group-hover:translate-x-1"
                       >
                         →
                       </span>
@@ -1313,14 +1300,11 @@ export default function WaterPageClient() {
           {/* Editorial Provenance Header Spread */}
           <div className="water-reveal grid items-end gap-8 border-b border-white/15 pb-8 min-[961px]:grid-cols-12">
             <div className="min-[961px]:col-span-7">
-              <p className="font-mono text-[11px] uppercase tracking-[.15em] text-[#93C5FD]">
-                Quality Assurance &amp; Provenance · Drink the Calm
-              </p>
               <h2
                 id="water-quality-title"
                 className="mt-2 font-display text-[clamp(30px,3.8vw,48px)] font-light leading-[1.06] tracking-[-.02em] text-white"
               >
-                Purity verified <em className="text-[#93C5FD]">at every stage.</em>
+                Purity verified at every stage.
               </h2>
               <p className="mt-3.5 max-w-[56ch] text-[15.5px] leading-relaxed text-white/80">
                 Every Kabudho Springs bottle follows a closed, hygienic bottling line aligned with
@@ -1339,7 +1323,7 @@ export default function WaterPageClient() {
                   className="object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#092B4D]/85 via-[#092B4D]/35 to-transparent px-4 py-3">
-                  <p className="font-mono text-[10px] uppercase tracking-[.14em] text-[#93C5FD]">
+                  <p className="text-[12.5px] text-[#93C5FD]">
                     Natural Volcanic Filtration · Kenyan Highlands
                   </p>
                 </div>
@@ -1356,7 +1340,7 @@ export default function WaterPageClient() {
                     key={step.num}
                     className={`water-reveal water-stagger-${i + 1} border border-white/15 bg-white/[0.06] p-5 backdrop-blur-[2px]`}
                   >
-                    <p className="font-mono text-[11px] font-medium tracking-[.14em] text-[#93C5FD]">
+                    <p className="text-[12.5px] font-medium text-[#93C5FD]">
                       {step.num}
                     </p>
                     <h3 className="mt-2 font-display text-[19px] font-normal text-white">
@@ -1379,7 +1363,7 @@ export default function WaterPageClient() {
                   className="pointer-events-none object-cover opacity-12"
                 />
                 <div className="relative z-10">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[.13em] text-[#93C5FD]">
+                  <p className="text-[12.5px] text-[#93C5FD]">
                     Returnable 18 L Program · Lower Plastic Footprint
                   </p>
                   <p className="mt-1 max-w-[58ch] text-[14px] leading-relaxed text-white/85">
@@ -1396,14 +1380,14 @@ export default function WaterPageClient() {
               <div className="border border-[#DCE6F0] bg-white p-6 text-[#0F172A] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.45)]">
                 <div className="flex items-baseline justify-between gap-3 border-b border-[#DCE6F0] pb-3.5">
                   <div>
-                    <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                    <p className="text-[12.5px] text-[#1B6BB5]">
                       Spring Analysis
                     </p>
                     <h3 className="mt-1 font-display text-[22px] font-normal text-[#0C355E]">
                       Typical Mineral Profile
                     </h3>
                   </div>
-                  <span className="font-mono text-[11px] text-[#64748B]">mg / L</span>
+                  <span className="text-[12.5px] text-[#64748B]">mg / L</span>
                 </div>
 
                 <dl className="divide-y divide-[#DCE6F0]">
@@ -1413,7 +1397,7 @@ export default function WaterPageClient() {
                         <dt className="text-[14px] font-medium text-[#0F172A]">{m.parameter}</dt>
                         <dd className="text-[12.5px] text-[#64748B]">{m.note}</dd>
                       </div>
-                      <dd className="shrink-0 font-mono text-[13.5px] font-medium text-[#0C355E]">
+                      <dd className="shrink-0 text-[13.5px] font-medium text-[#0C355E]">
                         {m.value}
                       </dd>
                     </div>
@@ -1440,14 +1424,11 @@ export default function WaterPageClient() {
           <div className="water-reveal grid gap-10 min-[961px]:grid-cols-12 min-[961px]:gap-12">
             {/* Left: Wholesale & Stockist Tiers */}
             <div className="min-[961px]:col-span-6">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-                Distribution &amp; Wholesale
-              </p>
               <h2
                 id="water-dist-title"
                 className="mt-2 font-display text-[clamp(30px,3.6vw,46px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
               >
-                Stock Kabudho <em className="text-[#1B6BB5]">in your outlet.</em>
+                Stock Kabudho in your outlet.
               </h2>
               <p className="mt-3.5 max-w-[50ch] text-[15.5px] leading-relaxed text-[#475569]">
                 We supply supermarkets, neighborhood kiosks, corporate offices, hotels, and regional
@@ -1462,10 +1443,10 @@ export default function WaterPageClient() {
                     className={`water-reveal water-stagger-${idx + 1} border border-[#DCE6F0] bg-[#F4F8FC] p-4.5`}
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <p className="font-mono text-[10.5px] uppercase tracking-[.12em] text-[#1B6BB5]">
+                      <p className="text-[12.5px] text-[#1B6BB5]">
                         {tier.code}
                       </p>
-                      <span className="font-mono text-[11px] text-[#0C355E]">{tier.meta}</span>
+                      <span className="text-[12.5px] text-[#0C355E]">{tier.meta}</span>
                     </div>
                     <h3 className="mt-1 font-display text-[19px] font-normal text-[#0C355E]">
                       {tier.title}
@@ -1486,7 +1467,7 @@ export default function WaterPageClient() {
                 data-distributor-form
                 className="border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(22px,3vw,34px)]"
               >
-                <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
+                <p className="text-[12.5px] text-[#1B6BB5]">
                   Trade Application
                 </p>
                 <h3 className="mt-1.5 font-display text-[26px] font-normal text-[#0C355E]">
@@ -1499,7 +1480,7 @@ export default function WaterPageClient() {
 
                 <div className="mt-5 grid gap-4 min-[561px]:grid-cols-2">
                   <div>
-                    <label htmlFor="d-business" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-business" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Business / Outlet Name *
                     </label>
                     <input
@@ -1512,7 +1493,7 @@ export default function WaterPageClient() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="d-contact" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-contact" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Contact Person *
                     </label>
                     <input
@@ -1528,7 +1509,7 @@ export default function WaterPageClient() {
 
                 <div className="mt-4 grid gap-4 min-[561px]:grid-cols-2">
                   <div>
-                    <label htmlFor="d-phone" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-phone" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -1541,7 +1522,7 @@ export default function WaterPageClient() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="d-area" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-area" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Location / Area
                     </label>
                     <input
@@ -1557,7 +1538,7 @@ export default function WaterPageClient() {
 
                 <div className="mt-4 grid gap-4 min-[561px]:grid-cols-2">
                   <div>
-                    <label htmlFor="d-type" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-type" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Business Type
                     </label>
                     <select
@@ -1574,7 +1555,7 @@ export default function WaterPageClient() {
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="d-volume" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                    <label htmlFor="d-volume" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                       Est. Monthly Volume
                     </label>
                     <select
@@ -1592,7 +1573,7 @@ export default function WaterPageClient() {
                 </div>
 
                 <div className="mt-4">
-                  <label htmlFor="d-formats" className="mb-1.5 block font-mono text-[10.5px] uppercase tracking-[.1em] text-[#0C355E]">
+                  <label htmlFor="d-formats" className="mb-1.5 block text-[12.5px] text-[#0C355E]">
                     Formats Needed
                   </label>
                   <select
@@ -1652,14 +1633,11 @@ export default function WaterPageClient() {
         <div className="mx-auto max-w-[1360px] px-6 min-[961px]:px-14">
           <div className="grid gap-10 min-[1001px]:grid-cols-12">
             <div className="min-[1001px]:col-span-4">
-              <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-                Direct Delivery Order
-              </p>
               <h2
                 id="water-order-title"
                 className="mt-2 font-display text-[clamp(30px,3.6vw,44px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
               >
-                Order <em className="text-[#1B6BB5]">Kabudho Springs.</em>
+                Order Kabudho Springs.
               </h2>
               <p className="mt-3.5 max-w-[38ch] text-[15px] leading-relaxed text-[#475569]">
                 Pick your bottle size, quantity, and delivery area. You&rsquo;ll get an instant
@@ -1706,7 +1684,7 @@ export default function WaterPageClient() {
           className="fixed bottom-4 left-1/2 z-[42] flex w-[min(92vw,640px)] -translate-x-1/2 flex-wrap items-center justify-between gap-3 border border-[#0C355E]/20 bg-white/98 px-4 py-3 text-[#0F172A] shadow-[0_18px_44px_-16px_rgba(9,43,77,0.4)] backdrop-blur-md"
         >
           <div className="min-w-0">
-            <p className="font-mono text-[10px] uppercase tracking-[.12em] text-[#1B6BB5]">
+            <p className="text-[12.5px] text-[#1B6BB5]">
               {basketCount} {basketCount === 1 ? "pack" : "packs"} in order
             </p>
             <p data-basket-total className="font-display text-[20px] leading-tight text-[#0C355E]">

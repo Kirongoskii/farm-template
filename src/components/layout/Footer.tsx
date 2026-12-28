@@ -12,7 +12,7 @@ export default function Footer() {
       <footer className="border-t border-[#0C355E] bg-[#0C355E] pb-10 pt-14 text-white">
         <div className="wrap">
           <p className="mb-8 font-display text-[clamp(34px,6vw,76px)] font-light leading-[.96] tracking-[-.03em]">
-            Kabudho <em className="text-[#93C5FD]">Springs</em>
+            Kabudho <span className="text-[#93C5FD]">Springs</span>
           </p>
           <div className="grid grid-cols-2 gap-8 border-t border-white/15 pt-7 text-[14.5px] min-[901px]:grid-cols-4">
             <div className="flex flex-col gap-2">
@@ -34,7 +34,7 @@ export default function Footer() {
               <p className="label mb-1 text-[#93C5FD]">Direct</p>
               <a href={telLink()} className="w-max text-white/85 no-underline hover:text-white hover:underline">{site.contact.phone}</a>
               <a href={waLink("Hi Kabudho Springs, I'd like to order spring water.")} target="_blank" rel="noopener noreferrer" className="w-max text-white/85 no-underline hover:text-white hover:underline">
-                WhatsApp Concierge
+                WhatsApp us
               </a>
               <Link href="/orders" className="w-max text-white/85 no-underline hover:text-white hover:underline hover:underline-offset-4">
                 Track My Orders
@@ -45,6 +45,7 @@ export default function Footer() {
               <p className="text-[13.5px] leading-relaxed text-white/75">
                 Drink the Calm. Natural highland spring water delivered on our Nairobi &amp; Kiambu routes.
               </p>
+              <Link href="/admin" className="w-max text-white/85 no-underline hover:text-white hover:underline hover:underline-offset-4">Owner Portal</Link>
               <Link href="/" className="mt-1 w-max text-white underline underline-offset-4 hover:text-[#93C5FD]">
                 ← Visit {site.name}
               </Link>
@@ -61,7 +62,7 @@ export default function Footer() {
     <footer className="bg-brown pb-9 pt-[clamp(56px,8vw,110px)] text-cream">
       <div className="wrap">
         <p className="mb-[clamp(32px,5vw,72px)] font-display text-[clamp(56px,13.5vw,220px)] font-[360] leading-[.9] tracking-[-.04em]">
-          {first} {rest.length > 0 && <em className="font-light">{rest.join(" ")}</em>}
+          {first} {rest.join(" ")}
         </p>
         <div className="grid grid-cols-2 gap-[var(--gap)] border-t border-line-cream pt-7 text-[15.5px] min-[1101px]:grid-cols-4">
           <div className="flex flex-col gap-2">

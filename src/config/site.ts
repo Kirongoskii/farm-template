@@ -214,7 +214,7 @@ export const site: SiteConfig = {
     },
   },
 
-  features: { carton3d: true, hen3d: true, smoothScroll: true, whatsappButton: true, chatbot: true, adminDashboard: true, waterSection: true },
+  features: { carton3d: true, hen3d: false, smoothScroll: true, whatsappButton: true, chatbot: true, adminDashboard: true, waterSection: true },
 
   contact: {
     phone: "+254 113 196 070",
@@ -493,7 +493,7 @@ export const site: SiteConfig = {
   footer: {
     note: "Meadowlay Farm is a fictional brand and this site is a template demo; the numbers, people and reviews in it are illustrative.",
     credits:
-      "Photography and video from Pexels (Rahime Gül, Alexas Fotos, Erwin Bosman, Robert Schrader, Mizuno K, celal keser, RDNE Stock project, James Cheney). 3D hen: “Hen” by vinish.dev, CC BY 4.0 (resized, compressed and re-posed). Lighting HDRI from Poly Haven (CC0). Type: Fraunces, Inter, DM Mono (SIL OFL).",
+      "Photography and video from Pexels (Rahime Gül, Alexas Fotos, Erwin Bosman, Robert Schrader, Mizuno K, celal keser, RDNE Stock project, James Cheney). Lighting HDRI from Poly Haven (CC0). Type: Fraunces, Inter, DM Mono (SIL OFL).",
   },
 };
 

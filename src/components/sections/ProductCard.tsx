@@ -14,7 +14,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white/40">
       <div className="relative aspect-[4/3] overflow-hidden bg-[#d8c9ad]">
         <Image src={product.image.src} alt={product.image.alt} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" className="object-cover transition-transform duration-700 ease-[var(--ease)] group-hover:scale-[1.04]" />
-        {product.badge && <span className="label absolute left-3 top-3 rounded-full bg-accent px-3 py-1.5 text-[11px]">{product.badge}</span>}
+        {product.badge && <span className="label absolute left-3 top-3 rounded-md bg-accent px-2.5 py-1 text-[12px]">{product.badge}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-6">
         <div className="flex items-baseline justify-between gap-4">

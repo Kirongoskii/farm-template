@@ -15,14 +15,11 @@ export default function WaterSection() {
     <Section id="water" aria-labelledby="water-teaser-title" className="!py-[clamp(48px,6vw,88px)]">
       <div className="grid items-center gap-8 border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(24px,4vw,48px)] text-[#0F172A] min-[901px]:grid-cols-12">
         <div className="min-[901px]:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[.14em] text-[#1B6BB5]">
-            {site.water.label}
-          </p>
           <h2
             id="water-teaser-title"
-            className="mt-3 font-display text-[clamp(30px,3.6vw,48px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
+            className="font-display text-[clamp(30px,3.6vw,48px)] font-light leading-[1.06] tracking-[-.02em] text-[#0C355E]"
           >
-            {site.water.title} <em className="text-[#1B6BB5]">{site.water.titleEm}</em>
+            {site.water.title} {site.water.titleEm}
           </h2>
           <p className="mt-4 max-w-[48ch] text-[15.5px] leading-relaxed text-[#475569]">
             {site.water.intro}
@@ -31,7 +28,7 @@ export default function WaterSection() {
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y border-[#DCE6F0] py-4">
             {waterItems.map((item) => (
               <div key={item.id}>
-                <dt className="font-mono text-[11px] uppercase tracking-[.1em] text-[#64748B]">
+                <dt className="text-[13px] text-[#64748B]">
                   {item.name.replace("Kabudho Springs ", "").replace(" (Case of 12)", "")}
                 </dt>
                 <dd className="mt-0.5 font-display text-[19px] text-[#0C355E]">
@@ -60,14 +57,14 @@ export default function WaterSection() {
 
         <Link
           href="/water"
-          className="relative aspect-[4/5] w-full overflow-hidden border border-[#DCE6F0] bg-[#F2F3F5] min-[901px]:col-span-5"
+          className="relative aspect-[4/5] w-full overflow-hidden bg-[#EFF1F3] min-[901px]:col-span-5"
         >
           <Image
             src="/water/kabudho-5l.webp"
             alt="Kabudho Springs 5 litre natural spring water bottle"
             fill
             sizes="(max-width: 900px) 92vw, 36vw"
-            className="object-contain p-4 transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.03]"
+            className="object-contain transition-transform duration-700 ease-[cubic-bezier(.22,1,.36,1)] hover:scale-[1.03]"
           />
         </Link>
       </div>
