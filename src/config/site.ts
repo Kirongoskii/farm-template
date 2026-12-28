@@ -482,7 +482,7 @@ export const site: SiteConfig = {
   },
 
   seo: {
-    title: "Meadowlay Farm: Pasture-raised eggs from Limuru, delivered in Nairobi",
+    title: "Pasture-raised eggs in Limuru & Nairobi | Meadowlay Farm",
     description: "Pasture-raised eggs from 1,800 hens on 40 acres in Limuru, Kiambu. Half trays and full trays delivered across Nairobi. Laid Tuesday, at your door Wednesday.",
     keywords: ["pasture-raised eggs", "kienyeji eggs", "farm eggs", "egg delivery Nairobi", "tray of eggs", "Limuru", "Kiambu", "Nairobi"],
     ogImage: "/og.jpg",

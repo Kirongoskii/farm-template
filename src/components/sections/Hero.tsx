@@ -16,9 +16,8 @@ export default function Hero() {
       <div className="wrap relative self-end pb-[clamp(28px,5vh,56px)] pt-[calc(var(--nav-h)+40px)]">
         <p className="mb-4 text-[15px] font-medium text-cream/90" data-hero-eyebrow>{h.eyebrow.replace(" · ", " from ")}</p>
         <h1 className="display max-w-[11.5ch] max-[760px]:max-w-none [text-shadow:0_2px_24px_rgba(27,17,6,.35)]">{h.title}</h1>
-        <div className="mt-[clamp(24px,3.4vw,40px)] flex flex-wrap items-center gap-7">
+        <div className="mt-[clamp(24px,3.4vw,40px)]">
           <ButtonLink href={h.primary.href} size="lg">{h.primary.label}</ButtonLink>
-          <ButtonLink href={h.secondary.href} variant="link-light" className="text-[15px]">{h.secondary.label}</ButtonLink>
         </div>
       </div>
       <dl className="wrap relative grid grid-cols-3 gap-2.5 border-t border-line-cream pb-[18px] pt-3.5 min-[761px]:gap-[var(--gap)] min-[761px]:pb-6 min-[761px]:pt-[18px]">
