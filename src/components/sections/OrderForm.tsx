@@ -45,6 +45,7 @@ export default function OrderForm({
     : "w-full rounded-xl border-[1.5px] border-line bg-white/60 px-4 py-3 text-[16px] text-brown outline-none transition-colors placeholder:text-brown/45 focus:border-brown aria-[invalid=true]:border-[#b3261e]";
   const [v, setV] = useState<Enquiry>(() => makeEmpty(defaultCategory));
   const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [step, setStep] = useState<1 | 2>(1);
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [placed, setPlaced] = useState<{ order: Order; form: Enquiry } | null>(null);
   const [submitError, setSubmitError] = useState("");
@@ -219,11 +220,21 @@ export default function OrderForm({
 
   return (
     <form onSubmit={submit} noValidate className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}>
+      <div>
+        <div className="flex items-center justify-between text-[12.5px] font-medium text-brown-soft">
+          <span>Step {step} of 2 · {step === 1 ? "Choose your items & delivery" : "Your contact & address"}</span>
+          <span className="font-mono">{step === 1 ? "40%" : "82%"}</span>
+        </div>
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brown/10" role="progressbar" aria-valuenow={step === 1 ? 40 : 82} aria-valuemin={0} aria-valuemax={100}>
+          <div className={"h-full transition-all duration-300 " + (isWater ? "bg-[#0C355E]" : "bg-brown")} style={{ width: step === 1 ? "40%" : "82%" }} />
+        </div>
+      </div>
       {reorderNotice && (
-        <div className="sm:col-span-2 rounded-2xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950">
+        <div className="rounded-2xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950">
           {reorderNotice}
         </div>
       )}
+      <div className={step === 2 ? "grid gap-5" : "hidden"}>
       <div className="grid gap-5 min-[561px]:grid-cols-2">
         <div>
           <label htmlFor="f-name" className="label mb-2 block">Your name</label>
@@ -241,6 +252,8 @@ export default function OrderForm({
         <input {...aria("email")} className={field} type="email" autoComplete="email" value={v.email} onChange={(e) => set("email", e.target.value)} />
         {err("email")}
       </div>
+      </div>
+      <div className={step === 1 ? "grid gap-5" : "hidden"}>
       {site.features.waterSection && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Product category">
           {([
@@ -345,6 +358,14 @@ export default function OrderForm({
         </select>
         {err("deliveryDay")}
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-4">
+        <div className="font-mono text-[15px]">
+          <p>Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
+        </div>
+        <Button type="button" variant="dark" size="lg" onClick={() => setStep(2)} className={(isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5] " : "") + "active:scale-[0.98]"} data-step-next>Continue to details →</Button>
+      </div>
+      </div>
+      <div className={step === 2 ? "grid gap-5" : "hidden"}>
       <div>
         <label htmlFor="f-message" className="label mb-2 block">Anything else? <span className="normal-case tracking-normal text-brown-soft">(optional)</span></label>
         <textarea {...aria("message")} className={field + " min-h-[96px] resize-y"} value={v.message} onChange={(e) => set("message", e.target.value)} />
@@ -372,7 +393,11 @@ export default function OrderForm({
           {selectedZone ? <p className="mt-1 text-[12px] text-brown-soft">Includes {formatPrice(deliveryFee)} delivery{selectedZone.min_order_kes ? " · minimum " + formatPrice(selectedZone.min_order_kes) : ""}</p> : null}
           {soldOut ? <p className="mt-1 text-[13px] text-[#b3261e]">This item is sold out today.</p> : null}
         </div>
-        <Button type="submit" variant="dark" size="lg" disabled={status === "sending" || soldOut} className={isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5]" : ""} data-place-order>{soldOut ? "Sold out today" : status === "sending" ? "Placing your order…" : "Place order"}</Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="button" onClick={() => setStep(1)} className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-line px-4 text-[14px] font-medium text-brown hover:border-brown cursor-pointer">← Back</button>
+          <Button type="submit" variant="dark" size="lg" disabled={status === "sending" || soldOut} className={(isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5] " : "") + "active:scale-[0.98]"} data-place-order>{soldOut ? "Sold out today" : status === "sending" ? "Placing your order…" : "Place order"}</Button>
+        </div>
+      </div>
       </div>
       {submitError && <p role="alert" className="text-[14px] text-[#b3261e]" data-order-error>{submitError}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 text-[13.5px] text-brown-soft">
