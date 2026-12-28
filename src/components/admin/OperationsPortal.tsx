@@ -6,6 +6,7 @@ import PhotoStockEntry from "@/components/admin/PhotoStockEntry";
 import PortalSections from "@/components/admin/PortalSections";
 import VoiceLogBar from "@/components/admin/VoiceLogBar";
 import RiderDispatchPanel from "@/components/admin/RiderDispatchPanel";
+import StatusPosterStudio from "@/components/admin/StatusPosterStudio";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -25,7 +26,7 @@ import {
   type TenantOrderStatus,
 } from "@/lib/tenant-types";
 
-type TabId = "overview" | "stock" | "inventory" | "zones" | "orders" | "customers" | "expenses" | "reports" | "automations";
+type TabId = "overview" | "stock" | "inventory" | "zones" | "orders" | "customers" | "poster" | "expenses" | "reports" | "automations";
 
 interface Props {
   userEmail: string;
@@ -424,6 +425,7 @@ export default function OperationsPortal({
               { id: "zones", label: "Delivery Zones" },
               { id: "orders", label: "Orders & PayGuard" },
               { id: "customers", label: "Customers" },
+              { id: "poster", label: "Status Poster" },
               ...(activeMembership.role === "owner"
                 ? [
                     { id: "expenses", label: "Expenses" },
@@ -494,6 +496,16 @@ export default function OperationsPortal({
                   if (data) setCatalog(data as CatalogItem[]);
                 });
             }}
+          />
+        )}
+
+        {activeTab === "poster" && (
+          <StatusPosterStudio
+            tenantName={activeMembership.tenant.name}
+            whatsappNumber={activeMembership.tenant.whatsapp_number}
+            catalog={catalog}
+            zones={zones}
+            onNotify={(msg) => setSavedToast(msg)}
           />
         )}
 
