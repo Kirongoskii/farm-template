@@ -1,6 +1,7 @@
 import { validateEnquiry, type Enquiry } from "@/lib/enquiry";
 import { productById } from "@/config/site";
 import { createServiceSupabaseClient } from "@/lib/supabase/server";
+import { notifyOwnerOfNewOrder } from "@/lib/owner-alert";
 
 /**
  * POST /api/enquiry: on-site ordering.
@@ -25,6 +26,7 @@ type PlaceResult = {
   delivery_fee_kes?: number;
   items?: Array<{ product_id?: string; name?: string; qty?: number; unit_price_kes?: number; option?: string | null }>;
   order_status?: string;
+  payment_status?: string;
 };
 
 export async function POST(req: Request) {
@@ -109,6 +111,26 @@ export async function POST(req: Request) {
     notes: body.message?.trim() || null,
     deliveryFee: result.delivery_fee_kes ?? 0,
   };
+
+  if (!result.duplicate) {
+    await notifyOwnerOfNewOrder({
+      id: order.id,
+      createdAt: order.createdAt,
+      name: order.name,
+      phone: order.phone,
+      email: body.email?.trim() || null,
+      productName: order.productName,
+      option: order.option,
+      quantity: order.quantity,
+      total: order.total,
+      area: order.area,
+      address: order.address,
+      deliveryDay: order.deliveryDay,
+      notes: order.notes,
+      paymentStatus: result.payment_status ?? "unpaid",
+      items: result.items,
+    });
+  }
 
   return Response.json({ ok: true, order, duplicate: !!result.duplicate }, { headers: { "Cache-Control": "no-store" } });
 }
