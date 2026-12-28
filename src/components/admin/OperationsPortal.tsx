@@ -4,6 +4,8 @@ import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import PhotoStockEntry from "@/components/admin/PhotoStockEntry";
 import PortalSections from "@/components/admin/PortalSections";
+import VoiceLogBar from "@/components/admin/VoiceLogBar";
+import RiderDispatchPanel from "@/components/admin/RiderDispatchPanel";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -460,10 +462,23 @@ export default function OperationsPortal({
           </div>
         )}
 
+        <VoiceLogBar
+          tenantId={activeTenantId}
+          userId={userId}
+          isOwner={activeMembership.role === "owner"}
+          catalog={catalog}
+          zones={zones}
+          onCatalogUpdated={(updated) => setCatalog(updated)}
+          onOrderCreated={(order) => setOrders((prev) => [order, ...prev])}
+          onNotify={(msg) => setSavedToast(msg)}
+        />
+
         {(activeTab === "overview" || activeTab === "inventory" || activeTab === "expenses" || activeTab === "automations" || activeTab === "customers" || activeTab === "reports") && (
           <PortalSections
             section={activeTab}
             tenantId={activeTenantId}
+            tenantName={activeMembership.tenant.name}
+            zones={zones}
             isOwner={activeMembership.role === "owner"}
             catalog={catalog}
             orders={orders}
@@ -924,6 +939,21 @@ export default function OperationsPortal({
         {/* TAB 3: ORDERS & PAYGUARD */}
         {activeTab === "orders" && (
           <section aria-label="Orders and PayGuard" className="space-y-6">
+            <RiderDispatchPanel
+              tenantId={activeTenantId}
+              tenantName={activeMembership.tenant.name}
+              orders={orders}
+              onOrdersMarkedDispatched={(ids) =>
+                setOrders((prev) =>
+                  prev.map((o) =>
+                    ids.includes(o.id) && ["new", "confirmed", "packing"].includes(o.order_status)
+                      ? { ...o, order_status: "dispatched" }
+                      : o
+                  )
+                )
+              }
+              onNotify={(msg) => setSavedToast(msg)}
+            />
             {/* 7:00 PM Owner Summary Preview Panel */}
             <div className="rounded-2xl bg-brown text-cream p-5 sm:p-7 grid md:grid-cols-[1.2fr_1fr] gap-6 items-center">
               <div>

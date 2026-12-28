@@ -1,4 +1,6 @@
 "use client";
+import RefillRadarPanel from "@/components/admin/RefillRadarPanel";
+import type { DeliveryZone } from "@/lib/tenant-types";
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -77,6 +79,8 @@ function phoneKey(phone: string) {
 export default function PortalSections({
   section,
   tenantId,
+  tenantName = "Meadowlay Farm",
+  zones = [],
   isOwner,
   catalog,
   orders,
@@ -84,6 +88,8 @@ export default function PortalSections({
 }: {
   section: Section;
   tenantId: string;
+  tenantName?: string;
+  zones?: DeliveryZone[];
   isOwner: boolean;
   catalog: CatalogItem[];
   orders: TenantOrder[];
@@ -200,6 +206,7 @@ export default function PortalSections({
 
       {section === "customers" && (
         <div className="space-y-4">
+          <RefillRadarPanel tenantName={tenantName} orders={orders} zones={zones} />
           <Header kicker="People who ordered" title="Customers" text="Built from saved orders. Reorder reminders are only listed for customers who agreed to them." />
           {customers.length === 0 && <p className="text-sm text-brown-soft">No customer orders yet.</p>}
           {customers.map((customer) => {

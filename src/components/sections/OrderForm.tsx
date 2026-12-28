@@ -49,6 +49,7 @@ export default function OrderForm({
   const [placed, setPlaced] = useState<{ order: Order; form: Enquiry } | null>(null);
   const [submitError, setSubmitError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [reorderNotice, setReorderNotice] = useState("");
   const cardRef = useRef<HTMLDivElement>(null);
   const live = useLiveStock();
   const requestIdRef = useRef<string>("");
@@ -73,6 +74,39 @@ export default function OrderForm({
       });
     const l = lastSelection();
     if (l) apply(l);
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("reorder") === "1") {
+        const itemParam = sp.get("item") ?? "";
+        const qtyParam = Number(sp.get("qty") ?? "1");
+        const nameParam = sp.get("name") ?? "";
+        const phoneParam = sp.get("phone") ?? "";
+        const zoneParam = sp.get("zone") ?? "";
+        const addrParam = sp.get("address") ?? "";
+        const matchedProd =
+          site.products.items.find((p) => p.id === itemParam) ??
+          site.products.items.find((p) => p.id.replace(/-/g, "") === itemParam.replace(/-/g, ""));
+        setV((o) => {
+          const prod = matchedProd ?? productById(o.productId);
+          const opts = productOptions(prod);
+          return {
+            ...o,
+            productId: prod?.id ?? o.productId,
+            option: opts[0]?.id ?? o.option,
+            quantity: Number.isInteger(qtyParam) && qtyParam >= 1 && qtyParam <= 50 ? qtyParam : o.quantity,
+            name: nameParam || o.name,
+            phone: phoneParam || o.phone,
+            area: zoneParam || o.area,
+            address: addrParam || o.address,
+          };
+        });
+        setReorderNotice(
+          nameParam
+            ? `Welcome back, ${nameParam.split(" ")[0]}! Your usual order is pre-filled below — just tap confirm.`
+            : "Your usual order is pre-filled below — just tap confirm."
+        );
+      }
+    }
     return onSelectProduct(apply);
   }, []);
 
@@ -185,6 +219,11 @@ export default function OrderForm({
 
   return (
     <form onSubmit={submit} noValidate className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}>
+      {reorderNotice && (
+        <div className="sm:col-span-2 rounded-2xl border border-emerald-700/20 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-950">
+          {reorderNotice}
+        </div>
+      )}
       <div className="grid gap-5 min-[561px]:grid-cols-2">
         <div>
           <label htmlFor="f-name" className="label mb-2 block">Your name</label>
