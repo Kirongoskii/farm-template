@@ -11,6 +11,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const pathname = usePathname();
+  if (pathname?.startsWith("/dispatch")) return null;
   const onHome = pathname === "/";
   const onWater = pathname === "/water";
   const solidNav = !onHome && !onWater;

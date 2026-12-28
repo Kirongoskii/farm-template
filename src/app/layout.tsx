@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties } from "react";
 import { site, displayFont, bodyFont, monoFont } from "@/config/site";
@@ -36,13 +37,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {site.features.smoothScroll && <SmoothScroll />}
         <LiveStockProvider>
-        <Navbar />
+        <Suspense fallback={null}><Navbar /></Suspense>
         <main id="main">{children}</main>
-        <Footer />
-        <HideOnAdmin>
+        <Suspense fallback={null}><Footer /></Suspense>
+        <Suspense fallback={null}><HideOnAdmin>
           {site.features.whatsappButton && <WhatsAppButton />}
           {site.features.chatbot && <ChatWidget />}
-        </HideOnAdmin>
+        </HideOnAdmin></Suspense>
         </LiveStockProvider>
         <JsonLd />
         {/* Vercel Web Analytics and Speed Insights (enable both in the Vercel project settings) */}

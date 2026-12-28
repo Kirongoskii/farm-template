@@ -6,6 +6,7 @@ import { site, formatPrice, telLink, waLink } from "@/config/site";
 
 export default function Footer() {
   const pathname = usePathname();
+  if (pathname?.startsWith("/dispatch")) return null;
   if (pathname === "/water") {
     const waterItems = site.products.items.filter((p) => p.category === "water");
     return (
