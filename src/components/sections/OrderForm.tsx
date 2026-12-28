@@ -120,13 +120,46 @@ export default function OrderForm({
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
 
+  const step1Keys = new Set<keyof Enquiry>(["productId", "option", "quantity", "area", "address", "deliveryDay"]);
+
+  function validateStep1(): boolean {
+    const allErrs = validateEnquiry(v);
+    const s1Errs: EnquiryErrors = {};
+    for (const k of Object.keys(allErrs) as (keyof Enquiry)[]) {
+      if (step1Keys.has(k)) s1Errs[k] = allErrs[k];
+    }
+    const first = Object.keys(s1Errs)[0];
+    if (first) {
+      setErrors((prev) => ({ ...prev, ...s1Errs }));
+      document.getElementById("f-" + first)?.focus();
+      return false;
+    }
+    return true;
+  }
+
+  function advanceToStep2() {
+    if (validateStep1()) setStep(2);
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (step === 1) {
+      advanceToStep2();
+      return;
+    }
     if (status === "sending") return;
     const errs = validateEnquiry(v);
     setErrors(errs);
-    const first = Object.keys(errs)[0];
-    if (first) { document.getElementById("f-" + first)?.focus(); return; }
+    const first = Object.keys(errs)[0] as keyof Enquiry | undefined;
+    if (first) {
+      if (step1Keys.has(first)) {
+        setStep(1);
+        setTimeout(() => document.getElementById("f-" + first)?.focus(), 0);
+      } else {
+        document.getElementById("f-" + first)?.focus();
+      }
+      return;
+    }
     if (v.company) return; // honeypot filled in by a bot
     setSubmitError("");
     setStatus("sending");
@@ -140,6 +173,11 @@ export default function OrderForm({
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; order?: Order; error?: string; errors?: EnquiryErrors };
       if (r.status === 422 && j.errors) {
         setErrors(j.errors);
+        const firstServer = Object.keys(j.errors)[0] as keyof Enquiry | undefined;
+        if (firstServer && step1Keys.has(firstServer)) {
+          setStep(1);
+          setTimeout(() => document.getElementById("f-" + firstServer)?.focus(), 0);
+        }
         setStatus("idle");
         return;
       }
@@ -184,9 +222,12 @@ export default function OrderForm({
     };
     return (
       <div ref={cardRef} className={"rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")} role="status" data-order-confirmation>
-        <p className="label text-brown-soft">Order received</p>
-        <h3 className="mt-2 font-display text-[clamp(26px,3vw,36px)] leading-tight">Order received, we&rsquo;ll confirm your delivery shortly.</h3>
-        <p className="mt-3 text-brown-soft">Thank you{o.name ? ", " + o.name.split(" ")[0] : ""}. Your order is saved with {site.name}. Keep your Order ID to track it.</p>
+        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-700/12 px-3.5 py-1.5 text-[13px] font-semibold text-emerald-900">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+          Order received
+        </div>
+        <h3 className="mt-3 font-display text-[clamp(26px,3vw,36px)] leading-tight">You&rsquo;re all set{o.name ? ", " + o.name.split(" ")[0] : ""}. Your order is in.</h3>
+        <p className="mt-2.5 text-brown-soft">Your order is saved with {site.name}. We&rsquo;ll confirm your order and delivery fee before delivery day.</p>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border-[1.5px] border-accent bg-accent/15 px-4 py-3">
           <div>
@@ -206,12 +247,20 @@ export default function OrderForm({
         </dl>
         <MpesaPayPanel orderCode={o.id} phone={o.phone} water={isWater} />
 
+        <div className="mt-5 rounded-xl border border-line bg-cream/60 p-4 text-[14px]">
+          <p className="font-semibold text-brown">What happens next</p>
+          <ul className="mt-2 space-y-1.5 text-brown-soft">
+            <li>1. We&rsquo;ll confirm your order and delivery fee before delivery day.</li>
+            <li>2. Follow your order status any time under <Link href="/orders" className="font-medium text-brown underline">My Orders</Link> with your Order ID.</li>
+            <li>3. Pay via M-Pesa or pay on delivery when your order arrives.</li>
+          </ul>
+        </div>
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Link href="/orders" className={buttonClass("dark", "lg")} data-track-orders>Track my orders</Link>
-          <a href={waCopy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-[16px] font-semibold text-white no-underline hover:opacity-90" data-wa-copy>
+          <a href={waCopy} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[56px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-[16px] font-semibold text-white no-underline transition-[opacity,transform] active:scale-[0.98] hover:opacity-90" data-wa-copy>
             Send copy on WhatsApp
           </a>
-          <Button variant="outline" size="lg" onClick={() => { setStatus("idle"); setPlaced(null); setV(makeEmpty(defaultCategory)); }} data-order-again>Place another order</Button>
+          <Button variant="outline" size="lg" onClick={() => { setStatus("idle"); setPlaced(null); setStep(1); setV(makeEmpty(defaultCategory)); }} data-order-again>Place another order</Button>
         </div>
         <p className="mt-4 text-[13.5px] text-brown-soft">Sending a copy on WhatsApp is optional. You can follow your order any time under <Link href="/orders" className="underline">My Orders</Link>.</p>
       </div>
@@ -219,14 +268,23 @@ export default function OrderForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}>
+    <form
+      onSubmit={submit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && step === 1 && (e.target as HTMLElement).tagName !== "TEXTAREA" && (e.target as HTMLElement).tagName !== "BUTTON") {
+          e.preventDefault();
+          advanceToStep2();
+        }
+      }}
+      noValidate
+      className={"grid gap-5 rounded-2xl p-[clamp(20px,3vw,36px)] " + (isWater ? "border border-[#DCE6F0] bg-white text-[#0F172A] !rounded-none" : "bg-white/45 shadow-[inset_0_1px_0_rgba(255,255,255,.8)]")}
+    >
       <div>
         <div className="flex items-center justify-between text-[12.5px] font-medium text-brown-soft">
           <span>Step {step} of 2 · {step === 1 ? "Choose your items & delivery" : "Your contact & address"}</span>
-          <span className="font-mono">{step === 1 ? "40%" : "82%"}</span>
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brown/10" role="progressbar" aria-valuenow={step === 1 ? 40 : 82} aria-valuemin={0} aria-valuemax={100}>
-          <div className={"h-full transition-all duration-300 " + (isWater ? "bg-[#0C355E]" : "bg-brown")} style={{ width: step === 1 ? "40%" : "82%" }} />
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-brown/10" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={2} aria-valuetext={`Step ${step} of 2`}>
+          <div className={"h-full transition-all duration-300 " + (isWater ? "bg-[#0C355E]" : "bg-brown")} style={{ width: step === 1 ? "35%" : "80%" }} />
         </div>
       </div>
       {reorderNotice && (
@@ -362,7 +420,7 @@ export default function OrderForm({
         <div className="font-mono text-[15px]">
           <p>Estimated total <b className="font-medium">{formatPrice(total)}</b></p>
         </div>
-        <Button type="button" variant="dark" size="lg" onClick={() => setStep(2)} className={(isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5] " : "") + "active:scale-[0.98]"} data-step-next>Continue to details →</Button>
+        <Button type="button" variant="dark" size="lg" onClick={advanceToStep2} className={(isWater ? "!rounded-none !bg-[#0C355E] !text-white hover:!bg-[#1B6BB5] " : "") + "active:scale-[0.98]"} data-step-next>Continue to details →</Button>
       </div>
       </div>
       <div className={step === 2 ? "grid gap-5" : "hidden"}>

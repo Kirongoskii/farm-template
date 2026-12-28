@@ -9,6 +9,7 @@ import Gallery from "@/components/sections/Gallery";
 import Testimonials from "@/components/sections/Testimonials";
 import Faq from "@/components/sections/Faq";
 import OrderSection from "@/components/sections/OrderSection";
+import MobileStickyCta from "@/components/layout/MobileStickyCta";
 
 /* The home page. Reorder, remove or duplicate sections here; their content lives in src/config/site.ts. */
 export default function Home() {
@@ -25,6 +26,7 @@ export default function Home() {
       <Testimonials />
       <Faq />
       <OrderSection />
+      <MobileStickyCta />
     </>
   );
 }

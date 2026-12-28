@@ -333,3 +333,14 @@ body[data-basket-open="true"] [data-chat-panel] {
   to { opacity: 1; transform: translateY(0); }
 }
 .portal-section { animation: portal-section-in 420ms ease both; }
+
+/* Lift floating WhatsApp & chat buttons when the mobile sticky CTA bar is shown */
+@media (max-width: 760px) {
+  body[data-mobile-cta="1"] [data-wa-button],
+  body[data-mobile-cta="1"] [data-chat-launcher] {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-mobile-cta="1"] [data-chat-panel] {
+    bottom: calc(134px + env(safe-area-inset-bottom, 0px));
+  }
+}

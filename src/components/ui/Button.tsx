@@ -5,7 +5,7 @@ type Variant = "accent" | "dark" | "outline" | "outline-light" | "link" | "link-
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2.5 whitespace-nowrap font-semibold leading-none tracking-[.005em] no-underline transition-colors duration-200 ease-[var(--ease)] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-2.5 whitespace-nowrap font-semibold leading-none tracking-[.005em] no-underline transition-[color,background-color,border-color,opacity,transform] duration-200 ease-[var(--ease)] active:scale-[0.98] cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 const variants: Record<Variant, string> = {
   accent: "rounded-full border-[1.5px] border-transparent bg-accent text-brown hover:bg-accent-hover",
   dark: "rounded-full border-[1.5px] border-transparent bg-brown text-cream hover:opacity-90",
