@@ -523,7 +523,7 @@ export default function WaterPageClient() {
   };
 
   return (
-    <div className="bg-white text-[#0F172A]">
+    <div className="bg-[#FAF9F5] text-[#0F172A]">
       {/* ==================== 1. PHONE-FIRST + MAGAZINE DESKTOP HERO ==================== */}
       <section
         id="water-hero"
@@ -551,7 +551,7 @@ export default function WaterPageClient() {
 
             {/* Block B: Studio Bottle Stage (IMMEDIATELY under headline on mobile; right column on desktop) */}
             <div className="min-[901px]:col-span-6 min-[901px]:col-start-7 min-[901px]:row-span-2 min-[901px]:row-start-1">
-              <div className="h-[250px] w-full min-[420px]:h-[270px] min-[901px]:h-[336px]">
+              <div className="h-[250px] w-full overflow-hidden rounded-2xl min-[420px]:h-[270px] min-[901px]:h-[336px]">
                 <BottleStage active={activeBottleKey} />
               </div>
             </div>
@@ -572,7 +572,7 @@ export default function WaterPageClient() {
                           data-hero-format={tab}
                           onClick={() => setHeroTab(tab)}
                           className={
-                            "min-h-[40px] px-3.5 py-1.5 text-[13px] font-medium transition-colors min-[901px]:min-h-0 " +
+                            "min-h-[40px] rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors min-[901px]:min-h-0 " +
                             (active
                               ? "bg-[#0C355E] text-white"
                               : "bg-[#EBF2F8] text-[#0C355E] hover:bg-[#DCE6F0]")
@@ -593,7 +593,7 @@ export default function WaterPageClient() {
                           type="button"
                           onClick={() => setHeroCap(cap)}
                           className={
-                            "border px-2.5 py-1 text-[12px] font-medium capitalize transition-colors " +
+                            "rounded-full border px-3 py-1 text-[12px] font-medium capitalize transition-colors " +
                             (heroCap === cap
                               ? "border-[#1B6BB5] bg-[#F4F8FC] text-[#0C355E]"
                               : "border-[#DCE6F0] text-[#475569] hover:border-[#1B6BB5]")
@@ -637,7 +637,7 @@ export default function WaterPageClient() {
                       1
                     )
                   }
-                  className="inline-flex h-11 items-center justify-center bg-[#0C355E] px-5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#1B6BB5] min-[901px]:h-10 min-[901px]:px-6"
+                  className="inline-flex h-11 items-center justify-center rounded-full bg-[#0C355E] px-6 text-[13.5px] font-medium text-white transition-colors hover:bg-[#1B6BB5] min-[901px]:h-10 min-[901px]:px-7"
                 >
                   Order Now
                 </button>
@@ -720,7 +720,7 @@ export default function WaterPageClient() {
                     aria-pressed={active}
                     onClick={() => setFilter(tab.id)}
                     className={
-                      "border px-3.5 py-2 text-[13px] font-medium transition-colors " +
+                      "rounded-full border px-3.5 py-2 text-[13px] font-medium transition-colors " +
                       (active
                         ? "border-[#0C355E] bg-[#0C355E] text-white"
                         : "border-[#DCE6F0] bg-[#F4F8FC] text-[#0C355E] hover:border-[#1B6BB5]")
@@ -887,7 +887,7 @@ export default function WaterPageClient() {
                           disabled={!live.availableFor(item.id)}
                           onClick={() => { if (!live.availableFor(item.id)) return; addToBasket(item, chosenOpt, chosenLabel, qty); }}
                           className={
-                            "inline-flex h-10 items-center justify-center border px-3 text-[13px] font-medium transition-colors " +
+                            "rounded-full inline-flex h-10 items-center justify-center border px-3 text-[13px] font-medium transition-colors " +
                             (added
                               ? "border-[#1B6BB5] bg-[#1B6BB5] text-white"
                               : "border-[#0C355E] bg-[#0C355E] text-white hover:bg-[#1B6BB5] hover:border-[#1B6BB5]")
@@ -1021,7 +1021,7 @@ export default function WaterPageClient() {
                           if (s.id === "event" && calcPeople < 15) setCalcPeople(40);
                         }}
                         className={
-                          "min-h-[44px] border px-3.5 py-2 text-[13.5px] font-medium transition-colors " +
+                          "rounded-full min-h-[44px] border px-3.5 py-2 text-[13.5px] font-medium transition-colors " +
                           (active
                             ? "border-[#0C355E] bg-[#0C355E] text-white"
                             : "border-[#DCE6F0] bg-white text-[#0C355E] hover:border-[#1B6BB5]")
@@ -1314,7 +1314,7 @@ export default function WaterPageClient() {
             </div>
 
             <div className="min-[961px]:col-span-5">
-              <div className="relative aspect-[16/9] w-full overflow-hidden border border-white/20">
+              <div className="rounded-2xl relative aspect-[16/9] w-full overflow-hidden border border-white/20">
                 <Image
                   src="/water/highland-spring-editorial.webp"
                   alt="Crystal-clear Kenyan highland spring water flowing over volcanic stone"
@@ -1354,7 +1354,7 @@ export default function WaterPageClient() {
               </ol>
 
               {/* Returnable 18 L Sustainability Strip */}
-              <div className="water-reveal relative overflow-hidden border border-white/18 bg-[#0C355E] p-5">
+              <div className="rounded-2xl water-reveal relative overflow-hidden border border-white/18 bg-[#0C355E] p-5">
                 <Image
                   src="/water/water-caustics-surface.webp"
                   alt=""
