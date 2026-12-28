@@ -315,3 +315,15 @@ body[data-basket-open="true"] [data-chat-panel] {
 @media (max-width: 760px) {
   .hero__shade { background: linear-gradient(180deg, rgba(27,17,6,.5) 0%, rgba(27,17,6,.05) 22%, rgba(27,17,6,.55) 48%, rgba(27,17,6,.9) 100%); }
 }
+
+/* Photo stock panel motion stays on even when reduced motion is requested. */
+@keyframes photo-stock-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes photo-stock-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.photo-stock-panel { animation: photo-stock-in 420ms ease both; }
+.photo-stock-pulse { animation: photo-stock-pulse 1.2s ease-in-out infinite; }

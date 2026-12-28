@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
+import PhotoStockEntry from "@/components/admin/PhotoStockEntry";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -470,6 +471,23 @@ export default function OperationsPortal({
                 + {copy.addItemLabel}
               </button>
             </div>
+
+            <PhotoStockEntry
+              tenantId={activeTenantId}
+              catalog={catalog}
+              onSaved={() => {
+                const supabase = createClient();
+                void supabase
+                  .from("catalog_items")
+                  .select("*")
+                  .eq("tenant_id", activeTenantId)
+                  .order("sort_order")
+                  .order("name")
+                  .then(({ data }) => {
+                    if (data) setCatalog(data as CatalogItem[]);
+                  });
+              }}
+            />
 
             {/* Quick Summary Strip */}
             <div className="grid grid-cols-3 gap-3 mb-6">
