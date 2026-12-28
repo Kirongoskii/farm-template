@@ -61,7 +61,7 @@ export default function Navbar() {
       { label: "Owner Portal", href: "/admin" },
     ];
     return (
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DCE6F0] bg-white/95 text-[#0F172A] backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DCE6F0] bg-[#FBFBF8]/95 text-[#0F172A] backdrop-blur-md">
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <Link
             href="/water"
@@ -98,7 +98,7 @@ export default function Navbar() {
             })}
             <a
               href="#water-order"
-              className="inline-flex h-9 items-center justify-center bg-[#0C355E] px-4 text-[13.5px] font-medium text-white no-underline transition-colors hover:bg-[#1B6BB5]"
+              className="inline-flex h-9 items-center justify-center rounded-full bg-[#0C355E] px-5 text-[13.5px] font-medium text-white no-underline transition-colors hover:bg-[#1B6BB5]"
               onClick={() => setOpen(false)}
             >
               Order Now
@@ -108,7 +108,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2.5 min-[901px]:hidden">
             <a
               href="#water-order"
-              className="inline-flex h-9 items-center justify-center whitespace-nowrap bg-[#0C355E] px-3.5 text-[13px] font-medium text-white no-underline"
+              className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-full bg-[#0C355E] px-4 text-[13px] font-medium text-white no-underline"
               onClick={() => setOpen(false)}
             >
               Order Now

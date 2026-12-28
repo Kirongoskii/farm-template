@@ -25,21 +25,28 @@ export default function ChatWidget() {
   const [pastHero, setPastHero] = useState(false);
   // Keep the launcher out of the way of the hero's order button.
   useEffect(() => {
-    if (onWater) return;
     const check = () => {
+      const footer = document.querySelector("footer")?.getBoundingClientRect();
+      const inFooter = !!footer && footer.top < window.innerHeight - 60;
+      if (onWater) {
+        const qual = document.getElementById("quality")?.getBoundingClientRect();
+        const inQualityMobile = window.innerWidth < 768 && !!qual && qual.top < window.innerHeight - 40 && qual.bottom > 120;
+        setPastHero(!inFooter && !inQualityMobile);
+        return;
+      }
       const hero = document.getElementById("top");
       const track = document.querySelector(".eggs__track")?.getBoundingClientRect();
       const inCarton = !!track && track.top < window.innerHeight * 0.5 && track.bottom > window.innerHeight * 0.5;
       const ord = document.getElementById("order")?.getBoundingClientRect();
       const inOrder = !!ord && ord.top < window.innerHeight * 0.6 && ord.bottom > window.innerHeight * 0.4;
-      setPastHero(!inCarton && !inOrder && (hero ? hero.getBoundingClientRect().bottom < window.innerHeight * 0.5 : window.scrollY > 320));
+      setPastHero(!inFooter && !inCarton && !inOrder && (hero ? hero.getBoundingClientRect().bottom < window.innerHeight * 0.5 : window.scrollY > 320));
     };
     const raf = requestAnimationFrame(check);
     window.addEventListener("scroll", check, { passive: true });
     window.addEventListener("resize", check);
     return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", check); window.removeEventListener("resize", check); };
   }, [pathname, onWater]);
-  const tucked = !onWater && !open && !pastHero;
+  const tucked = !open && !pastHero;
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
@@ -126,7 +133,7 @@ export default function ChatWidget() {
         }
         className={
           onWater
-            ? "group fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_10px_24px_-10px_rgba(9,43,77,.6)] transition-[transform,background-color] duration-300 hover:bg-[#1B6BB5]"
+            ? "group fixed bottom-4 right-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-[#0C355E] text-white shadow-[0_10px_24px_-10px_rgba(9,43,77,.6)] transition-[transform,opacity,background-color] duration-300 hover:bg-[#1B6BB5] " + (tucked ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100")
             : "fixed bottom-4 left-4 z-[45] flex h-11 w-11 items-center justify-center gap-2 rounded-full bg-brown text-cream min-[761px]:w-auto min-[761px]:pl-3 min-[761px]:pr-4 shadow-[0_12px_30px_-10px_rgba(0,0,0,.55)] transition-[transform,opacity] duration-300 hover:scale-105 min-[761px]:bottom-6 min-[761px]:left-6 min-[761px]:h-12 " + (tucked ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100")
         }
       >
@@ -136,7 +143,7 @@ export default function ChatWidget() {
           <svg viewBox="0 0 24 24" width={onWater ? 21 : 24} height={onWater ? 21 : 24} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L3.5 21l1.4-4.9A8.5 8.5 0 1 1 21 12z" /><circle cx="8.5" cy="12" r=".9" fill="currentColor" /><circle cx="12" cy="12" r=".9" fill="currentColor" /><circle cx="15.5" cy="12" r=".9" fill="currentColor" /></svg>
         )}
         {onWater ? (
-          <span className="pointer-events-none absolute right-14 whitespace-nowrap border border-[#DCE6F0] bg-white px-2.5 py-1 text-[12px] font-medium text-[#0C355E] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
+          <span className="pointer-events-none absolute right-14 whitespace-nowrap rounded-full border border-[#DCE6F0] bg-white px-3 py-1 text-[12px] font-medium text-[#0C355E] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
             {open ? "Close chat" : "Ask Kabudho Springs"}
           </span>
         ) : (

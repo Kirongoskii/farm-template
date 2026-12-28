@@ -25,7 +25,9 @@ export default function WhatsAppButton() {
       }
       const ord = document.getElementById("order")?.getBoundingClientRect();
       const inOrder = !!ord && ord.top < window.innerHeight * 0.6 && ord.bottom > window.innerHeight * 0.4;
-      setShow(window.scrollY > window.innerHeight * 0.35 && !inCarton && !inOrder);
+      const footer = document.querySelector("footer")?.getBoundingClientRect();
+      const inFooter = !!footer && footer.top < window.innerHeight - 60;
+      setShow(window.scrollY > window.innerHeight * 0.35 && !inCarton && !inOrder && !inFooter);
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(check);

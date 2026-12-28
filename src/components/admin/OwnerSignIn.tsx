@@ -96,13 +96,13 @@ export default function OwnerSignIn({
   }
 
   const tabClass = (active: boolean) =>
-    "flex-1 rounded-full px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer " +
+    "flex-1 rounded-full px-2.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer " +
     (active ? "bg-brown text-cream" : "text-brown-soft hover:text-brown");
 
   return (
-    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-5 pt-24 sm:pt-28 pb-14">
+    <main className="min-h-dvh bg-cream text-brown flex items-center justify-center px-4 sm:px-5 pt-20 sm:pt-28 pb-14">
       <div className="w-full max-w-[920px] grid md:grid-cols-[1.05fr_1fr] border border-brown/15 bg-[#FFFBF3] shadow-[0_24px_70px_-36px_rgba(51,34,15,0.28)] rounded-2xl overflow-hidden">
-        <div className="bg-brown text-cream p-7 sm:p-10 flex flex-col justify-between gap-8">
+        <div className="order-2 md:order-1 bg-brown text-cream p-6 sm:p-10 flex flex-col justify-between gap-6 sm:gap-8">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
               {site.name} · Operations Portal
@@ -131,7 +131,7 @@ export default function OwnerSignIn({
           </div>
         </div>
 
-        <div className="p-7 sm:p-10 flex flex-col justify-center">
+        <div className="order-1 md:order-2 p-6 sm:p-10 flex flex-col justify-center">
           <div className="mb-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-brown-soft">
               Private Staff Access
@@ -147,12 +147,12 @@ export default function OwnerSignIn({
             </div>
           ) : (
             <>
-              <div className="mb-5 flex flex-col gap-1 rounded-2xl border border-brown/15 bg-cream p-1 sm:flex-row sm:rounded-full" role="tablist" aria-label="Sign-in method">
+              <div className="mb-5 flex flex-row gap-1 rounded-full border border-brown/15 bg-cream p-1" role="tablist" aria-label="Sign-in method">
                 <button type="button" role="tab" aria-selected={mode === "password"} className={tabClass(mode === "password")} onClick={() => switchMode("password")}>
                   Email &amp; Password
                 </button>
                 <button type="button" role="tab" aria-selected={mode === "link"} className={tabClass(mode === "link")} onClick={() => switchMode("link")}>
-                  Email me a sign-in link
+                  Email sign-in link
                 </button>
               </div>
 

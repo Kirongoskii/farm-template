@@ -643,7 +643,7 @@ export default function WaterPageClient() {
                 </button>
                 <a
                   href="#distribution"
-                  className="inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC] min-[901px]:h-10 min-[901px]:px-5"
+                  className="rounded-full inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC] min-[901px]:h-10 min-[901px]:px-5"
                 >
                   <span className="min-[440px]:hidden">Distributor</span>
                   <span className="hidden min-[440px]:inline">Become a Distributor</span>
@@ -1199,7 +1199,7 @@ export default function WaterPageClient() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-calc-wa
-                    className="inline-flex min-h-[42px] w-full items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
+                    className="rounded-full inline-flex min-h-[42px] w-full items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
                   >
                     Send Estimate on WhatsApp →
                   </a>
@@ -1377,7 +1377,7 @@ export default function WaterPageClient() {
 
             {/* High-Contrast Crisp White Typical Mineral Profile Card */}
             <div className="water-reveal min-[961px]:col-span-5">
-              <div className="border border-[#DCE6F0] bg-white p-6 text-[#0F172A] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.45)]">
+              <div className="rounded-2xl border border-[#DCE6F0] bg-white p-6 text-[#0F172A] shadow-[0_24px_50px_-28px_rgba(0,0,0,0.45)]">
                 <div className="flex items-baseline justify-between gap-3 border-b border-[#DCE6F0] pb-3.5">
                   <div>
                     <p className="text-[12.5px] text-[#1B6BB5]">
@@ -1465,7 +1465,7 @@ export default function WaterPageClient() {
                 onSubmit={handleDistributorSubmit}
                 noValidate
                 data-distributor-form
-                className="border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(22px,3vw,34px)]"
+                className="rounded-2xl border border-[#DCE6F0] bg-[#F4F8FC] p-[clamp(22px,3vw,34px)]"
               >
                 <p className="text-[12.5px] text-[#1B6BB5]">
                   Trade Application
@@ -1599,21 +1599,21 @@ export default function WaterPageClient() {
                   <button
                     type="submit"
                     data-distributor-whatsapp
-                    className="inline-flex h-11 flex-1 items-center justify-center bg-[#0C355E] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
+                    className="rounded-full inline-flex h-11 flex-1 items-center justify-center bg-[#0C355E] px-5 text-[14px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
                   >
                     Send via WhatsApp →
                   </button>
                   <a
                     href={distributorMailto}
                     data-distributor-email
-                    className="inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#EBF2F8]"
+                    className="rounded-full inline-flex h-11 items-center justify-center border border-[#0C355E] bg-white px-4 text-[13.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#EBF2F8]"
                   >
                     Email
                   </a>
                   <button
                     type="button"
                     onClick={copyDistributorText}
-                    className="inline-flex h-11 items-center justify-center border border-[#DCE6F0] bg-white px-4 text-[13px] font-medium text-[#475569] transition-colors hover:border-[#1B6BB5] hover:text-[#0C355E]"
+                    className="rounded-full inline-flex h-11 items-center justify-center border border-[#DCE6F0] bg-white px-4 text-[13px] font-medium text-[#475569] transition-colors hover:border-[#1B6BB5] hover:text-[#0C355E]"
                   >
                     {distCopied ? "Copied!" : "Copy"}
                   </button>
@@ -1681,7 +1681,7 @@ export default function WaterPageClient() {
           data-basket-bar
           role="region"
           aria-label="Multi-pack order summary"
-          className="fixed bottom-4 left-1/2 z-[42] flex w-[min(92vw,640px)] -translate-x-1/2 flex-wrap items-center justify-between gap-3 border border-[#0C355E]/20 bg-white/98 px-4 py-3 text-[#0F172A] shadow-[0_18px_44px_-16px_rgba(9,43,77,0.4)] backdrop-blur-md"
+          className="fixed bottom-4 left-1/2 z-[42] flex w-[min(92vw,640px)] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#0C355E]/20 bg-white/98 px-5 py-3 text-[#0F172A] shadow-[0_18px_44px_-16px_rgba(9,43,77,0.4)] backdrop-blur-md"
         >
           <div className="min-w-0">
             <p className="text-[12.5px] text-[#1B6BB5]">
@@ -1697,7 +1697,7 @@ export default function WaterPageClient() {
               type="button"
               data-basket-checkout
               onClick={checkoutBasket}
-              className="inline-flex h-9 items-center justify-center bg-[#0C355E] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
+              className="rounded-full inline-flex h-9 items-center justify-center bg-[#0C355E] px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-[#1B6BB5]"
             >
               Checkout Below →
             </button>
@@ -1706,7 +1706,7 @@ export default function WaterPageClient() {
               target="_blank"
               rel="noopener noreferrer"
               data-basket-whatsapp
-              className="inline-flex h-9 items-center justify-center border border-[#0C355E] bg-white px-3 text-[12.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
+              className="rounded-full inline-flex h-9 items-center justify-center border border-[#0C355E] bg-white px-3 text-[12.5px] font-medium text-[#0C355E] no-underline transition-colors hover:bg-[#F4F8FC]"
             >
               WhatsApp
             </a>
