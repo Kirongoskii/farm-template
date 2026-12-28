@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import PhotoStockEntry from "@/components/admin/PhotoStockEntry";
+import PortalSections from "@/components/admin/PortalSections";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -22,7 +23,7 @@ import {
   type TenantOrderStatus,
 } from "@/lib/tenant-types";
 
-type TabId = "stock" | "zones" | "orders";
+type TabId = "overview" | "stock" | "inventory" | "zones" | "orders" | "customers" | "expenses" | "reports" | "automations";
 
 interface Props {
   userEmail: string;
@@ -415,10 +416,20 @@ export default function OperationsPortal({
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto">
           {(
             [
-              { id: "stock", label: "Daily Stock Board", count: catalog.length },
-              { id: "zones", label: "Delivery Zones", count: zones.filter((z) => z.is_active).length },
-              { id: "orders", label: "Orders & PayGuard", count: orders.length },
-            ] as const
+              { id: "overview", label: "Overview" },
+              { id: "stock", label: "Daily Stock Board" },
+              { id: "inventory", label: "Inventory" },
+              { id: "zones", label: "Delivery Zones" },
+              { id: "orders", label: "Orders & PayGuard" },
+              { id: "customers", label: "Customers" },
+              ...(activeMembership.role === "owner"
+                ? [
+                    { id: "expenses", label: "Expenses" },
+                    { id: "reports", label: "Reports" },
+                    { id: "automations", label: "Automations" },
+                  ]
+                : []),
+            ] as { id: TabId; label: string }[]
           ).map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -433,7 +444,6 @@ export default function OperationsPortal({
                 }`}
               >
                 {tab.label}
-                <span className="ml-2 font-mono text-[11px] opacity-65">{tab.count}</span>
               </button>
             );
           })}
@@ -448,6 +458,28 @@ export default function OperationsPortal({
               Dismiss
             </button>
           </div>
+        )}
+
+        {(activeTab === "overview" || activeTab === "inventory" || activeTab === "expenses" || activeTab === "automations" || activeTab === "customers" || activeTab === "reports") && (
+          <PortalSections
+            section={activeTab}
+            tenantId={activeTenantId}
+            isOwner={activeMembership.role === "owner"}
+            catalog={catalog}
+            orders={orders}
+            onCatalogChanged={() => {
+              const supabase = createClient();
+              void supabase
+                .from("catalog_items")
+                .select("*")
+                .eq("tenant_id", activeTenantId)
+                .order("sort_order")
+                .order("name")
+                .then(({ data }) => {
+                  if (data) setCatalog(data as CatalogItem[]);
+                });
+            }}
+          />
         )}
 
         {/* TAB 1: DAILY STOCK BOARD */}

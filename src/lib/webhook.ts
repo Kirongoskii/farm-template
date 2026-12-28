@@ -12,7 +12,7 @@ import { createHmac } from "node:crypto";
 import { site, siteUrl } from "@/config/site";
 import type { Order, OrderStatus } from "@/lib/orders";
 
-export type WebhookEvent = "order.created" | "order.status_changed" | "webhook.test";
+export type WebhookEvent = "order.created" | "order.status_changed" | "webhook.test" | "automation.email";
 
 export const webhookConfigured = () => !!process.env.AUTOMATION_WEBHOOK_URL;
 export const webhookSigned = () => !!process.env.AUTOMATION_WEBHOOK_SECRET;

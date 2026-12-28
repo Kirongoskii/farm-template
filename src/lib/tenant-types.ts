@@ -40,6 +40,7 @@ export interface CatalogItem {
   unit: string;
   price_kes: number;
   stock_qty: number | null;
+  low_stock_level?: number | null;
   is_available: boolean;
   is_featured: boolean;
   sort_order: number;

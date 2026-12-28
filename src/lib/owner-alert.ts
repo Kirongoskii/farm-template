@@ -1,4 +1,6 @@
 import { sendWebhook } from "@/lib/webhook";
+import { newOrderAlertAllowed, recordRun } from "@/lib/automations";
+import { MEADOWLAY_TENANT_ID } from "@/lib/mpesa";
 
 const OWNER_PORTAL = "https://farm-template-origin-technologies1.vercel.app/admin";
 
@@ -51,13 +53,34 @@ export function ownerAlertText(order: OwnerOrderAlert): string {
 /** Notify the owner about a newly saved order. Never throws. */
 export async function notifyOwnerOfNewOrder(order: OwnerOrderAlert): Promise<void> {
   try {
-    await sendWebhook("order.created", {
+    const preference = await newOrderAlertAllowed(MEADOWLAY_TENANT_ID);
+    if (!preference.allowed) {
+      await recordRun({
+        tenantId: MEADOWLAY_TENANT_ID,
+        key: "new_order_email",
+        trigger: "order",
+        status: "skipped",
+        detail: "New order email alert is switched off.",
+        recipient: preference.recipient,
+      });
+      return;
+    }
+    const sent = await sendWebhook("order.created", {
       order: {
         ...order,
         paymentStatus: paymentStatusLabel(order.paymentStatus),
         ownerPortalUrl: OWNER_PORTAL,
         alertText: ownerAlertText(order),
+        ownerEmail: preference.recipient,
       },
+    });
+    await recordRun({
+      tenantId: MEADOWLAY_TENANT_ID,
+      key: "new_order_email",
+      trigger: "order",
+      status: sent.sent ? "success" : "failed",
+      detail: sent.sent ? "New order alert handed to the mail sender." : "The new order alert could not be handed to the mail sender.",
+      recipient: preference.recipient,
     });
   } catch (error) {
     console.warn("[orders] owner alert was not sent", error instanceof Error ? error.message : "unknown error");
