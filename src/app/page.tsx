@@ -5,8 +5,6 @@ import Products from "@/components/sections/Products";
 import WaterSection from "@/components/sections/WaterSection";
 import About from "@/components/sections/About";
 import Process from "@/components/sections/Process";
-import Gallery from "@/components/sections/Gallery";
-import Testimonials from "@/components/sections/Testimonials";
 import Faq from "@/components/sections/Faq";
 import OrderSection from "@/components/sections/OrderSection";
 import MobileStickyCta from "@/components/layout/MobileStickyCta";
@@ -21,9 +19,7 @@ export default function Home() {
       <Products />
       <WaterSection />
       <About />
-      <Gallery />
       <Process />
-      <Testimonials />
       <Faq />
       <OrderSection />
       <MobileStickyCta />
