@@ -206,11 +206,11 @@ export const site: SiteConfig = {
 
   theme: {
     colors: {
-      cream: "#FFF7EA",
-      brown: "#33220F",
-      brownSoft: "#5b4630",
-      accent: "#F4A917",
-      accentHover: "#ffbb31",
+      cream: "#FBF5E8",
+      brown: "#1D1309",
+      brownSoft: "#523D27",
+      accent: "#F5A800",
+      accentHover: "#E09600",
     },
   },
 

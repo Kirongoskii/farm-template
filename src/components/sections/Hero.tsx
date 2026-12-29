@@ -3,31 +3,39 @@ import { site } from "@/config/site";
 import { ButtonLink } from "@/components/ui/Button";
 import HeroVideo from "./HeroVideo";
 
-/** Full-height hero with a looping background video, optional 3D hen, headline, CTAs and three quick facts. */
+/** Full-height hero with looping pasture video, monumental headline, and single dominant CTA. */
 export default function Hero() {
   const h = site.hero;
   return (
-    <section id="top" className="hero relative grid min-h-svh grid-rows-[1fr_auto] overflow-hidden bg-[#2a2316] text-cream">
+    <section id="top" className="hero relative grid min-h-svh grid-rows-[1fr_auto] overflow-hidden bg-[#1D1309] text-cream">
       <div className="hero__media absolute inset-0" aria-hidden="true">
         <Image src={h.poster} alt="" fill priority sizes="100vw" className="object-cover transition-[filter,transform] duration-700" />
         <HeroVideo src={h.video} />
       </div>
-      <div className="hero__shade absolute inset-0" aria-hidden="true" />
-      <div className="wrap relative self-end pb-[clamp(28px,5vh,56px)] pt-[calc(var(--nav-h)+40px)]">
-        <p className="mb-4 text-[15px] font-medium text-cream/90" data-hero-eyebrow>{h.eyebrow.replace(" · ", " from ")}</p>
-        <h1 className="display max-w-[11.5ch] max-[760px]:max-w-none [text-shadow:0_2px_24px_rgba(27,17,6,.35)]">{h.title}</h1>
-        <div className="mt-[clamp(24px,3.4vw,40px)]">
-          <ButtonLink href={h.primary.href} size="lg">{h.primary.label}</ButtonLink>
+      <div
+        className="hero__shade absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(20,12,5,0.48) 0%, rgba(20,12,5,0.34) 42%, rgba(20,12,5,0.86) 100%)",
+        }}
+        aria-hidden="true"
+      />
+      <div className="wrap relative self-end pb-[clamp(44px,8vh,88px)] pt-[calc(var(--nav-h)+48px)]">
+        <p className="mb-4 text-[14px] font-medium tracking-[0.02em] text-accent" data-hero-eyebrow>
+          {h.eyebrow.replace(" · ", " — ")}
+        </p>
+        <h1 className="font-display max-w-[11ch] text-[clamp(52px,8.4vw,124px)] font-[450] leading-[0.91] tracking-[-.032em] max-[760px]:max-w-none [text-shadow:0_6px_36px_rgba(15,8,2,.55)]">
+          {h.title}
+        </h1>
+        <div className="mt-[clamp(28px,4vw,48px)] flex flex-wrap items-center gap-6">
+          <ButtonLink href={h.primary.href} size="lg" className="!px-9 !py-4 !text-[16px] !font-semibold shadow-xl">
+            {h.primary.label}
+          </ButtonLink>
+          <p className="text-[15px] text-cream/80">
+            1,800 pasture hens · Delivered across Nairobi under 48 hours
+          </p>
         </div>
       </div>
-      <dl className="wrap relative grid grid-cols-3 gap-2.5 border-t border-line-cream pb-[18px] pt-3.5 min-[761px]:gap-[var(--gap)] min-[761px]:pb-6 min-[761px]:pt-[18px]">
-        {h.facts.map((f) => (
-          <div key={f.label} className="flex flex-col gap-0.5">
-            <dt className="text-[11px] leading-snug opacity-80 min-[761px]:text-[13px]">{f.label}</dt>
-            <dd className="font-display text-[15px] tracking-[-.01em] min-[761px]:text-[clamp(20px,2vw,28px)]">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
     </section>
   );
 }
