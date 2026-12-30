@@ -66,7 +66,16 @@ export function decideReconciliation(
   }
 
   const newest = attempts[0];
-  if (isFinalFailure(newest.queryCode)) return { action: "failed" };
+  const hasDefinitiveCallbackFailure = newest.callbacks.some(
+    (cb) => cb.resultCode != null && cb.resultCode !== 0 && cb.resultCode !== 4999
+  );
+  const hasSuccessCallback = newest.callbacks.some((cb) => cb.resultCode === 0);
+  if (
+    isFinalFailure(newest.queryCode) ||
+    (isStillProcessing(newest.queryCode) && hasDefinitiveCallbackFailure && !hasSuccessCallback)
+  ) {
+    return { action: "failed" };
+  }
   if (currentStatus === "failed" && isStillProcessing(newest.queryCode)) return { action: "unchanged" };
   return { action: "pending" };
 }

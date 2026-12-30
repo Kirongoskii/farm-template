@@ -129,20 +129,38 @@ export async function POST(req: Request) {
   }
 
   const callbackSuccess = Number(cb.ResultCode) === 0;
+  const callbackDefinitiveFailure =
+    !callbackSuccess && cb.ResultCode != null && Number(cb.ResultCode) !== 4999;
   const querySuccess = query.resultCode === "0";
   const amountMatches = amount != null && amount === Math.round(Number(order.total_kes));
   const verifiedPaid = callbackSuccess && querySuccess && amountMatches && !!receipt;
-  // 4999 means Safaricom is still processing, so it is not a final failure.
-  const queryUnavailable = query.resultCode == null || query.resultCode === "4999";
-  const confirmedFailure = !verifiedPaid && !queryUnavailable && query.resultCode !== "0";
+  // 4999 means Safaricom query still reports processing. On sandbox, Safaricom
+  // frequently returns 4999 on stkpushquery even after delivering a non-zero
+  // failure callback (e.g. 1032 cancelled, 1 insufficient funds, 1037 timeout).
+  const queryDefinitiveFailure =
+    query.resultCode != null && query.resultCode !== "0" && query.resultCode !== "4999";
+  const confirmedFailure =
+    !verifiedPaid &&
+    (queryDefinitiveFailure || (callbackDefinitiveFailure && !querySuccess));
 
-  // A temporary inability to confirm with Safaricom must not lock the checkout
-  // into a terminal event, or a later genuine result could never be applied.
+  // Paid status still requires BOTH callback=0 and query=0 + exact amount + receipt.
   const eventType = verifiedPaid
     ? "stk_callback_success"
-    : queryUnavailable
-      ? "stk_callback_unverified"
-      : "stk_callback_failed";
+    : confirmedFailure
+      ? "stk_callback_failed"
+      : "stk_callback_unverified";
+
+  const recordedCode = verifiedPaid
+    ? "0"
+    : confirmedFailure
+      ? (queryDefinitiveFailure ? query.resultCode! : String(cb.ResultCode))
+      : (query.resultCode ?? String(cb.ResultCode ?? ""));
+
+  const recordedDesc = verifiedPaid
+    ? "Sandbox payment verified with Safaricom"
+    : confirmedFailure
+      ? (cb.ResultDesc || query.resultDesc || "Sandbox payment failed")
+      : "Not marked paid. callback=" + String(cb.ResultCode) + "; query=" + String(query.resultCode ?? "unavailable") + "; amount_match=" + String(amountMatches);
 
   const { error: eventError } = await service.from("payment_events").insert({
     tenant_id: order.tenant_id,
@@ -154,10 +172,8 @@ export async function POST(req: Request) {
     amount_kes: amount,
     payer_phone: payerPhone,
     shortcode: process.env.DARAJA_SHORTCODE ?? null,
-    result_code: query.resultCode ?? String(cb.ResultCode ?? ""),
-    result_desc: verifiedPaid
-      ? "Sandbox payment verified with Safaricom"
-      : `Not marked paid. callback=${cb.ResultCode}; query=${query.resultCode ?? "unavailable"}; amount_match=${amountMatches}`,
+    result_code: recordedCode,
+    result_desc: recordedDesc,
     raw_payload: { sandbox: true, callback: payload, query },
   });
 
