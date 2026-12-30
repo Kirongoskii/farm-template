@@ -31,11 +31,6 @@ const BOTTLES: Record<BottleKey, { src: string; alt: string; caption: string; ba
   },
 };
 
-/**
- * Commercial beverage studio bottle stage using real Kabudho Springs photography.
- * Features a subtle radial softbox highlight, continuous calm breathing float,
- * crisp keyed swap transition on format/cap change, and pointer-reactive 3D tilt.
- */
 export default function BottleStage({ active }: { active: BottleKey }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
@@ -43,7 +38,7 @@ export default function BottleStage({ active }: { active: BottleKey }) {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -ny * 6, ry: nx * 8 });
+    setTilt({ rx: -ny * 5, ry: nx * 7 });
   };
 
   const onLeave = () => setTilt({ rx: 0, ry: 0 });
@@ -54,25 +49,22 @@ export default function BottleStage({ active }: { active: BottleKey }) {
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       data-bottle-stage={active}
-      className="relative h-full w-full overflow-hidden bg-[#EFF1F3]"
+      className="relative h-full w-full overflow-hidden rounded-[28px] bg-[#F2F2F4]"
       style={{ perspective: "1200px" }}
     >
-
-      {/* Preload hidden images so swaps are instantaneous */}
       <div className="sr-only" aria-hidden="true">
         {(Object.keys(BOTTLES) as BottleKey[]).map((key) => (
           <Image key={key} src={BOTTLES[key].src} alt="" width={16} height={20} />
         ))}
       </div>
 
-      {/* Active bottle with keyed swap animation + continuous breathing float + pointer 3D tilt */}
       <div
         key={active}
-        className="water-bottle-swap absolute inset-0 flex items-center justify-center px-5 pb-9 pt-3 min-[761px]:px-7 min-[761px]:pb-10 min-[761px]:pt-4"
+        className="water-bottle-swap absolute inset-0 flex items-center justify-center px-6 pb-11 pt-4"
       >
         <div
-          className="relative h-full w-full max-w-[360px] transition-transform duration-300 ease-out"
-          style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
+          className="relative h-full w-full max-w-[380px] transition-transform duration-300 ease-out"
+          style={{ transform: "rotateX(" + tilt.rx + "deg) rotateY(" + tilt.ry + "deg)" }}
         >
           <div className="water-bottle-float relative h-full w-full">
             <Image
@@ -81,15 +73,15 @@ export default function BottleStage({ active }: { active: BottleKey }) {
               fill
               priority
               sizes="(max-width: 900px) 92vw, 44vw"
-              className="object-contain"
+              className="object-contain drop-shadow-[0_24px_32px_rgba(17,17,19,0.12)]"
             />
           </div>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-4 bottom-2.5 z-10 flex items-center justify-between gap-2 pt-2 text-[12.5px] text-[#092B4D]/80">
+      <div className="pointer-events-none absolute inset-x-5 bottom-3.5 z-10 flex items-center justify-between gap-2 text-[12px] text-[#6E6E73]">
         <span>{current.caption}</span>
-        <span className="font-medium text-[#1B6BB5]">{current.badge}</span>
+        <span className="font-medium text-[#111113]">{current.badge}</span>
       </div>
     </div>
   );
